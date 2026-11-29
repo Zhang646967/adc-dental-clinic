@@ -7,18 +7,20 @@ from django.conf import settings
 from django.contrib.auth.signals import user_logged_in, user_login_failed
 from django.db import connection, transaction
 from django.dispatch import receiver
-from django.http import HttpResponse
+from django.shortcuts import render
 from django.utils import timezone
 from django.utils.crypto import salted_hmac
 from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
 
+# Wave 1 reuses this table without a migration. T4-02 moves it to shared cache.
 from assistants.models import UsageBucket
 
 
 LIMIT = 10
 WINDOW_SECONDS = 600
-PREFIX = 'password-login:v1:'
+PREFIX = 'pwd:v1:'
+EXPIRY_PREFIX = 'pwd:exp:v1:'
 MESSAGE = '账号或密码核对次数过多，请稍后再试。'
 
 
@@ -43,6 +45,11 @@ def _record_login(sender, request, **kwargs):
         attempt.logged_in = True
 
 
+def _canonical_ip(value):
+    ip = ip_address(value)
+    return getattr(ip, 'ipv4_mapped', None) or ip
+
+
 @sensitive_variables()
 def _scope(request):
     username = request.POST.get('username', '').strip()
@@ -53,7 +60,7 @@ def _scope(request):
         return None
     username = normalize('NFKC', username).casefold()
     try:
-        peer = ip_address(request.META.get('REMOTE_ADDR', ''))
+        peer = _canonical_ip(request.META.get('REMOTE_ADDR', ''))
     except ValueError:
         address = 'unknown'
     else:
@@ -62,14 +69,35 @@ def _scope(request):
         # proxy. A public direct peer cannot override its address with a header.
         if settings.SECURE_PROXY_SSL_HEADER and peer.is_private:
             try:
-                address = str(ip_address(request.META.get('HTTP_X_ADC_CLIENT_IP', '')))
+                address = str(_canonical_ip(request.META.get('HTTP_X_ADC_CLIENT_IP', '')))
             except ValueError:
                 pass
-    return salted_hmac('adc.password-login.v1', f'{username}\0{address}', algorithm='sha256').hexdigest()
+    return salted_hmac('adc.password-login.v1', f'{username}\0{address}', algorithm='sha256').hexdigest()[:48]
 
 
-def _time_key(second):
-    return f'{PREFIX}{second:012d}:'
+def _bucket_key(scope, second):
+    return f'{PREFIX}{scope}:{second:012d}'
+
+
+def _retire_expired(cutoff):
+    # Time-first pointers let cleanup find expired buckets across accounts by
+    # index range, including accounts that never attempt another login.
+    buckets = UsageBucket.objects
+    expiry = buckets.filter(key__gte=EXPIRY_PREFIX, key__lt=f'{EXPIRY_PREFIX}{cutoff:012d}:')
+    keys = list(expiry.order_by('key').select_for_update(skip_locked=True).values_list('key', flat=True)[:32])
+    if not keys:
+        return
+    pointers = {}
+    for key in keys:
+        second, scope = key[len(EXPIRY_PREFIX):].split(':', 1)
+        pointers[_bucket_key(scope, int(second))] = key
+    expired = buckets.filter(key__in=pointers)
+    expired_ids = list(expired.select_for_update(skip_locked=True).values_list('pk', flat=True))
+    if expired_ids:
+        buckets.filter(pk__in=expired_ids).delete()
+    # Keep pointers for buckets skipped because another transaction holds them.
+    remaining = set(expired.values_list('key', flat=True))
+    buckets.filter(key__in=[key for bucket, key in pointers.items() if bucket not in remaining]).delete()
 
 
 def _too_many(request, retry_after):
@@ -77,7 +105,7 @@ def _too_many(request, retry_after):
         from portal.mini_api import result
         response = result(request, status=429, code='LOGIN_THROTTLED', message=MESSAGE)
     else:
-        response = HttpResponse(MESSAGE, status=429, content_type='text/plain; charset=utf-8')
+        response = render(request, 'workspaces/error.html', {'problem': MESSAGE}, status=429)
         response['Cache-Control'] = 'no-store'
     response['Retry-After'] = str(max(1, retry_after))
     return response
@@ -98,12 +126,12 @@ def guard_password_login(request, dispatch, *, route):
         with connection.cursor() as cursor:
             cursor.execute('SELECT pg_advisory_xact_lock(%s)', [int.from_bytes(bytes.fromhex(scope[:16]), 'big', signed=True)])
         now = int(timezone.now().timestamp())
-        cutoff = _time_key(now - WINDOW_SECONDS + 1)
-        buckets = UsageBucket.objects.filter(key__startswith=PREFIX)
-        recent = buckets.filter(key__gte=cutoff, key__endswith=f':{scope}').order_by('key')
+        cutoff = now - WINDOW_SECONDS + 1
+        buckets = UsageBucket.objects
+        recent = buckets.filter(key__gte=_bucket_key(scope, cutoff), key__lte=_bucket_key(scope, now)).order_by('key')
         counts = list(recent.values_list('key', 'used'))
         failures = sum(count for _, count in counts)
-        oldest = int(counts[0][0][len(PREFIX):].split(':', 1)[0]) if counts else now
+        oldest = int(counts[0][0].rsplit(':', 1)[1]) if counts else now
         if failures >= LIMIT:
             return _too_many(request, oldest + WINDOW_SECONDS - now)
 
@@ -117,16 +145,12 @@ def guard_password_login(request, dispatch, *, route):
             if counts:
                 recent.delete()
         elif attempt.failed and response.status_code < 500:
-            key = _time_key(now) + scope
-            bucket, _ = buckets.get_or_create(key=key)
+            bucket, created = buckets.get_or_create(key=_bucket_key(scope, now))
             bucket.used += 1
             bucket.save(update_fields=['used'])
-            # Retire bounded batches of old, namespaced records as the budget
-            # is used. Concurrent attempts can skip rows held for cleanup.
-            expired = buckets.filter(key__lt=cutoff).order_by('key')
-            expired_ids = list(expired.select_for_update(skip_locked=True).values_list('pk', flat=True)[:32])
-            if expired_ids:
-                buckets.filter(pk__in=expired_ids).delete()
+            if created:
+                buckets.get_or_create(key=f'{EXPIRY_PREFIX}{now:012d}:{scope}')
+            _retire_expired(cutoff)
             if failures + 1 >= LIMIT:
                 return _too_many(request, oldest + WINDOW_SECONDS - now)
         return response

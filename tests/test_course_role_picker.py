@@ -9,13 +9,16 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from django.contrib.auth.hashers import check_password
-from django.db import close_old_connections
+from django.db import close_old_connections, connection
 from django.test import Client, TransactionTestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
+from accounts.external_identity import issue_local_code
+from accounts.external_models import LocalIdentityCode
 from accounts.models import UserAccount
-from accounts.password_limits import PREFIX
+from accounts.password_limits import EXPIRY_PREFIX, MESSAGE, PREFIX
+from adc_core.rules import RuleError
 from assistants.models import UsageBucket
 from portal import course_roles
 from portal.models import PatientAccess
@@ -95,6 +98,32 @@ class CourseRolePickerTests(FixtureMixin, TransactionTestCase):
         self.assertEqual(self.browser.session.session_key, before_key)
         self.assertEqual(WorkspaceContext.objects.values().get(pk=before['id']), before)
 
+    def test_csrf_protected_prefill_keeps_existing_patient_context(self):
+        logged_in = self.post('mini_login', {'username': self.owner.username, 'password': self.password})
+        self.assertEqual(logged_in.status_code, 200)
+        self.assertTrue(logged_in.json()['data']['authenticated'])
+        before_session = dict(self.browser.session)
+        before_key = self.browser.session.session_key
+        before = WorkspaceContext.objects.values().get(pk=before_session[SESSION_KEY])
+        self.assertEqual(before['role'], 'PATIENT')
+        with TemporaryDirectory() as directory:
+            path, identity = self.role_file(directory)
+            with override_settings(ADC_PUBLIC_TRIAL_ROLE_FILE=str(path)), patch('portal.course_roles.connection', identity):
+                native_payload = {'trial': 'public', 'role': 'owner'}
+                denied = self.browser.post(reverse('mini_course_role'), native_payload)
+                self.assertEqual(denied.status_code, 403)
+                for route, role, user in (
+                    ('mini_course_role', 'owner', self.owner),
+                    ('staff_course_role', 'front', self.front),
+                ):
+                    with self.subTest(route=route):
+                        response = self.post(route, {'trial': 'public', 'role': role})
+                        self.assertEqual(response.status_code, 200)
+                        self.assertEqual(response.json()['data']['username'], user.username)
+        self.assertEqual(dict(self.browser.session), before_session)
+        self.assertEqual(self.browser.session.session_key, before_key)
+        self.assertEqual(WorkspaceContext.objects.values().get(pk=before['id']), before)
+
     def test_public_listing_reuses_checks_and_hides_a_rotated_password(self):
         with TemporaryDirectory() as directory:
             path, identity = self.role_file(directory)
@@ -126,9 +155,71 @@ class CourseRolePickerTests(FixtureMixin, TransactionTestCase):
         with patch('django.contrib.auth.forms.authenticate', side_effect=AssertionError('blocked before hash')):
             blocked = self.post('portal_login', wrong)
         self.assertEqual(blocked.status_code, 429)
+        self.assertTemplateUsed(blocked, 'workspaces/error.html')
+        self.assertContains(blocked, MESSAGE, status_code=429)
+        self.assertIn('no-store', blocked['Cache-Control'])
+        self.assertIn(int(blocked['Retry-After']), range(1, 601))
         self.assertNotContains(blocked, self.front.username, status_code=429)
         self.assertEqual(self.post('login', wrong, address='192.0.2.42').status_code, 200)
         self.assertEqual(self.post('mini_login', wrong | {'username': self.manager.username}).status_code, 401)
+
+    @override_settings(SECURE_PROXY_SSL_HEADER=('HTTP_X_FORWARDED_PROTO', 'https'))
+    def test_public_peer_uses_its_own_address(self):
+        wrong = {'username': self.owner.username, 'password': 'wrong-password'}
+        for attempt in range(10):
+            response = self.post('mini_login', wrong, address='11.0.0.41',
+                                 HTTP_X_ADC_CLIENT_IP=f'11.0.1.{attempt + 1}')
+            self.assertEqual(response.status_code, 429 if attempt == 9 else 401)
+        self.assertEqual(self.post('mini_login', wrong, address='11.0.0.42').status_code, 401)
+
+    @override_settings(SECURE_PROXY_SSL_HEADER=('HTTP_X_FORWARDED_PROTO', 'https'))
+    def test_private_proxy_passes_client_address(self):
+        wrong = {'username': self.owner.username, 'password': 'wrong-password'}
+        for _ in range(9):
+            response = self.post('mini_login', wrong, address='10.24.0.1', HTTP_X_ADC_CLIENT_IP='11.0.0.41')
+            self.assertEqual(response.status_code, 401)
+        limited = self.post('mini_login', wrong, address='10.24.0.2', HTTP_X_ADC_CLIENT_IP='11.0.0.41')
+        self.assertEqual(limited.status_code, 429)
+        distinct = self.post('mini_login', wrong, address='10.24.0.1', HTTP_X_ADC_CLIENT_IP='11.0.0.42')
+        self.assertEqual(distinct.status_code, 401)
+
+    @override_settings(SECURE_PROXY_SSL_HEADER=('HTTP_X_FORWARDED_PROTO', 'https'))
+    def test_ipv4_mapped_addresses_share_ipv4_budget(self):
+        wrong = {'username': self.owner.username, 'password': 'wrong-password'}
+        for _ in range(8):
+            self.assertEqual(self.post('mini_login', wrong, address='11.0.0.41').status_code, 401)
+        direct = self.post('mini_login', wrong, address='::ffff:11.0.0.41', HTTP_X_ADC_CLIENT_IP='11.0.0.42')
+        self.assertEqual(direct.status_code, 401)
+        proxied = self.post('mini_login', wrong, address='::ffff:10.24.0.1', HTTP_X_ADC_CLIENT_IP='::ffff:11.0.0.41')
+        self.assertEqual(proxied.status_code, 429)
+
+    @override_settings(ADC_PATIENT_AUTH_MODE='demo', ADC_PATIENT_IDENTITY_PROVIDER='local')
+    def test_local_identity_password_routes_share_normal_login_budget(self):
+        code, _ = issue_local_code(subject='local-budget-verification')
+        wrong = {'username': self.owner.username, 'password': 'wrong-password'}
+        payload = wrong | {'code': code, 'confirmed': 'on'}
+        for route, status in (('patient_local_login', 200), ('mini_account_local_login', 401), ('mini_login', 401)) * 3:
+            response = self.post(route, wrong if route == 'mini_login' else payload)
+            self.assertEqual(response.status_code, status)
+        native = self.post('mini_account_local_login', payload)
+        self.assertEqual(native.status_code, 429)
+        self.assertEqual(native.json()['code'], 'LOGIN_THROTTLED')
+        web = self.post('patient_local_login', payload)
+        self.assertEqual(web.status_code, 429)
+        self.assertTemplateUsed(web, 'workspaces/error.html')
+        self.assertIsNone(LocalIdentityCode.objects.get(identity__subject='local-budget-verification').consumed_at)
+
+    def test_wechat_provider_runs_outside_password_transaction(self):
+        def network_boundary(code, kind):
+            self.assertFalse(connection.in_atomic_block)
+            raise RuleError('微信凭证未通过。')
+
+        with patch('portal.auth_views.auth_providers.wechat_subject', side_effect=network_boundary) as provider:
+            response = self.post('mini_wechat_login', {'code': 'test-provider-code', 'confirmed': 'on',
+                                                       'username': self.owner.username, 'password': self.password})
+        provider.assert_called_once_with('test-provider-code', 'MINI')
+        self.assertEqual(response.status_code, 409)
+        self.assertFalse(UsageBucket.objects.filter(key__startswith=PREFIX).exists())
 
     def test_budget_expires_and_success_clears_prior_failures(self):
         wrong = {'username': self.front.username, 'password': 'wrong-password'}
@@ -143,6 +234,23 @@ class CourseRolePickerTests(FixtureMixin, TransactionTestCase):
             self.assertEqual(self.post('login', wrong).status_code, 200)
             self.assertEqual(self.post('login', right).status_code, 302)
         self.assertFalse(UsageBucket.objects.filter(key__startswith=PREFIX).exists())
+
+    def test_expiry_sweep_retires_another_scope_and_keeps_other_namespaces(self):
+        instant = timezone.now()
+        old = {'username': self.owner.username, 'password': 'wrong-password'}
+        current = {'username': self.front.username, 'password': 'wrong-password'}
+        unrelated = UsageBucket.objects.create(key='unrelated-usage', used=3)
+        with patch('accounts.password_limits.timezone.now', return_value=instant - timedelta(seconds=600)):
+            self.assertEqual(self.post('mini_login', old).status_code, 401)
+        expired = UsageBucket.objects.get(key__startswith=PREFIX)
+        pointer = UsageBucket.objects.get(key__startswith=EXPIRY_PREFIX)
+        self.assertEqual(len(expired.key), 68)
+        with patch('accounts.password_limits.timezone.now', return_value=instant):
+            self.assertEqual(self.post('mini_login', current).status_code, 401)
+        self.assertFalse(UsageBucket.objects.filter(pk__in=[expired.pk, pointer.pk]).exists())
+        self.assertEqual(UsageBucket.objects.get(pk=unrelated.pk).used, 3)
+        self.assertEqual(UsageBucket.objects.filter(key__startswith=PREFIX).count(), 1)
+        self.assertEqual(UsageBucket.objects.filter(key__startswith=EXPIRY_PREFIX).count(), 1)
 
     def test_concurrent_attempts_do_not_overrun_the_budget(self):
         wrong = {'username': self.front.username, 'password': 'wrong-password'}

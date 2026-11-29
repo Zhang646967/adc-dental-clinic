@@ -221,9 +221,9 @@ class WorkspaceMiddleware:
         try: match=resolve(request.path_info)
         except Resolver404:return self.get_response(request)
         name=match.url_name
+        # Keep external WeChat exchanges outside the password limiter's transaction.
         if request.method == 'POST' and name in {
             'login', 'portal_login', 'mini_login', 'patient_local_login', 'mini_account_local_login',
-            'mini_wechat_login',
         }:
             from accounts.password_limits import guard_password_login
             return guard_password_login(request, self.get_response, route=name)
