@@ -2,7 +2,7 @@
 {% for action,label,form in actions %}
 <section class="panel form-panel">
   <h2>{{ label }}</h2>
-  <form method="post">
+  <form method="post"{% if guard_clinical_edit %} data-clinical-edit{% endif %}>
     {% csrf_token %}{% workspace_token %}
     <input type="hidden" name="action" value="{{ action }}">
     {{ form.as_div }}

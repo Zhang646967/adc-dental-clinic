@@ -17,7 +17,7 @@ from clinical.encounter_forms import HistoryForm,StartEncounterForm,ClinicalNote
 from clinical.models import ClinicalHistoryVersion
 from clinical.form_binding import patient_form_binding,check_patient_form
 from clinical.examination_access import workflows_available
-from clinical.tooth_rules import PERMANENT,PRIMARY,KINDS
+from clinical.tooth_rules import KINDS
 from portal.policies import patient_access
 from scheduling.models import Visit
 
@@ -95,13 +95,11 @@ def workspace(request,pk):
                 messages.success(request,'该次操作已经保存，已显示当前检查进度。' if replay else {'START':'已开始本次实际检查记录。','BEGIN_AMEND':'更正草稿已建立，原确认版本继续保留。','DISCARD':'草稿已放弃，已确认版本继续保留。'}.get(action,'检查草稿已保存，请完成核对后确认版本。'))
                 return redirect('clinical_encounter',pk=pk)
         else:status=400
-    quadrants=[{'label':('恒牙' if q<5 else '乳牙')+'第'+str(q if q<5 else q-4)+'象限',
-        'kind':'PERMANENT' if q<5 else 'PRIMARY','teeth':[n for n in PERMANENT+PRIMARY if n//10==q]} for q in range(1,9)]
     remove_rows=[]
     for i,row in enumerate(details['findings'],1):
         row=dict(row);row['line_no']=i;row['kind_label']=KINDS.get(row['kind'],row['kind']);row['operation_id']=str(uuid.uuid4());remove_rows.append(row)
     details['reports_enabled'] = workflows_available(details['visit'].clinic_id)
-    return clinical_render(request,'clinical/encounter_workspace.html',dict(details,**forms,quadrants=quadrants,finding_rows=remove_rows,rebase_available=rebase_available,rebase_action=action,show_saved_comparison=rebase_available or resumed,observed_at_display=datetime.fromisoformat(details['payload']['observed_at']) if details['payload'].get('observed_at') else None),status=status)
+    return clinical_render(request,'clinical/encounter_workspace.html',dict(details,**forms,finding_rows=remove_rows,rebase_available=rebase_available,rebase_action=action,show_saved_comparison=rebase_available or resumed,observed_at_display=datetime.fromisoformat(details['payload']['observed_at']) if details['payload'].get('observed_at') else None),status=status)
 
 
 @login_required

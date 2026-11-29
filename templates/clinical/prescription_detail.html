@@ -1,7 +1,9 @@
-{% extends 'base.html' %}{% load workspace_tags %}
+{% extends 'base.html' %}{% load clinical_banner_tags %}{% load workspace_tags %}
 {% block title %}ADC · 处方版本与决定{% endblock %}
 {% block content %}
 <div class="clinical-flow">
+{% clinical_safety_banner visit %}
+
   <p>{% if pharmacist %}<a href="{% url 'prescription_review_queue' %}">返回处方审核队列</a>{% else %}<a href="{% url 'prescription_visit' visit.pk %}">返回本次就诊处方</a>{% endif %}</p>
   {% include 'clinical/prescription_patient.html' %}
   <h1>处方 #{{ case.pk }} · 第 {{ version.number }} 版</h1>
@@ -41,7 +43,7 @@
   {% if editable %}
   <section class="panel form-panel">
     <h2>{% if pharmacist %}记录本次审核决定{% else %}撤回待审版本{% endif %}</h2>
-    <form method="post" data-rx-decision>{% csrf_token %}{% workspace_token %}{{ form.as_div }}
+    <form method="post" data-rx-decision data-clinical-edit>{% csrf_token %}{% workspace_token %}{{ form.as_div }}
       <button type="submit">预览办理决定</button>
     </form>
   </section>

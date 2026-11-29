@@ -1,0 +1,122 @@
+.dental-chart {
+  min-width: 0;
+  margin-block: 1rem;
+  padding: clamp(.65rem, 2vw, 1.25rem);
+  border: 1px solid var(--adc-border, #e2e8f0);
+  border-radius: .75rem;
+  background: var(--adc-surface, #fff);
+  color: var(--adc-ink, #0f172a);
+}
+.dental-chart h3, .dental-chart h4 { margin: 0 0 .4rem; }
+.dental-chart-note { margin: .25rem 0; color: var(--adc-muted, #475569); }
+.dental-chart [hidden] { display: none !important; }
+.dental-toolbar, .dental-legend { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+.dental-legend { padding: 0; margin: .7rem 0; list-style: none; }
+.dental-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  border: 1px solid var(--dental-line);
+  border-radius: 1rem;
+  background: var(--dental-base);
+  color: var(--dental-ink);
+  padding: .1rem .55rem;
+  font-size: .875rem;
+}
+.dental-chart [data-dental-status='finding'] {
+  --dental-base: var(--status-warn-bg, #fffbeb);
+  --dental-ink: var(--status-warn, #b45309);
+  --dental-line: var(--status-warn-border, #fde68a);
+}
+.dental-chart [data-dental-status='plan'] {
+  --dental-base: var(--status-info-bg, #f0f9ff);
+  --dental-ink: var(--status-info, #0369a1);
+  --dental-line: var(--status-info-border, #bae6fd);
+}
+.dental-chart [data-dental-status='done'] {
+  --dental-base: var(--status-ok-bg, #ecfdf5);
+  --dental-ink: var(--status-ok, #047857);
+  --dental-line: var(--status-ok-border, #a7f3d0);
+}
+.dental-chart [data-dental-status='missing'] {
+  --dental-base: var(--status-muted-bg, #f1f5f9);
+  --dental-ink: var(--status-muted, #475569);
+  --dental-line: var(--status-muted-border, #cbd5e1);
+}
+.dental-arch {
+  margin-block: 1rem;
+  padding: .6rem;
+  border: 1px solid var(--adc-border, #e2e8f0);
+  border-radius: .55rem;
+}
+.dental-quadrants {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  border: 1px solid var(--adc-border, #e2e8f0);
+  background: var(--adc-border, #e2e8f0);
+}
+.dental-quadrant {
+  min-width: 0;
+  padding: .4rem .5rem .55rem;
+  background: var(--adc-surface, #fff);
+}
+.dental-quadrant-label { display: block; color: var(--adc-muted, #475569); font-size: .875rem; }
+.dental-teeth { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: .15rem; }
+[data-dental-arch='PRIMARY'] .dental-teeth { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.dental-chart .dental-tooth {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: .15rem .05rem;
+  line-height: 1.25;
+  border: 1px solid transparent;
+  border-radius: .3rem;
+  background: var(--adc-surface, #fff);
+  color: var(--adc-ink, #0f172a);
+}
+.dental-chart .dental-tooth:disabled { opacity: 1; cursor: default; }
+.dental-chart .dental-tooth:not(:disabled):hover,
+.dental-chart .dental-tooth[aria-pressed='true'] {
+  border-color: var(--adc-primary, #0f766e);
+  background: var(--adc-primary-soft, #f0fdfa);
+}
+.dental-chart button:focus-visible { outline: 2px solid var(--adc-primary-hover, #115e59); outline-offset: 2px; z-index: 1; }
+.dental-toolbar button[aria-pressed='true'] {
+  border-color: var(--adc-primary, #0f766e);
+  background: var(--adc-primary-soft, #f0fdfa);
+  color: var(--adc-primary-hover, #115e59);
+}
+.dental-crown { width: min(100%, 2.5rem); }
+.dental-outline { fill: var(--dental-base, #fff); stroke: var(--dental-ink, #64748b); stroke-width: 1.3; }
+.dental-face { fill: var(--dental-base, #fff); stroke: var(--dental-ink, #64748b); stroke-width: .6; }
+.dental-tooth:not(:disabled) .dental-face:hover { fill: var(--adc-primary-border, #99f6e4); }
+.dental-tooth[aria-pressed='true'] .dental-face[data-selected-face] { fill: var(--adc-primary-border, #99f6e4); stroke: var(--adc-primary, #0f766e); stroke-width: 1.2; }
+.dental-missing-lines { display: none; pointer-events: none; fill: none; stroke: var(--dental-ink); stroke-width: 1.2; }
+[data-dental-status='missing'] .dental-missing-lines { display: inline; }
+.dental-number { font-size: .875rem; font-variant-numeric: tabular-nums; }
+.dental-mark {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  font-size: .75rem;
+  background: var(--dental-base);
+  color: var(--dental-ink);
+  border-radius: .25rem;
+  padding: 0 .1rem;
+}
+.dental-mark:empty { display: none; }
+.dental-entry { border-top: 1px solid var(--adc-border, #e2e8f0); padding-top: .65rem; }
+.dental-entry .dental-toolbar + .dental-toolbar { margin-top: .55rem; }
+.dental-entry [data-selected-tooth] { margin: 0 0 .55rem; color: var(--adc-primary-hover, #115e59); font-weight: 650; }
+
+@media (max-width: 1020px) {
+  .dental-quadrants { grid-template-columns: minmax(0, 1fr); }
+  .dental-quadrant:nth-child(2) { border-bottom: 2px solid var(--adc-border, #e2e8f0); }
+}
+@media (max-width: 440px) {
+  .dental-teeth { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

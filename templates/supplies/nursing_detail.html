@@ -1,14 +1,16 @@
-{% extends 'base.html' %}
+{% extends 'base.html' %}{% load clinical_banner_tags %}
 {% block title %}ADC · 本次护理执行{% endblock %}
 {% block content %}
 <div class="business-flow">
+{% clinical_safety_banner visit %}
+
   <a href="{% url 'nursing_queue' %}">返回本店护理工作台</a>
   <h1>本次护理执行</h1>
   <section class="panel"><h2>{{ visit.patient.name }} · {{ visit.patient.patient_no }}</h2>
     <p>{{ visit.visit_no }} · {{ visit.get_status_display }} · 到诊 {{ visit.attended_at|date:'Y-m-d H:i' }}</p>
     <p>发生后据实登记。材料和无菌包使用须关联本次实际治疗，给药须关联可追溯的原发药。</p>
   </section>
-  {% include 'supplies/action_forms.html' %}
+  {% include 'supplies/action_forms.html' with guard_clinical_edit=True %}
   <section class="panel">
     <h2>已登记的实际执行</h2>
     {% for row in page %}

@@ -1,7 +1,9 @@
-{% extends 'base.html' %}{% load workspace_tags %}
+{% extends 'base.html' %}{% load clinical_banner_tags %}{% load workspace_tags %}
 {% block title %}{{ order.project_name }} · 检查办理{% endblock %}
 {% block content %}
 <div class="report-flow">
+{% clinical_safety_banner visit %}
+
   <nav class="report-actions" aria-label="检查导航">
     <a href="{% url 'clinical_examinations' %}">返回检查办理工作台</a>
     {% if own_visit %}<a href="{% url 'clinical_examination_visit' visit.pk %}">返回本次就诊检查</a>{% endif %}
@@ -71,7 +73,7 @@
       {% if item.action == 'PUBLISH' %}<p>确认后，患者可查阅第 {{ report.number }} 版。</p>{% endif %}
       {% if item.action == 'WITHDRAW' %}<p>确认后，患者将无法继续查阅第 {{ release.report.number }} 版。</p>{% endif %}
       {% if item.action == 'PUBLISH' or item.action == 'FOLLOWUP' %}<p>安排复诊可采用已有指示，或填写新指示的服务、日期和目标。如需联系，请填写期限。</p>{% endif %}
-      <form method="post">
+      <form method="post" data-clinical-edit>
         {% csrf_token %}{% workspace_token %}
         <input type="hidden" name="action" value="{{ item.action }}">
         {{ item.form.as_p }}

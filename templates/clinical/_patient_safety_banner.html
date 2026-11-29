@@ -1,0 +1,31 @@
+{% load static %}
+{% if safety %}
+<link rel="stylesheet" href="{% static 'clinical-safety-banner.css' %}">
+<script defer src="{% static 'clinical-draft-guard.js' %}"></script>
+<section class="patient-safety-banner" aria-label="本次就诊与患者安全">
+  <div class="patient-safety-identity">
+    <strong>{{ safety.name }}</strong>
+    {% if safety.age is not None %}<span class="patient-safety-age">{{ safety.age }} 岁</span>{% endif %}
+    <span>患者编号尾段 <b class="mono-id">{{ safety.number_tail }}</b></span>
+    <span class="patient-safety-visit-status">{{ safety.visit_status }}</span>
+  </div>
+  <div class="patient-safety-alerts">
+    {% if safety.same_name %}<span class="status-badge status-danger" data-safety-same-name><span aria-hidden="true">⚠</span> 同名患者 · 请核对完整编号</span>{% endif %}
+    {% for tone, label in safety.allergy_badges %}
+      <span class="status-badge status-{{ tone }}" data-safety-allergy="{{ tone }}">{{ label }}</span>
+    {% endfor %}
+  </div>
+  <ol class="patient-safety-steps" role="list" aria-label="本次就诊阶段">
+    {% for number, title, current in safety.steps %}
+      <li{% if current %} aria-current="step"{% endif %}><span class="patient-safety-step-number" aria-hidden="true">{{ number }}</span>{{ title }}</li>
+    {% endfor %}
+  </ol>
+  {% if safety.tabs %}
+    <nav class="patient-safety-tabs" aria-label="本次就诊可办理页面">
+      {% for tab in safety.tabs %}
+        <a href="{{ tab.url }}"{% if tab.current %} aria-current="location"{% endif %}>{{ tab.title }}</a>
+      {% endfor %}
+    </nav>
+  {% endif %}
+</section>
+{% endif %}

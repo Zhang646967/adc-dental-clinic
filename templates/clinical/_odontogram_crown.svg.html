@@ -1,0 +1,12 @@
+<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false" class="dental-crown" data-dental-shape="{{ tooth.shape }}">
+  {% if tooth.shape == 'incisor' %}<path class="dental-outline" d="M9 6 Q20 3 31 6 Q34 8 33 15 L31 32 Q28 37 20 37 Q12 37 9 32 L7 15 Q6 8 9 6Z"/>
+  {% elif tooth.shape == 'canine' %}<path class="dental-outline" d="M20 3 Q23 3 30 10 Q34 14 33 20 L30 32 Q28 37 20 37 Q12 37 10 32 L7 20 Q6 14 10 10 Q17 3 20 3Z"/>
+  {% elif tooth.shape == 'premolar' %}<path class="dental-outline" d="M16 4 Q20 6 24 4 Q33 4 35 13 Q34 20 35 26 Q32 36 23 36 Q19 34 15 36 Q7 35 5 26 Q6 20 5 14 Q6 5 16 4Z"/>
+  {% else %}<path class="dental-outline" d="M8 5 Q15 2 20 5 Q25 2 32 5 Q38 10 35 18 Q38 25 33 33 Q26 39 20 35 Q13 39 7 33 Q2 25 5 18 Q2 10 8 5Z"/>{% endif %}
+  <path class="dental-face" data-face="{{ tooth.top }}" d="M11 9H29L25 15H15Z"/>
+  <path class="dental-face" data-face="{{ tooth.left }}" d="M11 9L15 15V25L11 31Z"/>
+  <path class="dental-face" data-face="{{ tooth.right }}" d="M29 9L25 15V25L29 31Z"/>
+  <path class="dental-face" data-face="{{ tooth.bottom }}" d="M11 31H29L25 25H15Z"/>
+  <path class="dental-face" data-face="{{ tooth.center }}" d="M15 15H25V25H15Z"/>
+  <path class="dental-missing-lines" d="M11 23L23 10M11 29L29 11M16 30L29 17M22 30L29 23"/>
+</svg>

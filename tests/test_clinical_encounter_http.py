@@ -47,6 +47,8 @@ class ClinicalEncounterHTTPTests(AuthorityFixture,TransactionTestCase):
         r=c.get(reverse('clinical_encounter',args=[self.v.pk]));data=self.values(r.context['finding_form'])
         data.update(action='ADD_FINDING',tooth=16,surfaces=['M','O'],kind='OBSERVATION',detail='PRIVATE_WEB_FINDING')
         self.assertEqual(c.post(reverse('clinical_encounter',args=[self.v.pk]),data).status_code,302)
+        chart = c.get(reverse('clinical_encounter', args=[self.v.pk]))
+        self.assertRegex(chart.content.decode(), r'data-dental-tooth="16"[^>]*data-dental-marks="finding"')
         r=c.get(reverse('clinical_record_preview',args=[self.v.pk]));self.assertEqual(r.status_code,200,r.content)
         self.assertContains(r,'PRIVATE_WEB_FINDING');self.assertFalse(ClinicalRecordVersion.objects.exists())
         data=self.values(r.context['form']);data['confirmed']='on'
@@ -108,7 +110,8 @@ class ClinicalEncounterHTTPTests(AuthorityFixture,TransactionTestCase):
         self.assertEqual(ClinicalHistoryVersion.objects.count(),2)
     def test_other_doctor_cannot_probe_assigned_patient_chart(self):
         c=self.client_for(self.reviewer)
-        self.assertEqual(c.get(reverse('clinical_encounter',args=[self.v.pk])).status_code,404)
+        response = c.get(reverse('clinical_encounter', args=[self.v.pk]))
+        self.assertNotContains(response, 'data-dental-chart', status_code=404)
         self.assertEqual(c.get(reverse('clinical_encounter',args=[99999999])).status_code,404)
     def test_invalid_confirmation_never_claims_an_authorized_chart_read(self):
         c=self.client_for(self.doc)

@@ -1,0 +1,95 @@
+.patient-safety-banner {
+  display: grid;
+  gap: .55rem;
+  min-width: 0;
+  margin-block: 0 1rem;
+  padding: .75rem 1rem;
+  border: 1px solid var(--adc-border);
+  border-radius: .7rem;
+  background: var(--adc-surface);
+  color: var(--adc-ink);
+  overflow-wrap: anywhere;
+}
+
+.patient-safety-identity,
+.patient-safety-alerts,
+.patient-safety-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .35rem .75rem;
+}
+
+.patient-safety-identity > strong {
+  font-size: 1.15em;
+}
+
+.patient-safety-age,
+.patient-safety-visit-status {
+  color: var(--adc-muted);
+}
+
+.patient-safety-alerts .status-badge {
+  white-space: normal;
+}
+
+.patient-safety-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem .55rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.patient-safety-steps li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .35rem;
+  padding: .15rem .4rem;
+  border-radius: .35rem;
+  color: var(--adc-muted);
+}
+
+.patient-safety-step-number {
+  min-width: 1.3em;
+  font-weight: 650;
+  text-align: center;
+}
+
+.patient-safety-steps [aria-current="step"] {
+  background: var(--adc-primary-weak);
+  color: var(--adc-primary-hover);
+  font-weight: 700;
+}
+
+.patient-safety-tabs {
+  gap: .2rem .5rem;
+  padding-block-start: .4rem;
+  border-block-start: 1px solid var(--adc-border);
+}
+
+.patient-safety-tabs a {
+  padding: .35rem .4rem;
+  border-radius: .35rem;
+  color: var(--adc-primary-hover);
+  text-underline-offset: .2em;
+}
+
+.patient-safety-tabs a[aria-current] {
+  background: var(--adc-primary-weak);
+  font-weight: 700;
+}
+
+@media (min-width: 74rem) and (min-height: 46rem) {
+  .patient-safety-banner {
+    position: sticky;
+    top: var(--adc-topbar-height, 56px);
+    z-index: 20;
+  }
+
+  /* Keep skip links, deep links and keyboard focus clear of both sticky bars. */
+  main:has(.patient-safety-banner) :is([id], a, input, textarea, select, button, summary) {
+    scroll-margin-block-start: 16rem;
+  }
+}

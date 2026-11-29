@@ -32,6 +32,10 @@ class TreatmentContinuityHTTPTests(PlanFixture,TransactionTestCase):
         r=c.get(url);data=self.values(r.context['step_form']);data.update(action='ADD_STEP',treatment_type=self.item.pk,service=self.service.pk,
             description='PRIVATE_HTTP_STEP',goal='PRIVATE_HTTP_GOAL',tooth=16,surfaces=['M','O'],estimated_quantity='1',estimated_unit_price='',estimate_note='费用仍待评估',alternative_group='',charge_basis='PER_EXECUTION',requires_lab='NO')
         r=c.post(url,data);self.assertEqual(r.status_code,302,r.content)
+        chart = c.get(url)
+        self.assertRegex(chart.content.decode(), r'data-dental-tooth="16"[^>]*data-dental-marks="plan"')
+        encounter_chart = c.get(reverse('clinical_encounter', args=[self.v.pk]))
+        self.assertRegex(encounter_chart.content.decode(), r'data-dental-tooth="16"[^>]*data-dental-marks="plan"')
         target=reverse('clinical_plan_preview',args=[self.v.pk,plan.pk]);r=c.get(target);self.assertEqual(r.status_code,200,r.content)
         self.assertContains(r,'PRIVATE_HTTP_STEP');self.assertContains(r,'费用待评估');self.assertFalse(PlanVersion.objects.exists())
         data=self.values(r.context['form']);data.update(phase='confirm',confirmed='on');self.assertEqual(c.post(target,data).status_code,302)
@@ -105,6 +109,7 @@ class TreatmentContinuityHTTPTests(PlanFixture,TransactionTestCase):
         data=self.values(r.context['form']);data.update(phase='confirm',confirmed='on');r=c.post(url,data);self.assertEqual(r.status_code,302,r.content)
         self.assertEqual(PerformedProcedure.objects.count(),1);self.assertEqual(TreatmentRecord.objects.count(),1)
         r=c.get(reverse('care_workspace',args=[self.v.pk]));self.assertContains(r,'登记或核对实际执行');self.assertContains(r,'核对实际执行来源并更正');self.assertNotContains(r,'确认并添加治疗')
+        self.assertRegex(r.content.decode(), r'data-dental-tooth="16"[^>]*data-dental-marks="done"')
     def test_staged_zero_invoice_explains_actual_care_and_no_waiver(self):
         step=self.publish_plan(self.new_plan(charge_basis='ON_COMPLETION')).steps.get();self.decision(step)
         self.actual(step,progress='PARTIAL',charge_mode='NO_CHARGE',reason='明确分阶段治疗，完成时计费')

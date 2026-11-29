@@ -1,5 +1,7 @@
-{% extends 'base.html' %}{% load workspace_tags %}
+{% extends 'base.html' %}{% load clinical_banner_tags %}{% load workspace_tags %}
 {% block content %}
+{% clinical_safety_banner visit %}
+
 <p><a href="{% url 'clinical_encounter' visit.pk %}">返回本次检查记录</a> · <a href="{% url 'clinical_examinations' %}">检查办理工作台</a></p>
 <h1>检查申请与报告</h1>
 <p>{{ visit.patient.name }} · {{ visit.clinic.name }} · 就诊 {{ visit.visit_no }}</p>
@@ -13,7 +15,7 @@
   {% if form %}
   <h3>开具检查申请</h3>
   <p>本次依据为已确认的第 {{ record.revision }} 版检查记录。</p>
-  <form method="post">
+  <form method="post" data-clinical-edit>
     {% csrf_token %}{% workspace_token %}
     {{ form.as_p }}
     <button type="submit">核对检查申请</button>

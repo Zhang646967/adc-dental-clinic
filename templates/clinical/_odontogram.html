@@ -1,0 +1,54 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'dental-chart.css' %}">
+<script defer src="{% static 'dental-chart.js' %}"></script>
+<div class="dental-chart" data-dental-chart data-dental-mode="{{ chart_mode }}"{% if chart_editable %} data-dental-editable{% endif %}>
+  <h3>FDI 牙位图</h3>
+  <p class="dental-chart-note">医师面对患者的视角，图左为患者右侧。</p>
+  <div class="dental-toolbar" data-dental-controls hidden aria-label="查看牙列">
+    <button class="secondary" type="button" data-dental-show="PERMANENT" aria-pressed="false">恒牙列</button>
+    <button class="secondary" type="button" data-dental-show="PRIMARY" aria-pressed="false">乳牙列</button>
+    <button class="secondary" type="button" data-dental-show="MIXED" aria-pressed="false">混合牙列</button>
+  </div>
+  <ul class="dental-legend" aria-label="牙位状态图例">
+    {% for status_name, marks in legend.items %}<li data-dental-status="{{ status_name }}"><span aria-hidden="true">{{ marks.0 }}</span>{{ marks.1 }}</li>{% endfor %}
+  </ul>
+  {% for kind, label, quadrants in dentitions %}
+  <div class="dental-arch" data-dental-arch="{{ kind }}">
+    <h4>{{ label }}</h4>
+    <div class="dental-quadrants">
+      {% for quadrant in quadrants %}
+      <div class="dental-quadrant" role="group" aria-label="{{ label }}{{ quadrant.label }}" data-dental-quadrant="{{ quadrant.number }}">
+        <span class="dental-quadrant-label">患者{{ quadrant.label }}</span>
+        <div class="dental-teeth">
+          {% for tooth in quadrant.teeth %}
+          <button type="button" class="dental-tooth" role="button" tabindex="0" disabled
+                  data-dental-tooth="{{ tooth.number }}" data-clinical-tooth="{{ tooth.number }}" data-dental-label="{{ tooth.label }}"
+                  data-dental-marks="{{ tooth.statuses }}" data-dental-status="{{ tooth.status }}" data-dental-center="{{ tooth.center }}"
+                  aria-pressed="false" aria-label="{{ tooth.label }}{% if tooth.status_caption %}，{{ tooth.status_caption }}{% endif %}">
+            {% include 'clinical/_odontogram_crown.svg.html' %}
+            <span class="dental-number">{{ tooth.number }}</span><span class="dental-mark" aria-hidden="true">{{ tooth.status_short }}</span>
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+  {% if chart_editable %}
+  <div class="dental-entry" data-dental-controls hidden>
+    <p data-selected-tooth aria-live="polite">尚未选择牙位</p>
+    <div class="dental-toolbar" aria-label="可选牙面">
+      {% for surface, label in surface_labels.items %}
+      <button class="secondary" type="button" data-dental-surface="{{ surface }}" aria-pressed="false" disabled>{{ surface }} {{ label }}</button>
+      {% endfor %}
+    </div>
+    <div class="dental-toolbar">
+      {% if chart_structured %}<button class="secondary" type="button" data-dental-fill disabled>带入牙位与牙面栏</button>{% endif %}
+      {% if chart_text_annotation %}<button class="secondary" type="button" data-dental-insert disabled>写入牙位标注</button>{% endif %}
+      <span class="dental-chart-note" data-dental-target role="status"></span>
+    </div>
+  </div>
+  {% endif %}
+  <noscript><p class="dental-chart-note">可按图核对 FDI 编号，并用表单中的牙位、牙面选项或相应记录栏填写。</p></noscript>
+</div>

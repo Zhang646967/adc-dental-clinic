@@ -1,7 +1,9 @@
-{% extends 'base.html' %}
+{% extends 'base.html' %}{% load clinical_banner_tags %}
 {% load workspace_tags %}
 {% block content %}
 <div class="business-flow charge-review">
+{% clinical_safety_banner visit %}
+
   <a href="{% url 'care_workspace' visit.pk %}">← 返回检查治疗记录</a>
   <h1>{% if published and not editable %}已发布接诊与结算结果{% else %}完成接诊并生成结算单{% endif %}</h1>
   <p>{{ visit.patient.name }} · {{ visit.clinic.name }} · 负责牙医 {{ visit.dentist.name }}</p>
@@ -25,7 +27,7 @@
     {% else %}<p class="notice">检查记录尚无确认版本，请返回检查工作台核对草稿。</p>{% endif %}
   {% else %}<details class="task-disclosure compact"><summary>接诊记录摘要</summary><p class="care-notes">{{ clinical_note|default:'尚无接诊备注。' }}</p></details>{% endif %}
   {% if editable %}
-  <form method="post" class="panel form-panel">{% csrf_token %}{% workspace_token %}
+  <form method="post" class="panel form-panel" data-clinical-edit>{% csrf_token %}{% workspace_token %}
     {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
     {% include 'components/form_errors.html' %}
     {% for field in form.visible_fields %}{% include 'components/form_field.html' %}{% endfor %}
