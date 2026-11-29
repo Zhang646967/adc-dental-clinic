@@ -1,10 +1,11 @@
 """Own-account endpoints work before PATIENT activation; CSRF remains mandatory."""
-from django.contrib.auth import login,update_session_auth_hash
+from django.contrib.auth import login
 from django.contrib.auth.forms import AuthenticationForm
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.views.decorators.debug import sensitive_post_parameters
 from accounts.external_identity import exchange_login,verify_phone,unlink_identity,set_login_password
+from accounts.sessions import retain_current_session
 from patients.services import PATIENT_FIELDS
 from portal import account_forms as forms,enrollment
 from portal.account_access import account_context,account_data
@@ -60,8 +61,8 @@ def unlink(request):
 def password_setup(request):
     account_context(request,unsafe=True);d=validated(forms.PasswordSetupForm(request.POST))
     user=set_login_password(actor=request.user,code=d['code'],new_password=d['new_password'],confirmed=d['confirmed'])
-    update_session_auth_hash(request,user)
-    request.user=user
+    retain_current_session(request, user)
+    begin_login_workspace(request,channel='PATIENT')
     return result(request,session_data(request))
 
 

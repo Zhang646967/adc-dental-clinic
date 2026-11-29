@@ -1,6 +1,6 @@
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth import login,update_session_auth_hash
+from django.contrib.auth import login
 from django.contrib.auth.forms import AuthenticationForm
 from django.core.paginator import Paginator
 from django.shortcuts import render,redirect,get_object_or_404
@@ -8,6 +8,7 @@ from django.urls import reverse
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods,require_POST
 from accounts.external_identity import exchange_login,verify_phone,unlink_identity,set_login_password
+from accounts.sessions import retain_current_session
 from adc_core.http_support import EXPECTED_ERRORS,add_error
 from patients.services import PATIENT_FIELDS
 from portal import account_forms as forms,enrollment
@@ -36,6 +37,8 @@ def local_login(request):
             else:
                 login(request,user,backend='django.contrib.auth.backends.ModelBackend');request.session.set_expiry(3600)
                 route=begin_login_workspace(request,channel='PATIENT');remember_pending_service(request,d['booking_service'])
+                if route.startswith('mfa_'):
+                    return redirect(route)
                 if has_patient_access(user):return redirect(resume_service(request) or route)
                 return redirect('patient_account')
     return render(request,'portal/account_login.html',{'form':form})
@@ -56,7 +59,8 @@ def account(request):
                 elif action=='unlink':unlink_identity(actor=request.user,identity_id=d['identity'],expected_revision=d['revision'],password=d['password'],confirmed=d['confirmed'])
                 else:
                     user=set_login_password(actor=request.user,code=d['code'],new_password=d['new_password'],confirmed=d['confirmed'])
-                    update_session_auth_hash(request,user)
+                    retain_current_session(request, user)
+                    begin_login_workspace(request, channel='PATIENT')
             except EXPECTED_ERRORS as exc:add_error(form,exc)
             else:messages.success(request,'账号资料已更新，原患者档案及预约保持。');return redirect('patient_account')
         if action=='phone':phone_form=form

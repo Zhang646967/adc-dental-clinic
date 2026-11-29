@@ -7,13 +7,14 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.utils import timezone
 from accounts.models import UserAccount,RoleAssignment
 from accounts import governance as g
+from accounts.sessions import EPOCH_KEY
 from adc_core.rules import RuleError
 from care.models import AuditEvent
 from coordination.forms import JoinForm
 from coordination.models import WaitRequest
 from coordination import services as co
 from portal.models import PatientAccess
-from workspaces.context import SESSION_KEY,token_for
+from workspaces.context import SESSION_KEY,check_token,token_for
 from workspaces.models import WorkspaceContext
 from tests.test_v07 import V07Fixture
 
@@ -61,8 +62,11 @@ class LoginShortcutTests(V07Fixture,TransactionTestCase):
         r=self.real_login(self.pa,extra={'next':'https://malicious.invalid/'})
         self.assertEqual(r.url,reverse('portal_home'))
     def test_login_replaces_previous_context_and_guide(self):
+        self.front.set_password(PASSWORD);self.front.save(update_fields=['password'])
         self.login(self.front,'FRONT_DESK',self.a);old=self.ctx();s=self.c.session;s['adc_guide']={'x':1};s.save()
-        self.real_login(self.front);self.assertNotEqual(self.ctx().pk,old.pk);self.assertIsNone(self.ctx().clinic_id);self.assertNotIn('adc_guide',self.c.session)
+        response=self.c.post(reverse('login'),dict(username=self.front.username,password=PASSWORD))
+        self.assertEqual(response.url,reverse('frontdesk_home'))
+        self.assertNotEqual(self.ctx().pk,old.pk);self.assertIsNone(self.ctx().clinic_id);self.assertNotIn('adc_guide',self.c.session)
     def test_auto_role_cannot_read_other_workspace(self):
         self.real_login(self.pa);self.assertEqual(self.c.get(reverse('manager_home')).status_code,403)
     def test_readonly_login_can_activate(self):
@@ -200,8 +204,15 @@ class GovernanceTests(V07Fixture,TransactionTestCase):
         self.login(self.tech,'SYSADMIN');old=token_for(self.ctx());self.post('activate_role',{'role':'HQ'})
         r=self.c.post(reverse('account_manage_change',args=[self.target.pk,'disable']),{'workspace_token':old,'confirmed':'on'})
         self.assertEqual(r.status_code,403);self.target.refresh_from_db();self.assertTrue(self.target.is_active)
-    def test_own_password_change_logs_out_without_grant_change(self):
+    def test_own_password_change_refreshes_current_session_without_grant_change(self):
         self.pa.set_password(PASSWORD);self.pa.save();self.login(self.pa,'PATIENT');new='Another!Password3917'
+        previous=self.ctx()
+        old_token=token_for(previous)
+        epoch=self.pa.session_epoch
         r=self.post('own_password_change',{'old_password':PASSWORD,'new_password1':new,'new_password2':new})
-        self.assertEqual(r.status_code,302);self.pa.refresh_from_db();self.assertTrue(self.pa.check_password(new));self.assertNotIn('_auth_user_id',self.c.session)
+        self.assertEqual(r.status_code,302);self.pa.refresh_from_db();self.assertTrue(self.pa.check_password(new))
+        self.assertEqual(self.c.session['_auth_user_id'],str(self.pa.pk))
+        self.assertEqual(self.c.session[EPOCH_KEY],epoch+1)
+        previous.refresh_from_db()
+        self.assertFalse(check_token(previous,old_token))
         self.assertEqual(PatientAccess.objects.get(user=self.pa).patient_id,self.p1.pk)

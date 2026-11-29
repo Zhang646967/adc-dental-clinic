@@ -37,7 +37,7 @@ function request(path, method = 'GET', data = {}) {
         const body = response.data || {};
         if (response.statusCode >= 200 && response.statusCode < 300 && body.ok === true) {
           if (body.data && body.data.csrf_token) {
-            if(session.workspace_id!==body.data.workspace_id || session.subject_revision!==body.data.subject_revision || session.authenticated!==body.data.authenticated || session.account_name!==body.data.account_name || session.account_authenticated!==body.data.account_authenticated){epoch+=1;getApp().globalData.review=null;getApp().globalData.returnSource=null;}
+            if(session.workspace_id!==body.data.workspace_id || session.subject_revision!==body.data.subject_revision || session.authenticated!==body.data.authenticated || session.account_name!==body.data.account_name || session.account_authenticated!==body.data.account_authenticated || session.mfa_phase!==body.data.mfa_phase){epoch+=1;getApp().globalData.review=null;getApp().globalData.returnSource=null;}
             session = body.data;
             if (!session.authenticated) { getApp().globalData.review = null; getApp().globalData.returnSource = null; }
           }

@@ -5,6 +5,7 @@ from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import resolve, Resolver404
 from accounts.models import UserAccount
+from accounts.sessions import expire_stale_session
 from adc_core.rules import RuleError
 from workspaces.context import (ensure_context, attach, valid_context, check_token, SESSION_KEY)
 from workspaces.models import WorkspaceContext
@@ -17,16 +18,25 @@ ROLE_FREE={'select_role','activate_role','own_password_change'}
 # These account-bound views check their own channel and related-account scope.
 # Unsafe requests still pass workspace-token and command authorization below.
 ROLE_FREE.update({'portal_medical_authorizations','portal_medical_proxy','mini_medical_authorizations','mini_medical_authorization'})
-PUBLIC.update({'patient_local_login','patient_account','patient_account_activate','patient_enrollment_new','patient_enrollment_edit',
-    'patient_enrollment_submit_confirm','patient_enrollment_withdraw','mini_account_local_login','mini_account_profile','mini_account_phone',
-    'mini_account_unlink','mini_account_password','mini_account_activate','mini_enrollment_preview','mini_enrollment_confirm','mini_enrollment_withdraw'})
-PUBLIC.update({'patient_sms_login','patient_sms_bind','patient_wechat_start','patient_wechat_callback',
-    'mini_wechat_login','mini_wechat_bind','mini_sms_send','mini_sms_confirm','mini_wechat_phone','mini_sms_bind_send','mini_sms_bind_confirm'})
+# Account views support patients before role activation. They verify their own
+# account and channel tokens in addition to the shared session and CSRF gates.
+ACCOUNT_OWNED_ROUTES = {
+    'patient_account','patient_account_activate','patient_enrollment_new','patient_enrollment_edit',
+    'patient_enrollment_submit_confirm','patient_enrollment_withdraw','mini_account_profile','mini_account_phone',
+    'mini_account_unlink','mini_account_password','mini_account_activate','mini_enrollment_preview',
+    'mini_enrollment_confirm','mini_enrollment_withdraw','patient_sms_bind','mini_wechat_bind','mini_wechat_phone',
+    'mini_sms_bind_send','mini_sms_bind_confirm','mini_web_login',
+    'portal_record_copies','portal_record_copy_new','portal_record_copy','portal_record_copy_confirm',
+    'portal_record_copy_download','mini_record_copies','mini_record_copy_options','mini_record_copy_submit',
+    'mini_record_copy_confirm','mini_record_copy_download','mini_record_copy','mini_record_copy_action',
+}
+MFA_SELF_ROUTES = {'mfa_verify', 'mfa_enroll', 'mfa_recovery', 'mini_mfa_verify'}
+ROLE_FREE.update(ACCOUNT_OWNED_ROUTES)
+ROLE_FREE.update(MFA_SELF_ROUTES)
+PUBLIC.update({'patient_local_login','mini_account_local_login','patient_sms_login','patient_wechat_start',
+    'patient_wechat_callback','mini_wechat_login','mini_sms_send','mini_sms_confirm'})
 PUBLIC.update({'patient_wechat_qr_start','patient_wechat_qr_status','patient_wechat_qr_image','patient_wechat_qr_complete',
-    'mini_web_login','patient_sms_captcha','mini_sms_captcha'})
-# Copy-account routes apply their own channel, account token and per-application scope.
-PUBLIC.update({'portal_record_copies','portal_record_copy_new','portal_record_copy','portal_record_copy_confirm','portal_record_copy_download',
-    'mini_record_copies','mini_record_copy_options','mini_record_copy_submit','mini_record_copy_confirm','mini_record_copy_download','mini_record_copy','mini_record_copy_action'})
+    'patient_sms_captcha','mini_sms_captcha'})
 ROLE_HOME={'manager_home','frontdesk_home','prescription_review_queue','dispensing_queue','nursing_queue','select_clinic','activate_clinic'}
 # These views own exact medical-step authorization. Appointment authority is a
 # different contract; role/workspace/CSRF checks still run below.
@@ -148,6 +158,7 @@ ROUTES={
  'catalogue_list':{'FINANCE','HQ'},'catalogue_create':{'FINANCE'},'catalogue_price':{'FINANCE'},
  'account_manage_list':{'SYSADMIN'},'account_manage_detail':{'SYSADMIN'},
  'account_manage_create':{'SYSADMIN'},'account_manage_change':{'SYSADMIN'},
+ 'mfa_admin_reset':{'SYSADMIN'},
  'clinic_module_admin':{'MANAGER'},'clinic_examination_admin':{'MANAGER'},
  'clinic_catalogue_admin':{'MANAGER'},'clinic_duties_admin':{'MANAGER'},
  'dashboard':ALL,'doctor_home':{'DENTIST'},'frontdesk_home':{'FRONT_DESK'},
@@ -161,6 +172,7 @@ ROUTES={
  'correction_create':{'DENTIST'},'correction_detail':{'DENTIST','FINANCE'},
  'finance_quarters':{'FINANCE','HQ'},'quarter_detail':{'FINANCE','HQ'},'quarter_cost':{'FINANCE'},'quarter_export':{'FINANCE','HQ'},
  'operations_dashboard':{'MANAGER','HQ'},'staff_assistant':{'FRONT_DESK','DENTIST','MANAGER','HQ','FINANCE','PHARMACIST','NURSE'},
+ 'assistant_api':{'PATIENT','FRONT_DESK','DENTIST','MANAGER','HQ','FINANCE','PHARMACIST','NURSE'},
  'guide_index':ALL,'guide_task':ALL,
  'waitlist':{'PATIENT','FRONT_DESK','MANAGER'},'waitlist_join':{'PATIENT','FRONT_DESK'},
  'waitlist_withdraw':{'PATIENT','FRONT_DESK'},'wait_offer':{'PATIENT','FRONT_DESK'},
@@ -180,12 +192,40 @@ ROUTES.update({
     'management_confirm':{'MANAGER','FINANCE'},'management_retained':{'MANAGER','FINANCE','HQ'},
     'management_chain':{'FINANCE','HQ'},
 })
+ROUTES.update({
+    'portal_appointments':{'PATIENT'},'portal_assistant':{'PATIENT'},'portal_billing':{'PATIENT'},
+    'portal_booking_result':{'PATIENT'},'portal_cancel':{'PATIENT'},'portal_confirm':{'PATIENT'},
+    'portal_consent':{'PATIENT'},'portal_examination':{'PATIENT'},'portal_funds':{'PATIENT'},
+    'portal_help':{'PATIENT'},'portal_history':{'PATIENT'},'portal_home':{'PATIENT'},'portal_invoice':{'PATIENT'},
+    'portal_report_notice_read':{'PATIENT'},'portal_report_notices':{'PATIENT'},'portal_reschedule':{'PATIENT'},
+    'portal_slots':{'PATIENT'},'portal_subjects':{'PATIENT'},'portal_visit':{'PATIENT'},
+    'mini_billing':{'PATIENT'},'mini_book_confirm':{'PATIENT'},'mini_book_preview':{'PATIENT'},
+    'mini_book_result':{'PATIENT'},'mini_cancel_confirm':{'PATIENT'},'mini_cancel_preview':{'PATIENT'},
+    'mini_candidates':{'PATIENT'},'mini_catalogue':{'PATIENT'},'mini_consent':{'PATIENT'},
+    'mini_consent_confirm':{'PATIENT'},'mini_consent_preview':{'PATIENT'},'mini_examination':{'PATIENT'},
+    'mini_funds':{'PATIENT'},'mini_history':{'PATIENT'},'mini_history_submit':{'PATIENT'},'mini_invoice':{'PATIENT'},
+    'mini_medical_authorization_confirm':{'PATIENT'},'mini_medical_authorization_preview':{'PATIENT'},
+    'mini_offer':{'PATIENT'},'mini_offer_confirm':{'PATIENT'},'mini_offer_preview':{'PATIENT'},
+    'mini_overview':{'PATIENT'},'mini_plan':{'PATIENT'},'mini_plan_decision_confirm':{'PATIENT'},
+    'mini_plan_decision_preview':{'PATIENT'},'mini_plans':{'PATIENT'},'mini_referral_stop_confirm':{'PATIENT'},
+    'mini_referral_stop_preview':{'PATIENT'},'mini_referrals':{'PATIENT'},'mini_report_notice_read':{'PATIENT'},
+    'mini_report_notices':{'PATIENT'},'mini_reschedule_candidates':{'PATIENT'},
+    'mini_reschedule_confirm':{'PATIENT'},'mini_reschedule_preview':{'PATIENT'},'mini_service':{'PATIENT'},
+    'mini_subject_select':{'PATIENT'},'mini_subjects':{'PATIENT'},'mini_visit':{'PATIENT'},'mini_visits':{'PATIENT'},
+    'mini_wait_join_confirm':{'PATIENT'},'mini_wait_join_preview':{'PATIENT'},
+    'mini_wait_withdraw_confirm':{'PATIENT'},'mini_wait_withdraw_preview':{'PATIENT'},'mini_waitlist':{'PATIENT'},
+})
 
 def route_roles(name,kwargs):
-    if name=='assistant_api':
-        return {'PATIENT'} if kwargs.get('audience')=='patient' else {'FRONT_DESK','DENTIST','MANAGER','HQ','FINANCE','PHARMACIST','NURSE'}
-    if name and name.startswith(('portal_', 'mini_')): return {'PATIENT'}
-    return ROUTES.get(name,set())
+    roles = ROUTES.get(name, set())
+    if name != 'assistant_api':
+        return roles
+    audience = kwargs.get('audience')
+    if audience == 'patient':
+        return roles & {'PATIENT'}
+    if audience == 'staff':
+        return roles - {'PATIENT'}
+    return set()
 
 class WorkspaceMiddleware:
     def __init__(self,get_response):self.get_response=get_response
@@ -220,22 +260,47 @@ class WorkspaceMiddleware:
             return self.error(request, '当前就诊权限不包含此项业务，请选择具有相应权限的就诊人。')
 
     def __call__(self,request):
-        try: match=resolve(request.path_info)
-        except Resolver404:return self.get_response(request)
-        name=match.url_name
+        stale = expire_stale_session(request)
+        try:
+            match = resolve(request.path_info)
+        except Resolver404:
+            match = None
+        name = match.url_name if match else None
+        if stale and name != 'mini_session':
+            return self.auth_failure(request, 'SESSION_EXPIRED', '会话已失效，请重新登录。', 'login')
+        if request.user.is_authenticated:
+            from accounts.mfa import gate
+            phase = gate(request.user, request.session)
+            if (phase and name not in {'mfa_' + phase, 'mini_session', 'logout', 'mini_logout'}
+                    and not (phase == 'verify' and name == 'mini_mfa_verify')):
+                code = 'MFA_REQUIRED' if phase == 'verify' else 'MFA_ENROLLMENT_REQUIRED'
+                return self.auth_failure(request, code, '请先完成账号双重验证。', 'mfa_' + phase)
+        if match is None:
+            return self.get_response(request)
         # Keep external WeChat exchanges outside the password limiter's transaction.
         if request.method == 'POST' and name in {
             'login', 'portal_login', 'mini_login', 'patient_local_login', 'mini_account_local_login',
         }:
             from accounts.password_limits import guard_password_login
             return guard_password_login(request, self.get_response, route=name)
-        if name in PUBLIC or not request.user.is_authenticated:
+        if name in PUBLIC | ACCOUNT_OWNED_ROUTES | MFA_SELF_ROUTES or not request.user.is_authenticated:
             return self.get_response(request)
         ctx=ensure_context(request);attach(request,ctx)
         unsafe=request.method not in ('GET','HEAD','OPTIONS')
         # The command's require_writable locks user + context and rechecks revision.
         # Keeping report reads and external AI outside that transaction avoids lock leaks.
         return self.dispatch(request,match,ctx,unsafe=unsafe)
+
+    def auth_failure(self, request, code, text, route):
+        if request.path.startswith('/api/mini/v1/'):
+            from portal.mini_api import result
+            return result(request, status=401, code=code, message=text)
+        if request.path.startswith('/api/'):
+            response = JsonResponse({'code': code, 'error': text}, status=401)
+        else:
+            response = redirect(route)
+        response['Cache-Control'] = 'no-store'
+        return response
     def dispatch(self,request,match,ctx,unsafe):
         name=match.url_name
         if name not in ROLE_FREE:

@@ -30,6 +30,32 @@ async function verify(){
  await test('Wrong original password remains visible without resetting the login form',async()=>{
   const denied=Object.assign(new Error('账号或密码核对未通过'),{status:401});const d=page('login',{session:{account_authenticated:false},loginError:denied});d.p.setData({username:'original-patient',password:'wrong-password',passwordMode:true});await d.p.login();assert.equal(d.p.data.error,denied.message);assert.equal(d.p.data.username,'original-patient');assert.equal(d.p.data.password,'');assert.equal(d.p.data.passwordMode,true);assert.equal(d.p.data.busy,false);assert.equal(d.navigation.length,0);
  });
+ await test('MFA pauses native sign-in and verifies only the submitted password and factor', async () => {
+  const d = page('login', {
+   session: {account_authenticated:false, mfa_phase:'verify'},
+   request: async () => ({...pending, authenticated:true})
+  });
+  d.p.setData({username:'original-patient', password:'original-password'});
+  await d.p.login();
+  assert.equal(d.p.data.mfaPhase, 'verify');
+  assert.equal(d.p.data.password, '');
+  assert.equal(d.navigation.length, 0);
+  d.p.setData({mfaPassword:'current-password', mfaCode:'123456'});
+  await d.p.verifyMfa();
+  assert.deepEqual(plain(d.calls[1]), {route:'auth/mfa/verify/', method:'POST',
+   data:{password:'current-password', code:'123456'}});
+  assert.equal(d.p.data.mfaCode, '');
+  assert.equal(d.p.data.mfaPassword, '');
+  assert.equal(d.navigation.length, 1);
+ });
+ await test('An enrollment-only session cannot enter the account page and can sign out', async () => {
+  const d = page('login', {session:{account_authenticated:false, mfa_phase:'enroll'}});
+  await d.p.onLoad();
+  assert.equal(d.p.data.mfaPhase, 'enroll');
+  assert.equal(d.navigation.length, 0);
+  await d.p.cancelMfa();
+  assert.equal(d.p.data.mfaPhase, '');
+ });
  await test('Expired protected-page sessions still return to login and subject selection remains enforced',async()=>{
   const d=page('account',{request:async()=>{throw Object.assign(new Error('请先登录'),{status:401});}});await d.p.onShow();assert.equal(d.navigation[0].url,'/pages/login/index');assert.equal(d.p.data.profile,null);
  });

@@ -1,7 +1,9 @@
 """Shared server-side activation. Automatic activation happens only after login POST."""
 from django.db import transaction
 from django.core.exceptions import PermissionDenied
+from django.middleware.csrf import rotate_token
 from accounts.models import UserAccount
+from accounts.sessions import EPOCH_KEY, LOGIN_CHANNEL_KEY
 from workspaces.context import (SESSION_KEY, available_roles, channel_roles, ensure_context, attach, check_token)
 from workspaces.models import WorkspaceContext
 from workspaces.rules import ROLES
@@ -24,11 +26,31 @@ def apply_role(request, ctx, role):
     return ROLES[role][1]
 
 
-@transaction.atomic
 def begin_login_workspace(request,channel='STAFF'):
+    from accounts.mfa import gate
+
+    phase = gate(request.user, request.session)
+    if phase:
+        request.session[LOGIN_CHANNEL_KEY] = channel
+        return 'mfa_' + phase
+    return complete_login_workspace(request, channel)
+
+
+@transaction.atomic
+def complete_login_workspace(request, channel='STAFF'):
+    from accounts.mfa import gate
+
     if channel not in ('STAFF','PATIENT'):raise ValueError('Unknown login channel')
-    if not UserAccount.objects.select_for_update().filter(pk=request.user.pk, is_active=True).exists():
-        raise PermissionDenied('账号已停用，请重新登录或联系管理人员。')
+    current = UserAccount.objects.select_for_update().filter(pk=request.user.pk, is_active=True).first()
+    if current is None or current.session_epoch != request.session.get(EPOCH_KEY):
+        raise PermissionDenied('账号会话已失效，请重新登录。')
+    phase = gate(current, request.session)
+    if phase:
+        request.session[LOGIN_CHANNEL_KEY] = channel
+        return 'mfa_' + phase
+    if request.session.pop(LOGIN_CHANNEL_KEY, None):
+        request.session.cycle_key()
+        rotate_token(request)
     # New authenticated session context; old browser sessions retain their own contexts.
     request.session.pop(SESSION_KEY, None)
     request.session.pop('adc_guide', None)
@@ -45,8 +67,9 @@ def begin_login_workspace(request,channel='STAFF'):
 
 @transaction.atomic
 def select_authorized_role(request, role, token):
-    if not UserAccount.objects.select_for_update().filter(pk=request.user.pk, is_active=True).exists():
-        raise PermissionDenied('账号已停用，请重新登录或联系管理人员。')
+    if not UserAccount.objects.select_for_update().filter(
+            pk=request.user.pk, is_active=True, session_epoch=request.session.get(EPOCH_KEY)).exists():
+        raise PermissionDenied('账号已停用或会话已失效，请重新登录。')
     ctx = WorkspaceContext.objects.select_for_update().get(pk=request.workspace.pk, user=request.user)
     if not check_token(ctx, token):
         raise PermissionDenied('身份选择页已过期，请刷新。')

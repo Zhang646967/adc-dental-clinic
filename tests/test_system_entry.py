@@ -1,11 +1,11 @@
 """Real Django public-boundary checks; catalogue reads are stubbed here."""
-from types import SimpleNamespace
 from unittest.mock import patch
+from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser
-from django.test import Client, RequestFactory, SimpleTestCase
+from django.test import Client, RequestFactory, SimpleTestCase, TestCase
 from django.urls import resolve, reverse
 from adc_core.entry_views import system_entry
-from workspaces.middleware import WorkspaceMiddleware
+from workspaces.models import WorkspaceContext
 
 
 class SystemEntryHTTPTests(SimpleTestCase):
@@ -35,14 +35,6 @@ class SystemEntryHTTPTests(SimpleTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.content, b'')
 
-    def test_authenticated_entry_does_not_activate_or_update_context(self):
-        request = RequestFactory().get(reverse('system_entry'))
-        request.user = SimpleNamespace(is_authenticated=True)
-        with patch('workspaces.middleware.ensure_context', side_effect=AssertionError('No context creation is allowed')):
-            response = WorkspaceMiddleware(system_entry)(request)
-        self.assertEqual(response.status_code, 200)
-        self.assertFalse(hasattr(request, 'workspace'))
-
     def test_query_parameters_are_not_destinations_or_rendered_input(self):
         request = RequestFactory().get(reverse('system_entry'), {'next': 'https://example.invalid/', 'role': 'SYSADMIN', 'clinic': '123'})
         request.user = AnonymousUser()
@@ -57,3 +49,17 @@ class SystemEntryHTTPTests(SimpleTestCase):
         self.assertEqual(resolve(reverse('public_service_guide', args=['CHECKUP'])).url_name,
                          'public_service_guide')
         self.assertEqual(Client().get(reverse('public_service_guide', args=['CHECKUP'])).status_code, 200)
+
+
+class SystemEntryAuthenticatedHTTPTests(TestCase):
+    def test_authenticated_entry_does_not_activate_or_update_context(self):
+        user = get_user_model().objects.create_user(username='isolated-system-entry')
+        self.client.force_login(user)
+        self.assertEqual(self.client.session['adc_session_epoch'], user.session_epoch)
+        with (patch('portal.service_views.public_profiles', return_value=[]),
+              patch('portal.discovery_queries.clinic_index', return_value={'clinics': [], 'offerings': []}),
+              patch('workspaces.middleware.ensure_context', side_effect=AssertionError('No context creation is allowed'))):
+            response = self.client.get(reverse('system_entry'))
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(hasattr(response.wsgi_request, 'workspace'))
+        self.assertFalse(WorkspaceContext.objects.filter(user=user).exists())

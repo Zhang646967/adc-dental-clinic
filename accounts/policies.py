@@ -34,8 +34,12 @@ def require_writable(user):
     # Services call this only inside atomic; an unlocked assertion would mislead.
     if not connection.in_atomic_block:
         raise RuntimeError("Write authorization must be checked inside a transaction")
-    if not UserAccount.objects.select_for_update().filter(pk=user.pk, is_active=True).exists():
-        raise PermissionDenied("账号已停用。")
+    active = UserAccount.objects.select_for_update().filter(pk=user.pk, is_active=True)
+    epoch = getattr(user, '_adc_http_session_epoch', None)
+    if epoch is not None:
+        active = active.filter(session_epoch=epoch)
+    if not active.exists():
+        raise PermissionDenied("账号已停用或会话已失效。")
     ctx = getattr(user, '_adc_workspace', None)
     if ctx is not None:
         from workspaces.models import WorkspaceContext

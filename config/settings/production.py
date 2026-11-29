@@ -15,6 +15,13 @@ DEBUG = False
 ALLOWED_HOSTS = [_deployment.host]
 CSRF_TRUSTED_ORIGINS = ['https://' + _deployment.host, 'https://servicewechat.com']
 ADC_READ_ONLY = _deployment.read_only
+# Direct formal installations require enrollment by default. Synthetic packages
+# retain their configured behavior unless an operator explicitly enables it.
+_mfa_default = '0' if ADC_CLINICAL_SYNTHETIC else '1'
+_mfa_setting = os.environ.get('ADC_REQUIRE_HIGH_PRIVILEGE_MFA', _mfa_default)
+if _mfa_setting not in ('0', '1'):
+    raise ImproperlyConfigured('ADC_REQUIRE_HIGH_PRIVILEGE_MFA must be 0 or 1.')
+ADC_REQUIRE_HIGH_PRIVILEGE_MFA = _mfa_setting == '1'
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 SESSION_COOKIE_HTTPONLY = True

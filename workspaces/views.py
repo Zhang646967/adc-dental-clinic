@@ -40,7 +40,7 @@ class WorkspaceLoginView(LoginView):
         super().form_valid(form)
         from workspaces.activation import begin_login_workspace
         route=begin_login_workspace(self.request,channel=self.login_channel)
-        if self.login_channel=='PATIENT' and not has_patient_access(self.request.user):route='patient_account'
+        if not route.startswith('mfa_') and self.login_channel=='PATIENT' and not has_patient_access(self.request.user):route='patient_account'
         return redirect(route)
 
 @login_required

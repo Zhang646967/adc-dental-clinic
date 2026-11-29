@@ -7,6 +7,7 @@ ADC_READ_ONLY = False
 # Only this isolated fixture configuration retains the pre-activation demo scope.
 # Non-synthetic settings enforce professional authority even for a new clinic.
 ADC_CLINICAL_SYNTHETIC = True
+ADC_REQUIRE_HIGH_PRIVILEGE_MFA = False
 
 # Tests never invoke or spend on a configured external AI provider.
 AI_MODE = "demo"

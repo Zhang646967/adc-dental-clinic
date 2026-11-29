@@ -1,0 +1,39 @@
+{% load static workspace_tags %}
+<!doctype html>
+<html lang="zh-hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{ title }} · ADC 口腔</title>
+  <link rel="stylesheet" href="{% static 'app.css' %}">
+  <link rel="stylesheet" href="{% static 'experience.css' %}">
+</head>
+<body>
+  <main class="panel">
+    <h1>{{ title }}</h1>
+    {% if note %}<p>{{ note }}</p>{% endif %}
+    {% if problem %}<p role="alert">{{ problem }}</p>{% endif %}
+    {% if secret %}
+      <p>在验证器中手动添加 ADC 口腔账号，填入下方密钥。选择按时间生成、SHA-1、6 位、30 秒。</p>
+      <p><code>{{ secret }}</code></p>
+      <p>请勿分享密钥。页面关闭后可返回并重新开始绑定。</p>
+    {% endif %}
+    {% if recovery_codes %}
+      <p>请保存以下恢复码。每组可用一次，本页关闭后无法再次查看。</p>
+      <ol>{% for code in recovery_codes %}<li><code>{{ code }}</code></li>{% endfor %}</ol>
+      <a class="button" href="{{ continue_url }}">保存后继续</a>
+    {% endif %}
+    {% if form %}
+      <form method="post">
+        {% csrf_token %}
+        {% if admin_reset %}{% workspace_token %}{% endif %}
+        {% if phase %}<input type="hidden" name="phase" value="{{ phase }}">{% endif %}
+        {{ form.as_p }}
+        <button type="submit">{{ button }}</button>
+      </form>
+    {% endif %}
+    {% if phase == 'confirm' %}<p><a href="{% url 'mfa_enroll' %}">重新开始绑定</a></p>{% endif %}
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit" class="secondary">退出登录</button></form>
+  </main>
+</body>
+</html>

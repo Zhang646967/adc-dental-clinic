@@ -15,7 +15,8 @@ class CourseRoleIngressTests(unittest.TestCase):
         self.assertTrue(pattern.endswith('/$'))
         login = re.compile(pattern)
         for url in ('/accounts/login/', '/accounts/course-role/', '/accounts/password/',
-                    '/portal/login/', '/portal/local-login/', '/portal/auth/sms/',
+                    '/accounts/mfa/verify/', '/accounts/mfa/enroll/', '/accounts/mfa/recovery/',
+                    '/api/mini/v1/auth/mfa/verify/', '/portal/login/', '/portal/local-login/', '/portal/auth/sms/',
                     '/api/mini/v1/login/', '/api/mini/v1/auth/course-role/',
                     '/api/mini/v1/auth/wechat/', '/api/mini/v1/account/local-login/'):
             with self.subTest(url=url):

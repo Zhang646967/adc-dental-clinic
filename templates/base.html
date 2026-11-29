@@ -39,6 +39,7 @@
             {% if workspace_has_clinics %}<a href="{% url 'select_clinic' %}" data-switch>切换诊所</a>{% endif %}
             <a href="{% url 'public_home' %}">患者服务网站</a>
             <a href="{% url 'own_password_change' %}">修改我的密码</a>
+            <a href="{% url 'mfa_enroll' %}">动态口令与恢复码</a>
             <form method="post" action="{% url 'logout' %}">{% csrf_token %}{% workspace_token %}<button class="quiet" type="submit">退出</button></form>
           </div>
         </details>

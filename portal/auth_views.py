@@ -24,6 +24,8 @@ def complete_login(request,user,service=None):
     login(request,user,backend='django.contrib.auth.backends.ModelBackend');request.session.set_expiry(3600)
     route=begin_login_workspace(request,channel='PATIENT');remember_pending_service(request,service)
     request.session.pop('adc_auth_session',None)
+    if route.startswith('mfa_'):
+        return reverse(route)
     return resume_service(request) or route if has_patient_access(user) else reverse('patient_account')
 
 

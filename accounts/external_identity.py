@@ -166,5 +166,7 @@ def set_login_password(*,actor,code,new_password,confirmed):
     try:validate_password(new_password,user=user)
     except ValidationError as exc:raise RuleError('；'.join(exc.messages)) from None
     user.set_password(new_password);user.save(update_fields=['password'])
+    from accounts.sessions import revoke_sessions
+    revoke_sessions(user)
     _record(user,'PASSWORD_SET',identity=identity,snapshot={'source':'LOCAL_SIMULATION','identity_revision':identity.revision})
     return user

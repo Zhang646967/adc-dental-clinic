@@ -33,6 +33,7 @@ urlpatterns = [
     path('account/web-login/',qr.mini,name='mini_web_login'),
     path('auth/sms/captcha/',qr.captcha,name='mini_sms_captcha'),
     path('auth/wechat/',auth.mini_wechat_login,name='mini_wechat_login'),
+    path('auth/mfa/verify/',api.mfa_verify,name='mini_mfa_verify'),
     path('auth/course-role/', course_roles.prefill, {'channel': 'patient'}, name='mini_course_role'),
     path('account/wechat/bind/',auth.mini_wechat_login,{'binding':True},name='mini_wechat_bind'),
     path('auth/sms/send/',auth.mini_sms_send,name='mini_sms_send'),

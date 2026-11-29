@@ -83,6 +83,7 @@ def validated(form):
 
 def session_data(request):
     from accounts.auth_providers import capabilities
+    from accounts.mfa import gate
     data = dict(authenticated=False, csrf_token=get_token(request), read_only=settings.ADC_READ_ONLY,
         auth_capabilities=capabilities(),
         account_authenticated=False,identity_provider='local' if local_enabled() else 'disabled',
@@ -90,6 +91,10 @@ def session_data(request):
         business_timezone='Asia/Shanghai', today=timezone.localdate().isoformat(),
         last_day=(timezone.localdate()+timedelta(days=14)).isoformat())
     if request.user.is_authenticated:
+        phase = gate(request.user, request.session)
+        if phase:
+            data['mfa_phase'] = phase
+            return data
         ctx = ensure_context(request)
         attach(request, ctx)
         if ctx.login_channel=='PATIENT':
@@ -131,10 +136,10 @@ def sign_in(request):
             raise PermissionDenied
         login(request, user)
         request.session.set_expiry(3600)
-        begin_login_workspace(request,channel='PATIENT')
+        route = begin_login_workspace(request,channel='PATIENT')
         # This endpoint explicitly selects only the authorized patient role,
         # including for a person who also has an employee role.
-        if has_patient_access(user) and request.workspace.role != 'PATIENT':
+        if not route.startswith('mfa_') and has_patient_access(user) and request.workspace.role != 'PATIENT':
             apply_role(request, request.workspace, 'PATIENT')
     return result(request, session_data(request))
 
@@ -142,6 +147,31 @@ def sign_in(request):
 @endpoint(('POST',), public=True)
 def sign_out(request):
     logout(request)
+    return result(request, session_data(request))
+
+
+@sensitive_post_parameters()
+@endpoint(('POST',), public=True)
+def mfa_verify(request):
+    from accounts import mfa
+    from accounts.sessions import LOGIN_CHANNEL_KEY
+    from workspaces.activation import complete_login_workspace
+
+    if (not request.user.is_authenticated or request.session.get(LOGIN_CHANNEL_KEY) != 'PATIENT'
+            or mfa.gate(request.user, request.session) != 'verify'):
+        raise PermissionDenied
+    try:
+        password, code = request.POST.get('password', ''), request.POST.get('code', '')
+        if len(password) > 1024 or len(code) > 40:
+            raise PermissionDenied
+        verified = mfa.verify(request.user, request.session, password, code)
+    except mfa.MfaLimited as exc:
+        response = result(request, status=429, code='MFA_RATE_LIMITED', message='验证过于频繁，请稍后再试。')
+        response['Retry-After'] = str(exc.retry_after)
+        return response
+    if not verified:
+        return result(request, status=400, code='MFA_INVALID', message='密码或验证码不正确，或验证码已使用。')
+    complete_login_workspace(request, 'PATIENT')
     return result(request, session_data(request))
 
 

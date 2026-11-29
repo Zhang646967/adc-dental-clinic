@@ -3,13 +3,16 @@ from django.db import models
 from django.db.models import Q
 from adc_core.rules import ROLE_CHOICES, SCOPE_CHOICES
 from accounts.external_models import ExternalIdentity, LocalIdentityCode, AccountPhone, AccountIdentityEvent, SmsChallenge, WebLoginTicket
+from accounts.mfa_models import MfaRecoveryCode, TotpCredential
 
 class UserAccount(AbstractUser):
     dentist = models.OneToOneField("registry.Dentist", on_delete=models.PROTECT, null=True, blank=True)
+    session_epoch = models.PositiveIntegerField(default=1)
     class Meta:
         db_table = "adc_user"
         verbose_name = "系统账号"
         verbose_name_plural = "系统账号"
+        constraints = [models.CheckConstraint(condition=Q(session_epoch__gte=1), name="account_session_epoch_positive")]
 
 class RoleAssignment(models.Model):
     user = models.ForeignKey("accounts.UserAccount", on_delete=models.PROTECT, related_name="role_assignments")

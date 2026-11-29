@@ -8,6 +8,7 @@ function showError(page,error){presentError(page,error,{stayOnLogin:true});}
 const courseInvitePattern = /^[A-Za-z0-9_-]{43}$/;
 Page({
   data: {smsMode:false,realSmsAvailable:false,captchaKey:'',captchaImage:'',passwordMode:false,username: '', password: '', localCode:'',localConfirmed:false,authConfirmed:false,auth:{},phone:'',smsCode:'',smsChallenge:'',smsNotice:'',identityProvider:'disabled',busy: false, error: '',
+    mfaPhase:'', mfaPassword:'', mfaCode:'',
     courseRoles: [], selectedCourseRole: '', courseBusy: false, courseMessage: ''},
   onShow(){textScale.apply(this);},
   async onLoad(options = {}) {
@@ -26,6 +27,7 @@ Page({
       this.setData({auth, realSmsAvailable, smsMode: !auth.wechat_mini && realSmsAvailable,
         passwordMode: !(realSmsAvailable || auth.wechat_mini),
         environmentLabel: session.environment_label || '', identityProvider: session.identity_provider});
+      if (session.mfa_phase) { this.finishLogin(session); return; }
       if (session.authenticated || session.account_authenticated) {
         navigation.reLaunch({url:intent.destination(app,session)});
         return;
@@ -34,6 +36,41 @@ Page({
       else if (supplied) this.setData({courseMessage:'体验入口无效。你可以手动登录。'});
     }
     catch (e) { showError(this, e); }
+  },
+  finishLogin(session) {
+    this.setData({mfaPhase:session.mfa_phase || '', mfaPassword:'', mfaCode:'', password:''});
+    if (!session.mfa_phase) navigation.reLaunch({url:intent.destination(getApp(),session)});
+  },
+  async verifyMfa() {
+    if (this.data.busy) return;
+    if (!this.data.mfaPassword || !this.data.mfaCode.trim()) {
+      this.setData({error:'请填写当前密码和动态口令或恢复码。'});
+      return;
+    }
+    this.setData({busy:true, error:''});
+    try {
+      const session = await api.request('auth/mfa/verify/', 'POST', {
+        password:this.data.mfaPassword, code:this.data.mfaCode.trim()
+      });
+      this.finishLogin(session);
+    } catch (e) {
+      showError(this, e);
+    } finally {
+      this.setData({busy:false, mfaPassword:'', mfaCode:''});
+    }
+  },
+  async cancelMfa() {
+    if (this.data.busy) return;
+    this.setData({busy:true, error:'', mfaPassword:'', mfaCode:''});
+    try {
+      await api.bootstrap();
+      await api.signOut();
+      this.setData({mfaPhase:''});
+    } catch (e) {
+      showError(this, e);
+    } finally {
+      this.setData({busy:false});
+    }
   },
   async loadCourseRoles() {
     const invite = this.courseInvite;
@@ -90,7 +127,7 @@ Page({
       await api.bootstrap();
       const credential=await new Promise((resolve,reject)=>wx.login({success:resolve,fail:()=>reject(new Error('微信登录未完成，请重新点击授权。'))}));
       const session=await api.request('auth/wechat/','POST',{code:credential.code,confirmed:'on',...association});
-      navigation.reLaunch({url:intent.destination(getApp(),session)});
+      this.finishLogin(session);
     }catch(e){showError(this,e);}finally{this.setData({busy:false,password:''});}
   },
   async sendSms(){
@@ -113,7 +150,7 @@ Page({
     try{
       await api.bootstrap();
       const session=await api.request('auth/sms/confirm/','POST',{phone:this.data.phone,challenge:this.data.smsChallenge,code:this.data.smsCode,confirmed:'on'});
-      navigation.reLaunch({url:intent.destination(getApp(),session)});
+      this.finishLogin(session);
     }catch(e){showError(this,e);}finally{this.setData({busy:false,smsCode:'',smsNotice:''});}
   },
   async localLogin(){
@@ -122,7 +159,7 @@ Page({
     this.setData({busy:true,error:''});
     try{
       const session=await api.localSignIn(this.data.localCode,this.data.username.trim(),this.data.password,this.data.localConfirmed);
-      navigation.reLaunch({url:intent.destination(getApp(),session)});
+      this.finishLogin(session);
     }catch(e){showError(this,e);}
     finally{this.setData({localCode:'',password:'',busy:false});}
   },
@@ -132,8 +169,9 @@ Page({
     this.setData({busy:true, error:''});
     try {
       const session=await api.signIn(this.data.username.trim(), this.data.password);
-      this.setData({password:''}); navigation.reLaunch({url:intent.destination(getApp(),session)});
+      this.finishLogin(session);
     } catch (e) { this.setData({password:''}); showError(this, e); }
+    finally { this.setData({busy:false}); }
   },
-  onUnload(){this.courseInvite=null;this.publicTrial=false;this.setData({password:'',localCode:'',smsCode:'',smsChallenge:'',smsNotice:''});}
+  onUnload(){this.courseInvite=null;this.publicTrial=false;this.setData({password:'',mfaPassword:'',mfaCode:'',localCode:'',smsCode:'',smsChallenge:'',smsNotice:''});}
 });

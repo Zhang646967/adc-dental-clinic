@@ -1,5 +1,4 @@
 from django.contrib import messages
-from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import PasswordChangeForm
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -8,17 +7,19 @@ from django.db import transaction
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.http import require_GET, require_http_methods
 from django.views.decorators.debug import sensitive_post_parameters
+from django.views.decorators.cache import never_cache
 from accounts.models import UserAccount
 from accounts.policies import require_writable
 from accounts import governance as svc
 from accounts.governance_forms import CreateAccountForm, AccountActionForm
+from accounts.sessions import retain_current_session, revoke_sessions
 from adc_core.http_support import EXPECTED_ERRORS, add_error
 from care.audit import emit
 from workspaces.context import available_roles
 from workspaces.rules import ROLES
 
 ACTION_LABELS={'copy_verifier':'登记病历副本材料核验职责','copy_reviewer':'登记独立病历副本审核职责','medical_proxy_reviewer':'配置医疗代理资料核验职责','grant':'授予身份','revoke':'撤回身份','reset_password':'重置密码','disable':'停用账号',
-               'security_suspend':'紧急安全封禁','enable':'启用账号','bind_patient':'关联患者入口','disable_patient_access':'停用患者入口','identity_reviewer':'配置患者关系核验职责','clinical_reviewer':'登记机构专业审核职责','archive_reviewer':'登记独立医务归档审核职责'}
+               'security_suspend':'紧急安全封禁','force_logout':'强制下线','enable':'启用账号','bind_patient':'关联患者入口','disable_patient_access':'停用患者入口','identity_reviewer':'配置患者关系核验职责','clinical_reviewer':'登记机构专业审核职责','archive_reviewer':'登记独立医务归档审核职责'}
 
 @login_required
 @require_GET
@@ -61,6 +62,7 @@ def create(request):
     return render(request,'accounts/manage_form.html',{'title':'创建岗位账号','form':form,'description':'没有默认管理员权限。密码只由你在本地设置，不会显示在成功页。'})
 
 @sensitive_post_parameters('password1','password2','operator_password')
+@never_cache
 @login_required
 @require_http_methods(['GET','POST'])
 def change(request,pk,action):
@@ -81,14 +83,18 @@ def change(request,pk,action):
         else:
             if action == 'security_suspend':
                 messages.success(request,'账号已安全封禁，原密码及旧会话失效。已有预约和历史保持不变；恢复需先重置密码再启用。')
+            elif action == 'force_logout':
+                messages.success(request,'该账号的在线会话已失效。可使用现有凭据重新登录。')
             else:
                 messages.success(request,'已保存账号变更。该账号旧工作上下文已失效，需要重新进入授权工作台。')
             return redirect('account_manage_detail',pk=target.pk)
     return render(request,'accounts/manage_form.html',{'title':f'{ACTION_LABELS[action]}：{target.username}',
         'description':('用于账号疑似泄露等安全事件：立即停止后续访问，不受未闭合业务阻挡，不自动转移或取消预约。恢复访问须先重置密码，再单独启用。'
-                       if action=='security_suspend' else '变更需要你的技术管理密码、有效工作上下文及目标账号状态一致；不会删除患者或历史业务。'), 'form':form})
+                       if action=='security_suspend' else '确认后该账号的全部在线设备都需重新登录。'
+                       if action=='force_logout' else '请核对目标账号并再次输入技术管理密码。'), 'form':form})
 
 @sensitive_post_parameters('old_password','new_password1','new_password2')
+@never_cache
 @login_required
 @require_http_methods(['GET','POST'])
 def change_own_password(request):
@@ -103,13 +109,16 @@ def change_own_password(request):
                 if not fresh.check_password(form.cleaned_data['old_password']):
                     raise ValidationError('密码已变化，请重新登录后重试。')
                 form.user=fresh;form.save()
-                svc.invalidate_contexts(fresh)
-                emit(fresh,'OWN_PASSWORD_CHANGED',fresh,summary={'reauthentication_required':True})
+                revoke_sessions(fresh)
+                emit(fresh,'OWN_PASSWORD_CHANGED',fresh,summary={'other_sessions_revoked':True})
         except EXPECTED_ERRORS as exc:add_error(form,exc)
         else:
-            logout(request)
-            messages.success(request,'密码已更改，请使用新密码重新登录。')
-            return redirect('login')
+            from workspaces.activation import complete_login_workspace
+            channel = request.workspace.login_channel
+            retain_current_session(request, fresh)
+            route = complete_login_workspace(request, channel)
+            messages.success(request,'密码已更改。其他设备需要重新登录。')
+            return redirect(route)
     return render(request,'accounts/manage_form.html',{'title':'修改我的密码','form':form,
-        'description':'输入原密码与两次新密码。保存成功后重新登录；不会改变你的角色或患者资料。',
+        'description':'输入原密码与两次新密码。保存后其他设备需要重新登录。',
         'self_password':True,'base_template':'portal/base.html' if request.workspace.role=='PATIENT' else 'base.html'})

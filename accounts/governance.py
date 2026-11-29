@@ -9,10 +9,11 @@ from django.contrib.auth.password_validation import validate_password
 from django.core import signing
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import connection, transaction
-from django.db.models import F, Q
+from django.db.models import Q
 from django.utils import timezone
 from accounts.governance_work import outstanding_work, work_summary
 from accounts.models import UserAccount, RoleAssignment
+from accounts.sessions import invalidate_contexts, revoke_sessions
 from accounts.policies import bindings, require_writable
 from adc_core.commands import business_errors
 from adc_core.rules import RuleError, validate_role_scope
@@ -25,12 +26,12 @@ from portal.models import PatientAccess
 from registry.models import Clinic, Dentist
 from scheduling.models import Visit
 from workspaces.context import require_active
-from workspaces.models import WorkspaceContext
 
 SALT = 'adc.account-management.v08a1'
 MANAGED_ROLES = {'DENTIST':'SELF_DENTIST','FRONT_DESK':'CLINIC','MANAGER':'CLINIC','HQ':'CHAIN','FINANCE':'CHAIN',
                  'PHARMACIST':'CLINIC','NURSE':'CLINIC'}
-ACTIONS = frozenset(('grant','revoke','reset_password','disable','enable','bind_patient','disable_patient_access','security_suspend','identity_reviewer','medical_proxy_reviewer','clinical_reviewer','archive_reviewer','copy_verifier','copy_reviewer'))
+ACTIONS = frozenset(('grant','revoke','reset_password','disable','enable','bind_patient','disable_patient_access','security_suspend','force_logout','identity_reviewer','medical_proxy_reviewer','clinical_reviewer','archive_reviewer','copy_verifier','copy_reviewer'))
+SESSION_END_ACTIONS = {'reset_password', 'disable', 'security_suspend', 'force_logout'}
 
 
 def require_technical(actor):
@@ -58,7 +59,7 @@ def state_digest(target):
     cursor = AuditEvent.objects.filter(mutations).order_by('-pk').values_list('pk',flat=True).first()
     # Only the digest is serialized in the signed token, never the password hash itself.
     # Business queues are checked under lock only at retirement, never at emergency suspension.
-    raw=json.dumps([target.pk,target.is_active,target.dentist_id,target.password,grant_rows,access,
+    raw=json.dumps([target.pk,target.is_active,target.dentist_id,target.password,target.session_epoch,grant_rows,access,
                     reviewers,term_duties,exam_duties,cursor],default=datetime.isoformat,ensure_ascii=True)
     return hashlib.sha256(raw.encode()).hexdigest()
 
@@ -98,10 +99,6 @@ def check_reason(reason):
     if not 4 <= len(text) <= 500:
         raise ValidationError('请填写4至500字的操作依据；不要填写密码、密钥或患者医疗信息。')
     return text
-
-
-def invalidate_contexts(target):
-    WorkspaceContext.objects.filter(user=target).update(role='',clinic=None,patient_grant=None,medical_proxy=None,medical_proxy_revision=0,revision=F('revision')+1,updated_at=timezone.now())
 
 
 def protected_target(actor, target):
@@ -228,6 +225,8 @@ def change_account(*, actor, target_id, token, action, operator_password, reason
         target.set_unusable_password()
         target.save(update_fields=['is_active','password'])
         summary.update(credential_reset_required=True,business_records_unchanged=True)
+    elif action == 'force_logout':
+        summary['sessions_revoked'] = True
     elif action == 'enable':
         if not target.has_usable_password():
             raise RuleError('该账号凭据已失效。请先完成受控密码重置，再核对并启用；原会话不会恢复。')
@@ -242,6 +241,9 @@ def change_account(*, actor, target_id, token, action, operator_password, reason
         if pending_work(target):raise RuleError('仍有未闭合业务，请先处理；没有停用患者入口。')
         access=PatientAccess.objects.select_for_update().get(user=target)
         access.is_active=False;access.save(update_fields=['is_active'])
-    invalidate_contexts(target)
+    if action in SESSION_END_ACTIONS:
+        revoke_sessions(target)
+    else:
+        invalidate_contexts(target)
     emit(actor,'ACCOUNT_GOVERNED',target,reason=reason,summary=summary)
     return target
