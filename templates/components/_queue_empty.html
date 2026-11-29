@@ -1,0 +1,5 @@
+<div class="queue-empty">
+  <p><strong>{{ empty_title }}</strong></p>
+  {% if empty_note %}<p>{{ empty_note }}</p>{% endif %}
+  {% if empty_url %}<a class="button secondary" href="{{ empty_url }}">{{ empty_action }}</a>{% endif %}
+</div>

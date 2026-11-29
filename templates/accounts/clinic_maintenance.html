@@ -29,6 +29,13 @@
       </form>
     </section>
   {% elif form %}
+    {% if catalogue_actions %}
+      <nav class="action-row" aria-label="选择目录操作">
+        {% for key, label in catalogue_actions %}
+          <a href="?flow=status&amp;action={{ key }}"{% if catalogue_action == key %} aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+      </nav>
+    {% endif %}
     <form class="panel change-card" method="post">
       {% csrf_token %}{% workspace_token %}
       <input type="hidden" name="phase" value="preview">
@@ -45,15 +52,26 @@
       {% for key, label in actions %}<a class="button secondary" href="?flow={{ key }}">{{ label }}</a>{% endfor %}
     </nav>
   {% endif %}
-  {% for label, columns, rows in tables %}
+  {% for listing in tables %}
     <section class="panel">
-      <h2>{{ label }}</h2>
-      {% if rows %}
-        <div class="table-wrap"><table>
-          <thead><tr>{% for column in columns %}<th scope="col">{{ column }}</th>{% endfor %}</tr></thead>
-          <tbody>{% for row in rows %}<tr>{% for value in row %}<td>{{ value }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+      <h2 id="maintenance-table-{{ forloop.counter }}">{{ listing.title }}</h2>
+      {% if listing.rows %}
+        <div class="table-wrap table-scroll" role="region" aria-labelledby="maintenance-table-{{ forloop.counter }}" tabindex="0"><table>
+          <thead><tr>{% for column in listing.headings %}<th scope="col">{{ column }}</th>{% endfor %}{% if listing.action and not readonly %}<th scope="col">操作</th>{% endif %}</tr></thead>
+          <tbody>{% for item in listing.rows %}<tr>
+            {% for cell in item.cells %}
+              <td{% if cell.style == 'num-cell' %} class="num-cell"{% endif %}>
+                {% if cell.tone %}<span class="status-badge status-{{ cell.tone }}">{{ cell.value }}</span>
+                {% elif cell.style == 'mono-id' %}<span class="mono-id">{{ cell.value }}</span>
+                {% else %}{{ cell.value }}{% endif %}
+              </td>
+            {% endfor %}
+            {% if listing.action and not readonly %}
+              <td>{% if item.href %}<a class="button secondary" href="{{ item.href }}" aria-label="{{ item.label }} · {{ item.cells.0.value }} · {{ item.cells.1.value }}">{{ item.label }}</a>{% else %}—{% endif %}</td>
+            {% endif %}
+          </tr>{% endfor %}</tbody>
         </table></div>
-      {% else %}<p>暂无记录。</p>{% endif %}
+      {% else %}<p class="empty">{{ listing.empty }}</p>{% endif %}
     </section>
   {% endfor %}
 </div>

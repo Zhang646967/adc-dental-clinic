@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+{% extends 'base.html' %}{% load ops_ui %}
 {% block title %}ADC · 处方审核工作台{% endblock %}
 {% block content %}
 <div class="workspace-heading">
@@ -15,11 +15,13 @@
   <h2>{% if show_history %}已有决定{% else %}待审核处方{% endif %}</h2>
   {% for version in page %}
   <article class="clinical-history">
-    <h3><a href="{% url 'prescription_detail' version.prescription_id %}">处方 #{{ version.prescription_id }} · 第 {{ version.number }} 版</a></h3>
-    <p>患者编号 {{ version.prescription.visit.patient.patient_no }} · 开方账号 {{ version.prescription.prescriber.username }} · {{ version.state_label }}</p>
+    <h3><a href="{% url 'prescription_detail' version.prescription_id %}"><span class="mono-id">处方 #{{ version.prescription_id }}</span> · 第 {{ version.number }} 版</a></h3>
+    <p>患者编号 <span class="mono-id">{{ version.prescription.visit.patient.patient_no }}</span> · 开方账号 {{ version.prescription.prescriber.username }} · <span class="status-badge status-{{ version.state|queue_tone }}">{{ version.state_label }}</span></p>
     <p>提交时间 {{ version.submitted_at|date:'Y-m-d H:i' }}</p>
   </article>
-  {% empty %}<p>当前诊所暂无该类处方。</p>{% endfor %}
+  {% empty %}{% url 'prescription_review_queue' as prescriptions %}
+    {% if show_history %}{% include 'components/_queue_empty.html' with empty_title='当前诊所暂无该类处方。' empty_note='这里保留已经作出审核决定的处方。' empty_url=prescriptions empty_action='查看待审核处方' only %}
+    {% else %}{% include 'components/_queue_empty.html' with empty_title='当前诊所暂无该类处方。' empty_note='医师提交后会出现在待审核清单。' empty_url='?queue=history' empty_action='查看已审核记录' only %}{% endif %}{% endfor %}
   {% if page.has_other_pages %}
   <nav class="pagination" aria-label="处方队列分页">
     {% if page.has_previous %}<a href="?queue={% if show_history %}history{% else %}pending{% endif %}&amp;page={{ page.previous_page_number }}">上一页</a>{% endif %}

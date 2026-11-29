@@ -3,23 +3,17 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
-from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods
 
 from accounts import clinic_maintenance as commands
 from accounts import clinic_maintenance_forms as forms
-from accounts.models import RoleAssignment
+from accounts.clinic_maintenance_display import display, read_prefill
 from adc_core.rules import RuleError
-from clinical.examination_models import ExaminationDuty, ExaminationProject
-from clinical.models import ProfessionalAuthorization
-from clinical.prescription_models import PrescriptionCatalogueItem, PrescriptionDuty
 from registry import module_activation as activation
-from registry.models import Clinic, ClinicModuleActivation, ClinicModuleActivationRequest
-from registry.module_activation_models import ModuleCode, OperatingMode, ReviewState
-from supplies.catalogue_access import available_items
-from supplies.models import NursingDuty, StockItem
+from registry.models import Clinic, ClinicModuleActivationRequest
+from registry.module_activation_models import ModuleCode, OperatingMode
 
 
 PAGES = (
@@ -43,63 +37,26 @@ INPUTS = {
 }
 
 
-def _module_tables(clinic_id, user_id):
-    current = {row.module_code: row for row in ClinicModuleActivation.objects.filter(clinic_id=clinic_id)}
-    states = [(label, current[code].get_operating_mode_display(), current[code].operating_revision)
-              if code in current else (label, '停用', 0) for code, label in ModuleCode.choices]
-    requests = ClinicModuleActivationRequest.objects.filter(clinic_id=clinic_id).order_by('-pk')[:40]
-    history = [(row.pk, row.get_module_code_display(), row.get_operating_mode_display(), row.get_state_display(),
-                '可复核' if row.state == ReviewState.PENDING and row.requested_by_id != user_id else '—') for row in requests]
-    return [('当前生效状态', ('能力', '状态', '版本'), states),
-            ('近期申请', ('编号', '能力', '目标', '结果', '操作状态'), history)]
-
-
-def _project_table(clinic_id):
-    return ExaminationProject.objects.filter(service__department__clinic_id=clinic_id,
-        is_active=True, operating_mode__in=('SITE', 'SUSPENDED')).order_by('code', 'pk')
-
-
-def _items_tables(clinic_id):
-    drugs = PrescriptionCatalogueItem.objects.filter(clinic_id=clinic_id).order_by('code', 'pk')[:80]
-    supplies = StockItem.objects.filter(clinic_id=clinic_id,
-        kind__in=(StockItem.Kind.MATERIAL, StockItem.Kind.IMPLANT)).order_by('code', 'pk')
-    active = set(available_items(supplies).values_list('pk', flat=True))
-    columns = ('编号', '目录编号', '品项', '状态')
-    return [('药品', columns, [(row.pk, row.code, row.name, '启用' if row.is_active else '停用') for row in drugs]),
-            ('耗材', columns, [(row.pk, row.code, row.name, '启用' if row.pk in active else '停用') for row in supplies[:80]])]
-
-
-def _duties_tables(clinic_id):
-    grants = RoleAssignment.objects.filter(clinic_id=clinic_id, scope_kind='CLINIC',
-        role__in=('PHARMACIST', 'NURSE'), is_active=True, user__is_active=True)
-    doctors = ProfessionalAuthorization.objects.filter(clinic_id=clinic_id, user__is_active=True, state='APPROVED',
-        valid_until__gt=timezone.now()).order_by().values_list('user_id', flat=True).distinct()
-    candidates = sorted(set(grants.values_list('user_id', 'role')) | {(uid, 'DENTIST') for uid in doctors})
-    names = {'DENTIST': '医师', 'PHARMACIST': '药师', 'NURSE': '护理'}
-    staff = [(pk, names[role]) for pk, role in candidates[:80]]
-    duties = []
-    for model in (PrescriptionDuty, NursingDuty):
-        rows = model.objects.filter(clinic_id=clinic_id, revoked_at__isnull=True).order_by('pk')[:80]
-        duties.extend((row.user_id, row.get_kind_display(), '—', timezone.localtime(row.valid_until)) for row in rows)
-    for row in ExaminationDuty.objects.filter(project__in=_project_table(clinic_id),
-            is_active=True, kind=ExaminationDuty.Kind.REVIEW).order_by('pk')[:80]:
-        end = timezone.localtime(row.valid_until) if row.valid_until else '按既有委任有效期'
-        duties.append((row.user_id, row.get_kind_display(), row.project_id, end))
-    projects = [(row.pk, row.name, row.get_operating_mode_display()) for row in _project_table(clinic_id)[:80]]
-    return [('本店有关联的员工编号', ('账号编号', '角色'), staff),
-            ('已登记专项职责', ('账号编号', '职责', '检查项目编号', '失效时间'), duties),
-            ('本店检查项目', ('编号', '名称', '状态'), projects)]
-
-
-def _tables(page, clinic_id, actor_id):
-    if page == 'activation':
-        return _module_tables(clinic_id, actor_id)
-    if page == 'examination':
-        return [('本店检查项目', ('编号', '代码', '名称', '状态'), [
-            (row.pk, row.code, row.name, row.get_operating_mode_display()) for row in _project_table(clinic_id)[:80]])]
-    if page == 'catalogue':
-        return _items_tables(clinic_id)
-    return _duties_tables(clinic_id)
+def _configure_form(form, page, flow, selections, requested_action):
+    extra = {}
+    if page == 'duties':
+        selections = selections[flow]
+    elif page == 'catalogue':
+        if flow != 'status':
+            return extra
+        actions = dict(forms.CatalogueStatusForm.ACTIONS)
+        scoped_items = selections['items_by_action']
+        if not form.is_bound and requested_action not in actions:
+            requested_action = next((action for action in actions if scoped_items.get(action)), next(iter(actions)))
+        if requested_action in actions:
+            form.fields['action'].choices = [(requested_action, actions[requested_action])]
+            form.initial['action'] = requested_action
+        selections = {'item': scoped_items.get(requested_action, {})}
+        extra = {'catalogue_actions': actions.items(), 'catalogue_action': requested_action}
+    for name, choices in selections.items():
+        if name in form.fields:
+            form.fields[name].widget.choices = [('', '请选择'), *choices.items()]
+    return extra
 
 
 def _preview(actor, clinic_id, page, flow, values):
@@ -167,12 +124,17 @@ def clinic_maintenance(request, page):
                 return redirect(route)
         return render(request, 'accounts/clinic_maintenance.html',
                       {**data, 'problem': form.errors, 'restart': True}, status=409)
+    tables, selections = display(page, clinic_id, request.user.pk)
     flow = request.POST.get('flow') if request.method == 'POST' else request.GET.get('flow')
     status = 400 if request.method == 'POST' else 200
     if flow in options:
         values = request.POST if request.method == 'POST' else None
-        form = options[flow][1](values)
-        data.update(flow=flow, form=form)
+        initial = read_prefill(tables, request.GET, flow) if values is None else None
+        form = options[flow][1](values, initial=initial)
+        # Option lists describe current availability. The original command
+        # still validates the posted integer, exact scope and business state.
+        requested_action = (request.POST if values is not None else request.GET).get('action')
+        data.update(_configure_form(form, page, flow, selections, requested_action), flow=flow, form=form)
         if request.method == 'POST':
             status = 400
             if form.is_valid():
@@ -185,5 +147,5 @@ def clinic_maintenance(request, page):
                         initial={'proposal_token': token, 'flow': flow}))
                     status = 200
     return render(request, 'accounts/clinic_maintenance.html',
-                  {**data, 'tables': _tables(page, clinic_id, request.user.pk),
+                  {**data, 'tables': tables,
                    'readonly': settings.ADC_READ_ONLY}, status=status)

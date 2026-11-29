@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+{% extends 'base.html' %}{% load ops_ui %}
 {% block title %}{% if frontdesk %}本店检查进度{% else %}检查执行与审核{% endif %} · ADC 口腔{% endblock %}
 {% block content %}
 <div class="report-flow">
@@ -18,19 +18,23 @@
       {% if frontdesk %}<h2>{{ row.project }}</h2>
       {% else %}<h2><a href="{% url 'clinical_examination' row.order.pk %}">{{ row.visit.patient.name }} · {{ row.order.project_name }}</a></h2><p class="report-meta">{{ row.visit.clinic.name }}</p>{% endif %}
       <dl class="report-states">
-        <dt>最新检查进度</dt><dd>{{ row.progress }}</dd>
-        <dt>患者查阅</dt><dd>{{ row.publication }}</dd>
+        <dt>最新检查进度</dt><dd><span class="status-badge status-{{ row.progress|queue_tone }}">{{ row.progress }}</span></dd>
+        <dt>患者查阅</dt><dd><span class="status-badge status-{{ row.publication|queue_tone }}">{{ row.publication }}</span></dd>
       </dl>
       {% if row.contact %}<p class="report-contact">{{ row.contact.state }}{% if row.contact.overdue %} · 已逾期{% endif %} · 联系期限 {{ row.contact.due_at|date:'Y-m-d H:i' }}（北京时间）</p>{% endif %}
       <details class="task-disclosure compact"><summary>核对检查与就诊编号</summary>
         <dl class="report-facts">
-          <dt>检查编号</dt><dd>{% if frontdesk %}{{ row.number }}{% else %}{{ row.order.number }}{% endif %}</dd>
-          <dt>就诊编号</dt><dd>{% if frontdesk %}{{ row.visit_no }}{% else %}{{ row.visit.visit_no }}{% endif %}</dd>
+          <dt>检查编号</dt><dd><span class="mono-id">{% if frontdesk %}{{ row.number }}{% else %}{{ row.order.number }}{% endif %}</span></dd>
+          <dt>就诊编号</dt><dd><span class="mono-id">{% if frontdesk %}{{ row.visit_no }}{% else %}{{ row.visit.visit_no }}{% endif %}</span></dd>
           {% if frontdesk %}<dt>申请时间</dt><dd>{{ row.requested_at|date:'Y-m-d H:i' }}（北京时间）</dd>{% endif %}
         </dl>
       </details>
     </li>
-    {% empty %}<li class="panel">{% if frontdesk %}本店暂无检查申请。{% elif contact_only %}暂无需要联系的检查报告。{% else %}当前没有可办理的检查申请。{% endif %}</li>{% endfor %}
+    {% empty %}<li>
+    {% if frontdesk %}{% url 'frontdesk_home' as destination %}{% include 'components/_queue_empty.html' with empty_title='本店暂无检查申请。' empty_url=destination empty_action='返回前台工作台' only %}
+    {% elif contact_only %}{% url 'clinical_examinations' as destination %}{% include 'components/_queue_empty.html' with empty_title='暂无需要联系的检查报告。' empty_url=destination empty_action='查看全部检查' only %}
+    {% else %}{% url 'doctor_home' as destination %}{% include 'components/_queue_empty.html' with empty_title='当前没有可办理的检查申请。' empty_url=destination empty_action='返回医师工作台' only %}{% endif %}
+  </li>{% endfor %}
   </ul>
   {% if page.has_other_pages %}
   <nav class="report-actions" aria-label="检查列表分页">

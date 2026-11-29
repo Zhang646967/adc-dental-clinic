@@ -10,11 +10,12 @@
 <section class="panel">
   {% for version in page %}
   <article class="clinical-history">
-    <h2><a href="{% url 'dispensing_detail' version.prescription_id %}">处方 #{{ version.prescription_id }} · 第 {{ version.number }} 版</a></h2>
-    <p>患者编号 {{ version.prescription.visit.patient.patient_no }} · {{ version.prescription.visit.get_status_display }}</p>
-    <p>{% if version.decision.pharmacy_stop %}已停止剩余调配{% elif version.decision.pharmacy_quote %}已划价，可核对发药记录{% else %}尚未划价{% endif %}</p>
+    <h2><a href="{% url 'dispensing_detail' version.prescription_id %}"><span class="mono-id">处方 #{{ version.prescription_id }}</span> · 第 {{ version.number }} 版</a></h2>
+    <p>患者编号 <span class="mono-id">{{ version.prescription.visit.patient.patient_no }}</span> · {{ version.prescription.visit.get_status_display }}</p>
+    <p>{% if version.decision.pharmacy_stop %}<span class="status-badge status-muted">已停止剩余调配</span>{% elif version.decision.pharmacy_quote %}<span class="status-badge status-ok">已划价，可核对发药记录</span>{% else %}<span class="status-badge status-warn">尚未划价</span>{% endif %}</p>
   </article>
-  {% empty %}<p>本店暂无已通过的处方可办理。</p>{% endfor %}
+  {% empty %}{% if can_review %}{% url 'prescription_review_queue' as review_url %}{% endif %}
+    {% include 'components/_queue_empty.html' with empty_title='本店暂无已通过的处方可办理。' empty_note='处方通过审核后会出现在这里。' empty_url=review_url empty_action='查看待审核处方' only %}{% endfor %}
   {% include '_pagination.html' %}
 </section>
 {% endblock %}

@@ -12,24 +12,13 @@ from scheduling.resource_models import BookingService,ResourceClaim
 from scheduling.resources import ResourceCalendar
 from scheduling.worklists import day_bounds
 from scheduling.availability_services import require_availability_actor
-
-STEP=timedelta(minutes=15)
-
-def free_intervals(start,end,occupied):
-    """Subtract a union of half-open intervals; overlapping promises count once."""
-    result=[];cursor=start
-    for a,b in sorted(occupied):
-        a=max(a,start);b=min(b,end)
-        if b<=cursor or a>=end:continue
-        if a>cursor:result.append((cursor,a))
-        cursor=max(cursor,b)
-    if cursor<end:result.append((cursor,end))
-    return result
+from scheduling.calendar_board import candidate_starts, daily_totals, day_board
+from scheduling.calendar_board import free_intervals as free_intervals
 
 def doctor_choices(clinic_id):
     return Dentist.objects.filter(pk__in=AvailabilitySlot.objects.filter(clinic_id=clinic_id).values('dentist_id')).order_by('employee_no')
 
-def calendar_context(*,actor,day,mode='week',dentist_id=None,service=None,page=1):
+def calendar_context(*,actor,day,mode='week',dentist_id=None,service=None,page=1,display='list'):
     ctx=require_availability_actor(actor);clinic=ctx.clinic_id;now=timezone.now()
     first=day-timedelta(days=day.weekday()) if mode=='week' else day
     count=7 if mode=='week' else 1
@@ -38,7 +27,7 @@ def calendar_context(*,actor,day,mode='week',dentist_id=None,service=None,page=1
     if dentist_id:qs=qs.filter(dentist_id=dentist_id)
     pages=Paginator(qs.order_by('starts_at','dentist__employee_no','pk'),28);current=pages.get_page(page);slots=list(current)
     ids=[s.pk for s in slots];visits=defaultdict(list);offers=defaultdict(list);tasks={}
-    for v in Visit.objects.filter(availability_slot_id__in=ids).filter(Q(scheduled_start__lt=finish,scheduled_end__gt=begin)|Q(status='CHECKED_IN')).values(
+    for v in Visit.objects.filter(clinic_id=clinic,availability_slot_id__in=ids).filter(Q(scheduled_start__lt=finish,scheduled_end__gt=begin)|Q(status='CHECKED_IN')).values(
             'pk','visit_no','patient__patient_no','availability_slot_id','scheduled_start','scheduled_end','status'):
         visits[v['availability_slot_id']].append(v)
     for o in WaitOffer.objects.filter(slot_id__in=ids,state='PENDING',starts_at__lt=finish,ends_at__gt=begin).values('pk','slot_id','starts_at','ends_at','expires_at'):
@@ -47,6 +36,8 @@ def calendar_context(*,actor,day,mode='week',dentist_id=None,service=None,page=1
         tasks[t.slot_id]=t
     resources=ResourceCalendar(clinic,begin,finish)
     eligible=set(service.dentists.filter(is_active=True).values_list('pk',flat=True)) if service else set()
+    if service:
+        resources.eligible_dentists[service.pk] = eligible
     days=[]
     for offset in range(count):
         date=first+timedelta(days=offset);a,b=day_bounds(date);rows=[]
@@ -73,15 +64,12 @@ def calendar_context(*,actor,day,mode='week',dentist_id=None,service=None,page=1
             if service and slot.is_active and not slot.booking_paused and slot.dentist_id in eligible and resources.ready:
                 duration=timedelta(minutes=service.duration_minutes)
                 for window_start,end in windows:
-                    start=slot.starts_at+((window_start-slot.starts_at)//STEP)*STEP
-                    while start<window_start or start<=now:start+=STEP
-                    while start+duration<=end:
+                    for start in candidate_starts(slot.starts_at, window_start, end, duration, now):
                         bundles=resources.bundles(service,slot.dentist_id,start,start+duration,limit=1)
                         if bundles:
                             feasible.append(dict(start=start,end=start+duration,room=bundles[0]['room']['name'],
                                 resources='、'.join(r['name'] for r in bundles[0]['resources'])))
                             break
-                        start+=STEP
                     if len(feasible)==3:break
             task=tasks.get(slot.pk)
             rows.append(dict(slot=slot,events=sorted(events,key=lambda e:(e['start'],e['kind'],e['id'])),
@@ -98,7 +86,10 @@ def calendar_context(*,actor,day,mode='week',dentist_id=None,service=None,page=1
         inventory.append(dict(asset=binding.asset,room=binding.room.name if binding.room_id else '本店共享',
             busy=[dict(start=x,end=y) for x,y in sorted(resources.busy[binding.asset_id])],blocks=blocks,
             in_care_overrun=binding.asset_id in overrun))
+    totals = daily_totals(clinic, day, resources, now)
+    board = day_board(clinic, day, days[0]['rows'], now) if display == 'board' and mode == 'day' else None
     require_availability_actor(actor)
     return dict(days=days,first=first,last=first+timedelta(days=count-1),mode=mode,page=current,total_slots=pages.count,
         inventory=inventory,resource_ready=resources.ready,service=service,observed_at=now,
-        previous_day=first-timedelta(days=count),next_day=first+timedelta(days=count))
+        previous_day=first-timedelta(days=count),next_day=first+timedelta(days=count),
+        selected_day=day,daily_metrics=totals,board=board,display=display)

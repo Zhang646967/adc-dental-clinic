@@ -8,8 +8,8 @@ from registry.module_activation_models import ModuleCode, OperatingMode
 from supplies.models import StockItem
 
 
-def _number(label):
-    return forms.IntegerField(label=label, min_value=1)
+def _number(label, *, required=True):
+    return forms.IntegerField(label=label, min_value=1, required=required, widget=forms.Select)
 
 
 def _text(label, size):
@@ -33,12 +33,12 @@ class ActivationRequestForm(forms.Form):
 
 class ActivationReviewForm(forms.Form):
     request_id = _number('申请编号')
-    decision = forms.ChoiceField(label='复核结果', choices=(('approve', '通过'), ('reject', '驳回')))
+    decision = forms.ChoiceField(label='复核结果', choices=(('', '请选择复核决定'), ('approve', '通过'), ('reject', '驳回')))
 
 
 class ProjectForm(forms.Form):
     project = _number('检查项目编号')
-    action = forms.ChoiceField(label='办理事项', choices=(('ENABLE', '启用'), ('DISABLE', '暂停')))
+    action = forms.ChoiceField(label='办理事项', choices=(('', '请选择启用或暂停'), ('ENABLE', '启用'), ('DISABLE', '暂停')))
 
 
 class DrugForm(forms.Form):
@@ -61,16 +61,15 @@ class SupplyForm(forms.Form):
 
 class CatalogueStatusForm(forms.Form):
     item = _number('目录品项编号')
-    action = forms.ChoiceField(label='办理事项', choices=(
-        ('ENABLE_DRUG', '启用药品'), ('DISABLE_DRUG', '停用药品'),
-        ('ENABLE_SUPPLY', '启用耗材'), ('DISABLE_SUPPLY', '停用耗材'),
-    ))
+    ACTIONS = (('ENABLE_DRUG', '启用药品'), ('DISABLE_DRUG', '停用药品'),
+               ('ENABLE_SUPPLY', '启用耗材'), ('DISABLE_SUPPLY', '停用耗材'))
+    action = forms.ChoiceField(label='办理事项', choices=ACTIONS)
 
 
 class DutyForm(forms.Form):
     kind = forms.ChoiceField(label='专项职责', choices=[(key, duty[0]) for key, duty in DUTIES.items()])
     staff = _number('员工账号编号')
-    project = forms.IntegerField(label='检查项目编号（检查审核必填）', min_value=1, required=False)
+    project = _number('检查项目编号（检查审核必填）', required=False)
 
     def clean(self):
         data = super().clean()

@@ -1,0 +1,79 @@
+/* The server supplies clinic-scoped records and a readable no-script list. */
+(() => {
+  'use strict';
+
+  const board = document.querySelector('[data-calendar-board]');
+  if (!board) return;
+
+  const first = Number(board.dataset.fromMinute);
+  const last = Number(board.dataset.toMinute);
+  const minuteSize = 3.3;
+  const topOf = minute => (minute - first) * minuteSize;
+
+  function setIntervalPosition(node) {
+    const top = topOf(Number(node.dataset.calendarFrom));
+    const end = topOf(Number(node.dataset.calendarTo));
+    node.style.insetBlockStart = top + 'px';
+    node.style.blockSize = Math.max(1, end - top) + 'px';
+  }
+
+  // Nearby short visits and released bookings are given separate tracks
+  // when their readable cards would overlap each other at the same time.
+  function planTracks(lane) {
+    const cards = [...lane.querySelectorAll('[data-calendar-card]')];
+    cards.sort((left, right) => Number(left.dataset.calendarFrom) - Number(right.dataset.calendarFrom));
+    const ends = [];
+    const placements = cards.map(card => {
+      const start = topOf(Number(card.dataset.calendarFrom));
+      const end = Math.max(topOf(Number(card.dataset.calendarTo)), start + card.getBoundingClientRect().height + 3);
+      let track = ends.findIndex(time => time <= start);
+      if (track < 0) track = ends.length;
+      ends[track] = end;
+      return {card, track, start, end};
+    });
+    return {lane, placements, columnCount: Math.max(1, ends.length)};
+  }
+
+  const plans = [...board.querySelectorAll('.calendar-lane')].map(planTracks);
+  board.style.setProperty('--calendar-tick-spacing', (30 * minuteSize) + 'px');
+  const height = plans.reduce((maximum, plan) =>
+    plan.placements.reduce((end, entry) => Math.max(end, entry.end), maximum), topOf(last));
+  board.style.setProperty('--calendar-height', (height + 24) + 'px');
+  for (const tick of board.querySelectorAll('[data-calendar-at]')) {
+    tick.style.insetBlockStart = topOf(Number(tick.dataset.calendarAt)) + 'px';
+  }
+  board.querySelectorAll('.calendar-shift').forEach(setIntervalPosition);
+  for (const {lane, placements, columnCount} of plans) {
+    lane.style.minInlineSize = (columnCount * 15) + 'rem';
+    for (const {card, track, start, end} of placements) {
+      card.style.insetInlineStart = (track * 100 / columnCount) + '%';
+      card.style.inlineSize = 'calc(' + (100 / columnCount) + '% - .25rem)';
+      card.style.insetBlockStart = start + 'px';
+      card.style.minBlockSize = (end - start - 3) + 'px';
+    }
+  }
+  board.classList.add('calendar-board-positioned');
+
+  const firstAppointment = plans.flatMap(plan => plan.placements).reduce((top, entry) => Math.min(top, entry.start), Infinity);
+  const clock = [...board.querySelectorAll('[data-calendar-now]')];
+  const initialMinute = Number(board.dataset.currentMinute);
+  const anchor = clock.length && first <= initialMinute && initialMinute <= last ? topOf(initialMinute) : firstAppointment;
+  if (Number.isFinite(anchor)) board.querySelector('.calendar-board-scroll').scrollTop = Math.max(0, anchor - 165);
+  if (!clock.length) return;
+  const startedAt = performance.now();
+  function moveCurrentTime() {
+    const minute = initialMinute + Math.floor((performance.now() - startedAt) / 60000);
+    const withinRange = first <= minute && minute <= last;
+    for (const line of clock) {
+      line.hidden = !withinRange;
+      if (withinRange) line.style.insetBlockStart = topOf(minute) + 'px';
+      if (line.classList.contains('calendar-now-label') && withinRange) {
+        const hours = String(Math.floor(minute / 60)).padStart(2, '0');
+        const minutes = String(minute % 60).padStart(2, '0');
+        line.textContent = hours + ':' + minutes;
+      }
+    }
+  }
+  moveCurrentTime();
+  window.setInterval(moveCurrentTime, 30000);
+})();

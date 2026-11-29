@@ -1,0 +1,60 @@
+<section class="calendar-board" data-calendar-board data-from-minute="{{ board.first }}"
+  data-to-minute="{{ board.last }}"{% if board.today %} data-current-minute="{{ board.current_minute }}"{% endif %}
+  aria-labelledby="calendar-board-title">
+  <h2 id="calendar-board-title">{{ selected_day|date:'n月j日' }}时间轴</h2>
+  <p id="calendar-board-help" class="muted">北京时间。按医师与已安排的诊室分列，横向滚动查看其他安排。</p>
+  <noscript><p class="muted">以下按医师列出安排。出诊维护、候补与调班入口见列表视图。</p></noscript>
+  <div class="calendar-board-scroll" role="region" aria-labelledby="calendar-board-title" aria-describedby="calendar-board-help" tabindex="0">
+    <div class="calendar-board-layout">
+      <div class="calendar-axis" aria-hidden="true">
+        <div class="calendar-board-heading">时间</div>
+        <div class="calendar-track">{% for minute, label in board.ticks %}
+          <div class="calendar-tick" data-calendar-at="{{ minute }}">{{ label }}</div>{% endfor %}
+          {% if board.today %}<div class="calendar-now calendar-now-label" data-calendar-now hidden></div>{% endif %}
+        </div>
+      </div>
+      {% for lane in board.lanes %}
+        <section class="calendar-lane" aria-labelledby="calendar-lane-{{ forloop.counter }}">
+          <div class="calendar-board-heading" id="calendar-lane-{{ forloop.counter }}">
+            <h3>{{ lane.dentist }}</h3>
+            <span>{{ lane.room|default:"诊室待安排" }}</span>
+          </div>
+          <div class="calendar-track">
+            <div class="calendar-shifts">
+              {% for shift in lane.shifts %}
+                <div class="calendar-shift{% if not shift.available %} calendar-shift-paused{% endif %}"
+                  data-calendar-from="{{ shift.from_minute }}" data-calendar-to="{{ shift.to_minute }}">
+                  <span>{{ shift.start|date:'H:i' }}–{{ shift.end|date:'H:i' }} · {{ shift.label }}</span>
+                </div>
+              {% endfor %}
+            </div>
+            <div class="calendar-cards">
+              {% for visit in lane.visits %}
+                <a class="calendar-card calendar-card-{{ visit.tone }}{% if visit.status == 'CANCELLED' or visit.status == 'RESCHEDULED' %} calendar-card-released{% endif %}"
+                  data-calendar-card data-calendar-from="{{ visit.from_minute }}" data-calendar-to="{{ visit.to_minute }}"
+                  data-calendar-status="{{ visit.status }}" href="{% url 'visit_detail' visit.id %}">
+                  <span class="calendar-card-meta">
+                    <strong class="calendar-card-time">{{ visit.start|date:'H:i' }}–{{ visit.end|date:'H:i' }}</strong>
+                    <span class="status-badge status-{{ visit.tone }}">{{ visit.label }}</span>
+                  </span>
+                  <span class="calendar-card-patient">{{ visit.name }}{% if visit.same_name %} <span class="status-badge status-danger">同名</span>{% endif %}</span>
+                  <span>{{ visit.service|default:"预约项目未登记" }}{% if visit.room %} · {{ visit.room }}{% endif %}</span>
+                  {% if visit.arrival %}<span>{% if visit.waiting_minutes is not None %}已候诊 {{ visit.waiting_minutes }} 分钟{% else %}到诊 {{ visit.arrival|date:'H:i' }}{% endif %}</span>{% endif %}
+                </a>
+              {% endfor %}
+              {% for offer in lane.offers %}
+                <a class="calendar-card calendar-card-warn" data-calendar-card
+                  data-calendar-from="{{ offer.from_minute }}" data-calendar-to="{{ offer.to_minute }}" href="{% url 'wait_offer' offer.id %}">
+                  <strong class="calendar-card-time">{{ offer.start|date:'H:i' }}–{{ offer.end|date:'H:i' }}</strong>
+                  <span>{{ offer.label }}</span>
+                </a>
+              {% endfor %}
+              {% if not lane.visits and not lane.offers %}<p class="calendar-lane-empty">本页未登记预约或邀约。</p>{% endif %}
+            </div>
+            {% if board.today %}<div class="calendar-now" data-calendar-now hidden aria-hidden="true"></div>{% endif %}
+          </div>
+        </section>
+      {% endfor %}
+    </div>
+  </div>
+</section>

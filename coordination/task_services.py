@@ -285,7 +285,7 @@ def list_tasks(*,actor,mode='active',slot_id=None,page='1'):
     total=qs.count(); number,start,pages=safe_page(page,total)
     rows=[]
     for t in qs[start:start+20]:
-        rows.append(dict(id=t.pk,slot_id=t.slot_id,status=STATES.get(t.state,'需核对'),purpose=PURPOSES.get(t.purpose,'需核对'),
+        rows.append(dict(id=t.pk,slot_id=t.slot_id,state=t.state,status=STATES.get(t.state,'需核对'),purpose=PURPOSES.get(t.purpose,'需核对'),
             dentist=t.slot.dentist.name,start=display_time(t.slot.starts_at),end=display_time(t.slot.ends_at),
             assignee=t.assignee.username if t.assignee_id else '尚未受理',
             due_at=t.due_at,overdue=bool(t.due_at and t.due_at<timezone.now() and t.state in ACTIVE_STATES),

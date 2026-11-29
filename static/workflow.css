@@ -117,3 +117,10 @@
 .care-jumps a { color: #205a4d; border: 0; border-radius: 0; background: transparent; padding-inline: .15rem; text-decoration: underline; text-underline-offset: .22em; }
 .appointment-table .visit-reference { font-size: .875rem; }
 .visit-register .appointment-table .row-action { white-space: normal; }
+
+/* Queue cards use the same status and numeric hierarchy as tables. */
+.queue-empty { min-width: 0; padding: .9rem 1rem; border: 1px dashed var(--adc-border); border-radius: .6rem; background: var(--adc-canvas); }
+.queue-empty p { margin: .15rem 0 .45rem; }
+.queue-empty p + p { color: var(--adc-muted); }
+.queue-facts { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem .75rem; }
+.queue-facts .num-cell { margin-inline-start: auto; }

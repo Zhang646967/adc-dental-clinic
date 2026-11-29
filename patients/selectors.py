@@ -9,9 +9,13 @@ def clinic_patient_scope(clinic_ids):
         Visit.objects.filter(clinic_id__in=clinic_ids).values('patient_id'))
 
 
+def active_same_names_in_clinic(clinic_id, *, name, patient_id):
+    return Patient.objects.filter(clinic_patient_scope([clinic_id]), name=name,
+                                  is_active=True).exclude(pk=patient_id)
+
+
 def has_active_same_name_in_clinic(patient, clinic_id):
-    return Patient.objects.filter(clinic_patient_scope([clinic_id]), name=patient.name,
-                                  is_active=True).exclude(pk=patient.pk).exists()
+    return active_same_names_in_clinic(clinic_id, name=patient.name, patient_id=patient.pk).exists()
 
 
 def visible_patients(user):
