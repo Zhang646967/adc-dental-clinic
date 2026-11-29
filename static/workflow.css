@@ -73,10 +73,10 @@
 .visit-register .appointment-table { white-space: normal; }
 .visit-register .visit-reference { font-variant-numeric: tabular-nums; max-width: 23rem; }
 .visit-register .visit-state { line-height: 1.45; font-size: .875rem; font-weight: 650; }
-.visit-state[data-state="CHECKED_IN"] { color: #135946; background: #deefe5; border-color: #adcebc; }
-.visit-state[data-state="SCHEDULED"] { color: #285772; background: #eaf2f8; border-color: #c2d9e7; }
-.visit-state[data-state="NO_SHOW"] { color: #78471d; background: #fbf1df; border-color: #e3cc9c; }
-.visit-state[data-state="CANCELLED"], .visit-state[data-state="RESCHEDULED"] { color: #53616a; background: #f0f2f4; border-color: #ced7dc; }
+.visit-state[data-state="CHECKED_IN"] { color: var(--status-ok-ink); background: var(--status-ok-bg); border-color: var(--status-ok-border); }
+.visit-state[data-state="SCHEDULED"] { color: var(--status-info-ink); background: var(--status-info-bg); border-color: var(--status-info-border); }
+.visit-state[data-state="NO_SHOW"] { color: var(--status-warn-ink); background: var(--status-warn-bg); border-color: var(--status-warn-border); }
+.visit-state[data-state="CANCELLED"], .visit-state[data-state="RESCHEDULED"] { color: var(--status-muted-ink); background: var(--status-muted-bg); border-color: var(--status-muted-border); }
 .visit-register .visit-empty td { text-align: center; padding: 1.5rem .75rem; }
 .handoff-filters { display: flex; flex-wrap: wrap; gap: .25rem .5rem; margin: .6rem 0; }
 .handoff-filters a { display: inline-flex; align-items: center; min-height: 44px; padding: .25rem .65rem; border-bottom: 2px solid transparent; }

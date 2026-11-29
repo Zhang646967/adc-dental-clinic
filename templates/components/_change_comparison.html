@@ -1,0 +1,5 @@
+<fieldset class="change-comparison">
+  <legend>{{ change.label }}</legend>
+  <dl><dt>当前</dt><dd>{{ change.before }}</dd></dl>
+  <dl><dt>{{ change.after_label|default:"确认后" }}</dt><dd>{{ change.after }}</dd></dl>
+</fieldset>

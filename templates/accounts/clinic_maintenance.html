@@ -13,25 +13,32 @@
   {% elif readonly %}
     <p class="notice">本工作台当前仅可查阅。</p>
   {% elif confirm %}
-    <section class="panel">
+    <section class="panel change-card">
       <h2>核对本次办理</h2>
+      {% include 'components/_change_steps.html' with change_step='review' %}
+      {% if change %}{% include 'components/_change_comparison.html' %}{% endif %}
       <dl>{% for label, value in summary %}<dt>{{ label }}</dt><dd>{{ value }}</dd>{% endfor %}</dl>
       <form method="post">
         {% csrf_token %}{% workspace_token %}
         <input type="hidden" name="phase" value="confirm">
-        {{ confirm.as_div }}
-        <button class="button" type="submit">确认办理</button>
-        <a href="{{ request.path }}">返回核对</a>
+        <div class="form-grid-2">{{ confirm.as_div }}</div>
+        <div class="change-actions">
+          <button class="button primary" type="submit">确认办理</button>
+          <a class="button secondary" href="{{ request.path }}">返回核对</a>
+        </div>
       </form>
     </section>
   {% elif form %}
-    <form class="panel" method="post">
+    <form class="panel change-card" method="post">
       {% csrf_token %}{% workspace_token %}
       <input type="hidden" name="phase" value="preview">
       <input type="hidden" name="flow" value="{{ flow }}">
-      {{ form.as_div }}
-      <button class="button" type="submit">预览并核对</button>
-      <a href="{{ request.path }}">返回</a>
+      {% include 'components/_change_steps.html' with change_step='fill' %}
+      <div class="form-grid-2">{{ form.as_div }}</div>
+      <div class="change-actions">
+        <button class="button primary" type="submit">预览并核对</button>
+        <a class="button secondary" href="{{ request.path }}">返回</a>
+      </div>
     </form>
   {% else %}
     <nav class="action-row" aria-label="办理事项">

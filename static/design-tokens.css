@@ -1,0 +1,159 @@
+/* Shared values for the patient and staff interfaces. */
+:root {
+  --adc-primary: #0f766e;
+  --adc-primary-hover: #115e59;
+  --adc-primary-weak: #f0fdfa;
+  --adc-primary-border: #99f6e4;
+  --adc-canvas: #f5f7fa;
+  --adc-surface: #ffffff;
+  --adc-border: #e2e8f0;
+  --adc-ink: #0f172a;
+  --adc-muted: #475569;
+  --adc-focus: #075985;
+  --adc-sidebar-width: 232px;
+  --adc-topbar-height: 56px;
+  --adc-workspace-width: 1360px;
+  --adc-form-width: 920px;
+
+  --status-danger-ink: #b91c1c;
+  --status-danger-bg: #fef2f2;
+  --status-danger-border: #fecaca;
+  --status-warn-ink: #b45309;
+  --status-warn-bg: #fffbeb;
+  --status-warn-border: #fde68a;
+  --status-ok-ink: #047857;
+  --status-ok-bg: #ecfdf5;
+  --status-ok-border: #a7f3d0;
+  --status-info-ink: #0369a1;
+  --status-info-bg: #f0f9ff;
+  --status-info-border: #bae6fd;
+  --status-muted-ink: var(--adc-muted);
+  --status-muted-bg: #f1f5f9;
+  --status-muted-border: #cbd5e1;
+}
+
+body { font-variant-numeric: tabular-nums; }
+.num-cell { text-align: right; font-variant-numeric: tabular-nums; }
+.mono-id {
+  display: inline-block;
+  max-inline-size: 100%;
+  padding: .1em .45em;
+  border: 1px solid var(--status-muted-border);
+  border-radius: .3rem;
+  background: var(--status-muted-bg);
+  color: var(--adc-ink);
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.status-badge {
+  display: inline-block;
+  max-inline-size: 100%;
+  padding: .15em .65em;
+  border: 1px solid var(--status-border, var(--status-muted-border));
+  border-radius: 1rem;
+  background: var(--status-bg, var(--status-muted-bg));
+  color: var(--status-ink, var(--status-muted-ink));
+  font-size: .875em;
+  font-weight: 650;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.status-danger { --status-ink: var(--status-danger-ink); --status-bg: var(--status-danger-bg); --status-border: var(--status-danger-border); }
+.status-warn { --status-ink: var(--status-warn-ink); --status-bg: var(--status-warn-bg); --status-border: var(--status-warn-border); }
+.status-ok { --status-ink: var(--status-ok-ink); --status-bg: var(--status-ok-bg); --status-border: var(--status-ok-border); }
+.status-info { --status-ink: var(--status-info-ink); --status-bg: var(--status-info-bg); --status-border: var(--status-info-border); }
+.status-muted { --status-ink: var(--status-muted-ink); --status-bg: var(--status-muted-bg); --status-border: var(--status-muted-border); }
+
+:is(button, .button).primary {
+  color: var(--adc-surface);
+  background: var(--adc-primary);
+  border-color: var(--adc-primary);
+}
+:is(button, .button).primary:hover {
+  background: var(--adc-primary-hover);
+  border-color: var(--adc-primary-hover);
+  filter: none;
+}
+:is(button, .button).secondary {
+  color: var(--adc-ink);
+  background: var(--adc-surface);
+  border-color: var(--status-muted-border);
+}
+:is(button, .button).secondary:hover { background: var(--status-muted-bg); filter: none; }
+:is(button, .button).danger {
+  color: var(--status-danger-ink);
+  background: var(--adc-surface);
+  border-color: var(--status-danger-ink);
+}
+:is(button, .button).danger:hover { background: var(--status-danger-bg); filter: none; }
+
+.form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.25rem; }
+.form-grid-2 > :where(div, p) { min-inline-size: 0; margin: 0; }
+.form-grid-2 > :is(.errorlist, .form-wide, :has(textarea, input[type="checkbox"])) { grid-column: 1 / -1; }
+.form-grid-2 .errorlist:not(.nonfield) {
+  background: var(--status-danger-bg);
+  color: var(--status-danger-ink);
+  margin-block: .35rem .5rem;
+}
+.form-grid-2 :has(> input[required], > select[required], > textarea[required]) > label::after {
+  content: " *" / "";
+  color: var(--status-danger-ink);
+}
+.form-grid-2 :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--status-danger-ink); }
+
+.change-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .75rem;
+  padding: 0;
+  margin: 1rem 0;
+  list-style: none;
+  color: var(--adc-muted);
+  font-size: .925rem;
+}
+.change-steps li { border-block-start: 2px solid var(--adc-border); padding: .4rem .15rem; }
+.change-steps [aria-current="step"] { border-color: var(--adc-primary); color: var(--adc-primary-hover); font-weight: 700; }
+.change-card {
+  min-inline-size: 0;
+  max-inline-size: var(--adc-form-width);
+  overflow-wrap: anywhere;
+}
+.change-card :where(form) { margin-block-start: 1rem; }
+.change-card .change-actions { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; margin: 1rem 0 0; }
+.change-comparison {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .65rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.change-comparison legend { padding: 0; margin-bottom: .45rem; font-weight: 650; }
+.change-comparison dl { margin: 0; padding: .7rem .85rem; border: 1px solid var(--adc-border); border-radius: .5rem; background: var(--adc-canvas); }
+.change-comparison dl:last-child { border-color: var(--adc-primary-border); background: var(--adc-primary-weak); }
+.change-card dt { color: var(--adc-muted); }
+.change-card dd { margin: .2rem 0 0; font-weight: 650; }
+
+.security-page { background: var(--adc-canvas); color: var(--adc-ink); }
+.security-page .security-main { max-inline-size: var(--adc-form-width); margin: auto; padding: clamp(1rem, 4vw, 2.5rem); }
+.security-page .security-panel { margin: 0; }
+.security-page .security-panel .errorlist { color: var(--status-danger-ink); }
+.security-page .security-panel code { overflow-wrap: anywhere; }
+
+body :where(a, summary, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--adc-focus);
+  outline-offset: 3px;
+}
+body > a.skip:focus-visible { z-index: 100; }
+@media (max-width: 620px) {
+  .form-grid-2, .change-comparison { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 360px) {
+  .change-steps { grid-template-columns: minmax(0, 1fr); gap: .15rem; }
+}
+@media (forced-colors: active) {
+  .status-badge { border-color: CanvasText; }
+}

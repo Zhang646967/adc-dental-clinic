@@ -179,7 +179,8 @@ def catalogue_change(actor, clinic, action, fields, lock):
     if enabled == current:
         raise RuleError('品项已处于所选状态，请核对当前目录。')
     return Change(dict(item=row.pk), [row.pk, current, control.revision if control else 0, _cursor(row)],
-                  [('品项', row.name), ('办理后', '启用' if enabled else '停用')], (row, control))
+                  [('品项', row.name), ('原状态', '启用' if current else '停用'),
+                   ('办理后', '启用' if enabled else '停用')], (row, control))
 
 
 def _staff_authority(staff, role, clinic, lock):
@@ -239,6 +240,7 @@ def duty_change(actor, clinic, action, fields, lock):
     if action == 'REVOKE':
         if not exists:
             raise RuleError('当前没有可撤回的专项职责。')
+        display.extend([('原状态', '已登记'), ('办理后', '撤回')])
     else:
         if exists or not staff.is_active:
             raise RuleError('请先撤回原职责并确认在用人员，再登记新的有效期限。')
@@ -253,7 +255,8 @@ def duty_change(actor, clinic, action, fields, lock):
             _effective_service(project)
         values.update(start=start.isoformat(), end=end.isoformat(),
                       reference=_code(fields.get('reference'), 120))
-        display.extend([('生效时间', timezone.localtime(start)), ('失效时间', timezone.localtime(end))])
+        display.extend([('原状态', '未登记'), ('办理后', '登记指定期限'),
+                        ('生效时间', timezone.localtime(start)), ('失效时间', timezone.localtime(end))])
     return Change(values, state, display, (model, staff, project, old))
 
 

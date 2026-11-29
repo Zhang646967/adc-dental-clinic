@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
@@ -104,19 +105,30 @@ def _tables(page, clinic_id, actor_id):
 def _preview(actor, clinic_id, page, flow, values):
     if page != 'activation':
         action = values.pop('action', flow)
-        return commands.prepare(actor, page, action, dict(values))
+        token, summary = commands.prepare(actor, page, action, dict(values))
+        facts = dict(summary)
+        change = None
+        if '原状态' in facts and '办理后' in facts:
+            change = {'label': '状态变化', 'before': facts.pop('原状态'), 'after': facts.pop('办理后')}
+        return token, list(facts.items()), change
     if flow == 'request':
         data = activation.prepare_activation_request(actor=actor, **values)
         basis = data['reason']
     else:
         data = activation.prepare_activation_review(actor=actor, **values)
         basis = ClinicModuleActivationRequest.objects.get(pk=data['request_id'], clinic_id=clinic_id).reason
-    summary = [('能力', ModuleCode(data['module_code']).label),
-               ('当前生效', OperatingMode(data['current_mode']).label),
-               ('申请目标', OperatingMode(data['operating_mode']).label), ('申请依据', basis)]
+    before = OperatingMode(data['current_mode']).label
+    requested = OperatingMode(data['operating_mode']).label
+    summary = [('能力', ModuleCode(data['module_code']).label), ('申请依据', basis)]
+    change = {'label': '门店能力状态', 'before': before, 'after': requested}
     if flow == 'review':
         summary.insert(0, ('复核决定', '通过' if data['decision'] == 'approve' else '驳回'))
-    return data['proposal_token'], summary
+        if data['decision'] == 'reject':
+            change['after'] = before
+            summary.append(('原申请目标', requested))
+    else:
+        change['after_label'] = '独立复核通过后'
+    return data['proposal_token'], summary, change
 
 
 def _confirm(actor, page, data):
@@ -151,6 +163,7 @@ def clinic_maintenance(request, page):
             except (RuleError, ValidationError) as exc:
                 form.add_error(None, exc)
             else:
+                messages.success(request, '办理完成，已保留本次记录。')
                 return redirect(route)
         return render(request, 'accounts/clinic_maintenance.html',
                       {**data, 'problem': form.errors, 'restart': True}, status=409)
@@ -164,11 +177,11 @@ def clinic_maintenance(request, page):
             status = 400
             if form.is_valid():
                 try:
-                    token, summary = _preview(request.user, clinic_id, page, flow, dict(form.cleaned_data))
+                    token, summary, change = _preview(request.user, clinic_id, page, flow, dict(form.cleaned_data))
                 except (RuleError, ValidationError) as exc:
                     form.add_error(None, exc)
                 else:
-                    data.update(form=None, summary=summary, confirm=forms.ConfirmForm(
+                    data.update(form=None, summary=summary, change=change, confirm=forms.ConfirmForm(
                         initial={'proposal_token': token, 'flow': flow}))
                     status = 200
     return render(request, 'accounts/clinic_maintenance.html',

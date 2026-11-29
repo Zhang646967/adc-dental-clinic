@@ -5,12 +5,29 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>{{ title }} · ADC 口腔</title>
+  <link rel="stylesheet" href="{% static 'design-tokens.css' %}">
   <link rel="stylesheet" href="{% static 'app.css' %}">
   <link rel="stylesheet" href="{% static 'experience.css' %}">
 </head>
-<body>
-  <main class="panel">
+<body class="security-page">
+  <a class="skip" href="#main">跳到主要内容</a>
+  <main id="main" class="security-main" tabindex="-1">
+    <section class="panel change-card security-panel">
     <h1>{{ title }}</h1>
+    {% if phase == 'start' %}
+      {% include 'components/_change_steps.html' with change_step='fill' fill_label='核对当前密码' review_label='验证动态口令' done_label='保存恢复码' %}
+    {% elif phase == 'confirm' %}
+      {% include 'components/_change_steps.html' with change_step='review' fill_label='核对当前密码' review_label='验证动态口令' done_label='保存恢复码' %}
+    {% elif phase == 'done' %}
+      {% include 'components/_change_steps.html' with change_step='done' fill_label='核对当前密码' review_label='验证动态口令' done_label='保存恢复码' %}
+    {% elif admin_reset and form %}
+      {% include 'components/_change_steps.html' with change_step='review' fill_label='选择账号' review_label='核对重置影响' done_label='记录重置结果' %}
+      <fieldset class="change-comparison">
+        <legend>重置影响</legend>
+        <dl><dt>当前</dt><dd>按账号现状保留验证凭据</dd></dl>
+        <dl><dt>确认后</dt><dd>清除这些验证凭据，所有设备重新登录</dd></dl>
+      </fieldset>
+    {% endif %}
     {% if note %}<p>{{ note }}</p>{% endif %}
     {% if problem %}<p role="alert">{{ problem }}</p>{% endif %}
     {% if secret %}
@@ -28,12 +45,13 @@
         {% csrf_token %}
         {% if admin_reset %}{% workspace_token %}{% endif %}
         {% if phase %}<input type="hidden" name="phase" value="{{ phase }}">{% endif %}
-        {{ form.as_p }}
-        <button type="submit">{{ button }}</button>
+        <div class="form-grid-2">{{ form.as_p }}</div>
+        <div class="change-actions"><button class="button {% if admin_reset %}danger{% else %}primary{% endif %}" type="submit">{{ button }}</button></div>
       </form>
     {% endif %}
     {% if phase == 'confirm' %}<p><a href="{% url 'mfa_enroll' %}">重新开始绑定</a></p>{% endif %}
     <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit" class="secondary">退出登录</button></form>
+    </section>
   </main>
 </body>
 </html>

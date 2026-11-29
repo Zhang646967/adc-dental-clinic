@@ -1,0 +1,5 @@
+<ol class="change-steps" aria-label="办理步骤" role="list">
+  <li{% if change_step == 'fill' %} aria-current="step"{% endif %}>1. {{ fill_label|default:"填写资料" }}</li>
+  <li{% if change_step == 'review' %} aria-current="step"{% endif %}>2. {{ review_label|default:"核对变更" }}</li>
+  <li{% if change_step == 'done' %} aria-current="step"{% endif %}>3. {{ done_label|default:"办理完成" }}</li>
+</ol>

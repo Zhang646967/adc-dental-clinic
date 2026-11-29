@@ -125,7 +125,8 @@ def enroll(request):
             codes = mfa.finish_enrollment(request.user, request.session, **form.cleaned_data)
             if codes:
                 route = _finish_workspace(request)
-                return _page(request, title='动态口令已启用', recovery_codes=codes, continue_url=resolve_url(route))
+                return _page(request, title='动态口令已启用', phase='done',
+                             recovery_codes=codes, continue_url=resolve_url(route))
     except mfa.MfaLimited as error:
         return _page(request, status=429, retry_after=error.retry_after, problem=str(error), **page)
     except RuleError as error:
