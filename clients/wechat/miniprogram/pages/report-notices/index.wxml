@@ -1,4 +1,4 @@
-<view class="page patient-flow patient-report">
+<view class="page patient-flow patient-report {{textScale}}">
   <view wx:if="{{!selfOnly}}" class="subject-banner"><text>就诊人：{{patientName||'请先选择'}}</text><view>{{patientCapacity}}</view></view>
   <view class="title">报告与复诊</view>
   <view wx:if="{{unreadCount !== null}}" class="muted">{{unreadCount}} 条未读</view>

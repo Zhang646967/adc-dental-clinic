@@ -1,5 +1,5 @@
 <import src="../../templates/patient-results.wxml"/>
-<view class="page patient-flow">
+<view class="page patient-flow {{textScale}}">
   <view class="page-heading"><view class="title">本人结算单</view><view class="muted">按已发布账单核对，网站与小程序使用同一份记录。</view></view>
   <template is="patient-results" data="{{busy, error, requestId, done}}"/><button wx:if="{{error}}" class="secondary" bindtap="load" disabled="{{busy}}">重新读取结算单</button>
   <block wx:if="{{invoice}}">

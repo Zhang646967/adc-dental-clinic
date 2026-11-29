@@ -1,3 +1,4 @@
+const textScale=require('../../utils/text-scale');
 const navigation=require('../../utils/navigation');
 const api = require('../../utils/api');
 const {showError: presentError} = require('../../utils/format');
@@ -8,6 +9,7 @@ const courseInvitePattern = /^[A-Za-z0-9_-]{43}$/;
 Page({
   data: {smsMode:false,realSmsAvailable:false,captchaKey:'',captchaImage:'',passwordMode:false,username: '', password: '', localCode:'',localConfirmed:false,authConfirmed:false,auth:{},phone:'',smsCode:'',smsChallenge:'',smsNotice:'',identityProvider:'disabled',busy: false, error: '',
     courseRoles: [], selectedCourseRole: '', courseBusy: false, courseMessage: ''},
+  onShow(){textScale.apply(this);},
   async onLoad(options = {}) {
     const app = getApp();
     const supplied = Object.prototype.hasOwnProperty.call(options, 'course');

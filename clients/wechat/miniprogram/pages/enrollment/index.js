@@ -1,3 +1,4 @@
+const textScale=require('../../utils/text-scale');
 const navigation=require('../../utils/navigation');
 const api=require('../../utils/api'),{showError}=require('../../utils/format'),intent=require('../../utils/booking-intent');
 function emptyForm(){return {name:'',date_of_birth:'',phone:'',billing_address:'',email:'',emergency_name:'',emergency_phone:'',patient_reference:''};}
@@ -5,6 +6,7 @@ Page({
   data:{caseId:null,invalidLink:false,clinics:[],clinicIndex:0,kindIndex:0,kinds:['新患者建档','已有档案关联'],form:emptyForm(),preview:null,uncertain:false,restoreOnly:false,readOnly:false,busy:false,error:'',patientMessage:''},
   onLoad(options){if(options.case){if(!intent.positive(options.case)){this.setData({invalidLink:true,error:'申请链接无效。'});return;}this.setData({caseId:Number(options.case)});}},
   async onShow(){
+    textScale.apply(this);
     if(this.data.invalidLink)return;
     this.setData({busy:true,error:''});
     try{

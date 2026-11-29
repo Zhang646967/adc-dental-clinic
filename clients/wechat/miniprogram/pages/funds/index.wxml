@@ -1,4 +1,4 @@
-<view class="page">
+<view class="page patient-flow {{textScale}}">
   <view class="page-heading"><view class="title">我的资金流水</view><view class="muted">各门店分别核对，按记账时间倒序。</view></view>
   <view wx:if="{{busy}}" class="notice">正在读取资金流水…</view>
   <view wx:if="{{error}}" class="error" role="alert">{{error}}

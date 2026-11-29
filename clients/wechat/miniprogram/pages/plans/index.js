@@ -1,3 +1,4 @@
+const textScale=require('../../utils/text-scale');
 const navigation=require('../../utils/navigation');
 const api=require('../../utils/api');
 const {dateTime,showError}=require('../../utils/format');
@@ -6,6 +7,7 @@ Page({
  data:{rows:[],page:1,pages:1,busy:false,error:'',requestId:''},
  clear(){this.setData({rows:[],page:1,pages:1});},
  async onShow(){
+  textScale.apply(this);
   this.setData({busy:true,error:'',requestId:''});
   try{const s=await api.bootstrap();api.showSubject(this);
    if(!s.authenticated){this.clear();this.setData({busy:false});navigation.reLaunch({url:'/pages/login/index'});return;}

@@ -1,3 +1,4 @@
+const textScale=require('../../utils/text-scale');
 const navigation=require('../../utils/navigation');
 const api=require('../../utils/api');
 const config=require('../../config');
@@ -6,7 +7,7 @@ const {showError}=require('../../utils/format');
 Page({
   data:{clinic:null,busy:false,error:''},
   onLoad(query){this.id=query.id;},
-  async onShow(){await this.load();},
+  async onShow(){textScale.apply(this);await this.load();},
   async load(){if(this.data.busy)return;this.setData({busy:true,error:'',clinic:null});
     try{if(!positive(this.id))throw Error('门店链接无效，请返回门店列表。');
       const clinic=await api.request(`discovery/clinics/${this.id}/`);

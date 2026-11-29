@@ -1,3 +1,4 @@
+const textScale=require('../../utils/text-scale');
 const api=require('../../utils/api');
 const navigation=require('../../utils/navigation');
 const {dateTime,showError}=require('../../utils/format');
@@ -7,6 +8,7 @@ Page({
  data:{busy:false,error:'',requestId:'',rows:[],detail:null,options:null,preview:null,confirmed:false,purpose:'',message:'',visitIds:[],sectionIds:[],clinicIndex:0,packageIndex:0,readOnly:false,uncertain:false,done:'',fileError:'',isDetail:false},
  onLoad(q){this.id=positive(q.id)?Number(q.id):null;this.newApplication=q.new==='1';this.page=1;this.setData({isDetail:!!q.id||this.newApplication});},
  async onShow(){
+  textScale.apply(this);
   if(!this.data.uncertain)return this.load();
   if(this.data.busy)return;
   this.setData({busy:true});
@@ -23,7 +25,7 @@ Page({
   if(this.data.busy||this.data.uncertain)return;
   this.setData({busy:true,error:'',requestId:'',rows:[],detail:null,options:null,preview:null,confirmed:false});
   try{
-   const session=await api.bootstrap();if(!session.account_authenticated){this.contextKey=null;this.setData({purpose:'',message:'',done:'',fileError:''});wx.navigateTo({url:'/pages/login/index'});this.setData({busy:false});return;}
+   const session=await api.bootstrap();if(!session.account_authenticated){this.contextKey=null;this.setData({purpose:'',message:'',done:'',fileError:''});navigation.reLaunch({url:'/pages/login/index'});this.setData({busy:false});return;}
    const key=contextKey(session);
    if(this.contextKey!==key)this.setData({purpose:'',message:'',visitIds:[],sectionIds:[],preview:null,confirmed:false,done:'',fileError:'',pagination:null});
    this.contextKey=key;this.setData({readOnly:!!session.read_only});

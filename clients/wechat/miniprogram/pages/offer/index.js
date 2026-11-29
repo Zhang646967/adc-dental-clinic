@@ -1,3 +1,4 @@
+const textScale=require('../../utils/text-scale');
 const navigation=require('../../utils/navigation');
 const api=require('../../utils/api');
 const {positive}=require('../../utils/booking-intent');
@@ -5,7 +6,7 @@ const {arrangement,dateTime,showError}=require('../../utils/format');
 Page({
   data:{offer:null,choices:[],choice:0,reason:'',busy:false,error:'',requestId:'',readOnly:false},
   onLoad(q){this.id=positive(q.id)?Number(q.id):null;},
-  onShow(){return this.load();},
+  onShow(){textScale.apply(this);return this.load();},
   async load(){
     if(this.data.busy)return;
     this.setData({busy:true,error:'',requestId:'',offer:null,choices:[],choice:0,reason:''});

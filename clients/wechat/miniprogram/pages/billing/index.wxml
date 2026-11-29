@@ -1,4 +1,4 @@
-<view class="page patient-flow">
+<view class="page patient-flow {{textScale}}">
   <view class="page-heading"><view class="title">费用查询</view><view class="muted">本人已发布结算单的当前版本、应付或应退金额。</view></view>
   <view wx:if="{{error}}" class="error" role="alert">{{error}}<text wx:if="{{requestId}}" class="support-code" selectable>查询编号 {{requestId}}</text><button class="secondary" bindtap="retry">重新读取</button></view>
   <view wx:if="{{busy}}" class="notice">正在读取本人费用…</view>

@@ -1,10 +1,11 @@
+const textScale=require('../../utils/text-scale');
 const api = require('../../utils/api');
 const navigation = require('../../utils/navigation');
 const {dateTime, showError} = require('../../utils/format');
 
 Page({
   data: {statement: null, busy: false, error: '', requestId: ''},
-  onShow() { return this.load(this.clinic, this.page); },
+  onShow() {textScale.apply(this); return this.load(this.clinic, this.page); },
   onHide() {
     this.requestSequence = (this.requestSequence || 0) + 1;
     this.setData({statement: null});

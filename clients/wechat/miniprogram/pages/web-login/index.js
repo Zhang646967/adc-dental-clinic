@@ -1,7 +1,9 @@
+const textScale=require('../../utils/text-scale');
 const navigation=require('../../utils/navigation');
 const api=require('../../utils/api'),{showError,dateTime}=require('../../utils/format');
 Page({
   data:{ticket:null,expiresLabel:'',busy:false,error:'',notice:''},
+  onShow(){textScale.apply(this);},
   async onLoad(options){
     const value=options.scene?decodeURIComponent(options.scene):options.ticket;
     if(!/^[a-f0-9]{32}$/.test(value||'')){this.setData({error:'登录码无效，请在电脑网站重新生成。'});return;}

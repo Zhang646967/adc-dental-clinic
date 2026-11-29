@@ -1,3 +1,4 @@
+const textScale=require('../../utils/text-scale');
 const navigation=require('../../utils/navigation');
 const api=require('../../utils/api');
 const {positive}=require('../../utils/booking-intent');
@@ -26,7 +27,7 @@ Page({
     this.generation=0;
     this.setData({hasVisit:!!this.visitId});
   },
-  onShow(){return this.load();},
+  onShow(){textScale.apply(this);return this.load();},
   async load(){
     const generation=++this.generation;
     this.setData({report:null,followup:null,...blankSubject,busy:true,error:'',requestId:'',subjectInvalid:false,

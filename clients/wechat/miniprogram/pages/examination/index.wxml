@@ -1,4 +1,4 @@
-<view class="page patient-flow patient-report">
+<view class="page patient-flow patient-report {{textScale}}">
   <view wx:if="{{report}}" class="subject-banner"><text>就诊人：{{patientName||'请先选择'}}</text><view>{{patientCapacity}}</view></view>
   <view class="title">检查报告</view>
   <view wx:if="{{error}}" class="error" role="alert">{{error}}<text wx:if="{{requestId}}" class="support-code" selectable>查询编号 {{requestId}}</text></view>

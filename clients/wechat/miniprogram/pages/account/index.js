@@ -1,9 +1,10 @@
+const textScale=require('../../utils/text-scale');
 const navigation=require('../../utils/navigation');
 const api=require('../../utils/api'),{showError,dateTime}=require('../../utils/format'),intent=require('../../utils/booking-intent');
 function consent(content){return new Promise(resolve=>wx.showModal({title:'核对本人账号',content,success:r=>resolve(!!r.confirm),fail:()=>resolve(false)}));}
 Page({
   data:{guest:false,realSmsAvailable:false,captchaImage:'',captchaKey:'',profile:null,phoneCode:'',loginCode:'',newPassword:'',repeatPassword:'',unlinkPassword:'',auth:{},smsPhone:'',smsCode:'',smsChallenge:'',smsNotice:'',readOnly:false,busy:false,error:''},
-  async onShow(){await this.load();},
+  async onShow(){textScale.apply(this);await this.load();},
   async load(){
     this.setData({busy:true,error:'',profile:null});
     try{
@@ -17,7 +18,7 @@ Page({
       this.setData({profile,auth,realSmsAvailable:!!(auth.sms_enabled&&!auth.sms_demo),readOnly:session.read_only});
     }catch(e){showError(this,e,{separateRequestId:true});}finally{this.setData({busy:false});}
   },
-  login(){navigation.navigateTo({url:'/pages/login/index'});},
+  login(){navigation.reLaunch({url:'/pages/login/index'});},
   onHide(){this.setData({loginCode:'',newPassword:'',repeatPassword:'',unlinkPassword:'',smsCode:''});},
   field(e){this.setData({[e.currentTarget.dataset.field]:e.detail.value});},
   async bindWechat(){

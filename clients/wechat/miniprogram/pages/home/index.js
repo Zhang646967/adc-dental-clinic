@@ -40,7 +40,7 @@ Page({
     this.setData({...blankList,...blankSubject});
   },
   onUnload(){this.loadGeneration++;},
-  login(){navigation.navigateTo({url:'/pages/login/index'});},
+  login(){navigation.reLaunch({url:'/pages/login/index'});},
   subjects(){navigation.navigateTo({url:'/pages/patients/index'});},
   account(){navigation.navigateTo({url:'/pages/account/index'});},
   // Both entry points (page show and in-page refresh) must drop the cached

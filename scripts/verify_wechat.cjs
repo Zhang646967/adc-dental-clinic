@@ -17,10 +17,48 @@ for(const page of app.pages){
   assert(pageConfig && typeof pageConfig==='object' && !Array.isArray(pageConfig),page+' requires a page configuration object');checks++;
   const source=fs.readFileSync(path.join(root,page+'.js'),'utf8');new vm.Script(source,{filename:page});checks++;
   const markup=fs.readFileSync(path.join(root,page+'.wxml'),'utf8');
+  const pageClass=markup.match(/<view\s+class="([^"]+)"/)?.[1]||'';
+  assert(/\bon(?:Load|Show)\([^)]*\)\s*\{[^}]*\btextScale\.apply\(this\)/.test(source),page+' must apply the current font scale');
+  assert(pageClass.includes('patient-flow')&&pageClass.includes('{{textScale}}'),page+' must bind the scale on the root view');
+  assert(!/\b(?:wx|navigation)\.navigateTo\s*\(\s*\{[^}]*\/pages\/login\/index/.test(source),page+' must reset the stack on login');
+  checks+=3;
   for(const match of markup.matchAll(/bind(?:tap|input|change|confirm)="([A-Za-z]\w*)"/g)){
     assert(new RegExp('(?:async\\s+)?'+match[1]+'\\s*\\(').test(source),page+' missing '+match[1]);checks++;
   }
 }
+// These page fixtures predate the shared font module and some capture navigation
+// with a single URL recorder. Supply the real modules in their own wx sandbox.
+const runInNewContext=vm.runInNewContext;
+const fixtureModules=new Map(['text-scale','navigation'].map(name=>[
+  '../../utils/'+name,fs.readFileSync(path.join(root,'utils',name+'.js'),'utf8')
+]));
+function fixtureModule(name,wx){
+  const module={exports:{}};
+  runInNewContext(fixtureModules.get(name),{module,wx});
+  return module.exports;
+}
+vm.runInNewContext=(source,scope,...options)=>{
+  if(scope&&typeof scope.Page==='function'&&typeof scope.require==='function'){
+    const load=scope.require,wx=scope.wx||{};
+    if(!wx.reLaunch&&wx.navigateTo)wx.reLaunch=wx.navigateTo;
+    scope.require=name=>{
+      if(name==='../../utils/text-scale')return fixtureModule(name,wx);
+      const provided=load(name);
+      if(name==='../../utils/navigation'&&wx.reLaunch&&typeof provided?.reLaunch!=='function'){
+        return {...provided,reLaunch:fixtureModule(name,wx).reLaunch};
+      }
+      return provided;
+    };
+  }
+  return runInNewContext(source,scope,...options);
+};
+const loginPaths=[];
+const fixtureNavigation=fixtureModule('../../utils/navigation',{
+  reLaunch:options=>loginPaths.push(options.url),
+  navigateTo:()=>{throw Error('Login must reset the stack');}
+});
+fixtureNavigation.reLaunch({url:'/pages/login/index'});
+assert.deepEqual(loginPaths,['/pages/login/index']);checks++;
 const {dateTime,waitEntry}=require(path.join(root,'utils/format'));
 assert.equal(dateTime('2026-10-20T16:15:00Z'),'2026-10-21 00:15');checks++;
 const pendingOffer={state:'PENDING',status_label:'已到期，待前台重新安排',active:false};
@@ -104,4 +142,4 @@ const success=(data,cookies=[])=>last.success({statusCode:200,cookies,data:{ok:t
   const visit_detail_gui=await require('../checks/test_visit_detail_gui_node.cjs')();
   const text_scale=require('../checks/test_text_scale_node.cjs');
   console.log(JSON.stringify({passed:true,checks,services,plans,consents,medical,discovery,accounts,wechat,profiles,alignment,patient_cash,patient_funds,record_copies,return_sources,visit_checkout,recall_handoff,role_gui,report_notices,report_pages,billing_pages,reschedule_compare,visit_detail_gui,text_scale,compiler,scope:'native source, handlers, timezone, session/CSRF transport, expiry and uncertain-network response; not a WeChat-runtime execution'}));
-})().catch(e=>{console.error(e.message);process.exitCode=1;});
+})().catch(e=>{console.error(e.message);process.exitCode=1;}).finally(()=>{vm.runInNewContext=runInNewContext;});

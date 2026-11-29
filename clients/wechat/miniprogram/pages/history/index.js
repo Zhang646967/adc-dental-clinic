@@ -1,3 +1,4 @@
+const textScale=require('../../utils/text-scale');
 const navigation=require('../../utils/navigation');
 const api=require('../../utils/api');
 const {dateTime,showError}=require('../../utils/format');
@@ -11,6 +12,7 @@ Page({
  clear(){this._ready=false;this._pending=null;this.setData({fields:blank(),rows:[],medicalIndex:0,medicationIndex:0,allergyIndex:0,checked:false,dirty:false,uncertain:false,expected:0,operationId:'',done:''});},
  fill(row){const fields=fieldsOf(row);this.setData({fields,medicalIndex:states.findIndex(s=>s.code===fields.medical_status),medicationIndex:states.findIndex(s=>s.code===fields.medication_status),allergyIndex:states.findIndex(s=>s.code===fields.allergy_status)});},
  async onShow(){
+  textScale.apply(this);
   this.setData({busy:true,error:''});
   try{const s=await api.bootstrap();api.showSubject(this);
    if(!s.authenticated){this.clear();this.setData({busy:false});navigation.reLaunch({url:'/pages/login/index'});return;}

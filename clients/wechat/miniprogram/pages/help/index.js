@@ -1,7 +1,9 @@
+const textScale=require('../../utils/text-scale');
 const api=require('../../utils/api');
 const {arrangement,showError}=require('../../utils/format');
 Page({
   data:{clinics:[],error:'',environmentLabel:'',focus:null,focusClinicId:null},
+  onShow(){textScale.apply(this);},
   async onLoad(q){
     const n=Number(q&&q.visit);
     this.visitId=Number.isSafeInteger(n)&&n>0?n:null;

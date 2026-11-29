@@ -1,9 +1,11 @@
+const textScale=require('../../utils/text-scale');
 const navigation=require('../../utils/navigation');
 const api=require('../../utils/api');
 const {dateTime,showError}=require('../../utils/format');
 Page({
  data:{rows:[],page:1,pages:1,busy:false,error:'',preview:null,checked:false,done:'',readOnly:false},
  async onShow(){
+  textScale.apply(this);
   this.setData({rows:[],preview:null,checked:false,done:'',error:'',busy:true});api.showSubject(this);
   try{
    const s=await api.bootstrap();api.showSubject(this);

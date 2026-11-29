@@ -1,3 +1,4 @@
+const textScale=require('../../utils/text-scale');
 const navigation=require('../../utils/navigation');
 const api=require('../../utils/api');
 const nearby=require('../../utils/nearby');
@@ -27,6 +28,7 @@ Page({
   data:{all:[],rows:[],cities:['全部城市'],cityIndex:0,categories:[{id:'',name:'全部服务'}],categoryIndex:0,keyword:'',onlineOnly:false,busy:false,error:'',locating:false,nearbyActive:false,locationDenied:false,filtersOpen:false,limit:10,count:0,hasMore:false,locationNote:locationPrompt,
     serviceState:'loading',patientName:'',patientCapacity:'',patientDelegated:false,readOnly:false,primary:null,overview:null,canViewFunds:false,reportEntry:null,reportUnread:0,moreOpen:false,environmentLabel:'',serviceError:'',serviceRequestId:''},
   async onShow(){
+    textScale.apply(this);
     if(this.locationOrigin && typeof wx.getSetting==='function'){
       const request=this.locationRequest;
       wx.getSetting({success:settings=>{
@@ -162,7 +164,7 @@ Page({
   doctors(){const city=this.data.cityIndex?this.data.cities[this.data.cityIndex]:'';navigation.navigateTo({url:'/pages/dentists/index?city='+encodeURIComponent(city)});},
   services(){const city=this.data.cityIndex?this.data.cities[this.data.cityIndex]:'';navigation.navigateTo({url:'/pages/services/index?category='+this.data.categories[this.data.categoryIndex].id+'&city='+encodeURIComponent(city)});},
   account(){this.clearPrivate();navigation.navigateTo({url:'/pages/account/index'});},
-  login(){this.clearPrivate();navigation.navigateTo({url:'/pages/login/index'});},
+  login(){this.clearPrivate();navigation.reLaunch({url:'/pages/login/index'});},
   subjects(){this.clearPrivate();navigation.navigateTo({url:'/pages/patients/index'});},
   medical(){navigation.navigateTo({url:'/pages/medical-authorizations/index'});},
   async logout(){

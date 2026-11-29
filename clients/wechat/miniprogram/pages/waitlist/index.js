@@ -1,9 +1,10 @@
+const textScale=require('../../utils/text-scale');
 const navigation=require('../../utils/navigation');
 const api=require('../../utils/api');
 const {waitEntry,showError}=require('../../utils/format');
 Page({
   data:{rows:[],page:1,pages:1,busy:false,error:'',requestId:'',hasOpen:false,readOnly:false},
-  async onShow(){ this.setData({rows:[],hasOpen:false,busy:true,error:'',requestId:''});
+  async onShow(){textScale.apply(this); this.setData({rows:[],hasOpen:false,busy:true,error:'',requestId:''});
     try{const s=await api.bootstrap();api.showSubject(this);if(!s.authenticated){navigation.reLaunch({url:'/pages/login/index'});return;}
       if(this.subject!==s.subject_key||this.workspace!==s.workspace_id||this.revision!==s.subject_revision)this.setData({page:1});
       this.subject=s.subject_key;this.workspace=s.workspace_id;this.revision=s.subject_revision;

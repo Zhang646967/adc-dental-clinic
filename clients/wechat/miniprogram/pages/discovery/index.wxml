@@ -1,4 +1,4 @@
-<view class="page patient-flow">
+<view class="page patient-flow {{textScale}}">
   <view class="identity-bar">
     <view class="identity-main">
       <block wx:if="{{serviceState==='ready'}}"><text class="identity-name">{{patientName||'请先选择'}}</text><text class="identity-meta">{{patientCapacity}}<text wx:if="{{patientDelegated}}"> · 代约</text></text></block>

@@ -1,3 +1,4 @@
+const textScale=require('../../utils/text-scale');
 const navigation=require('../../utils/navigation');
 const api=require('../../utils/api');
 const {dateTime,showError}=require('../../utils/format');
@@ -5,6 +6,7 @@ const intent=require('../../utils/booking-intent');
 Page({
  data:{rows:[],busy:false,error:''},
  async onShow(){
+  textScale.apply(this);
   this.setData({busy:true,error:'',rows:[]});
   try{
    const session=await api.bootstrap();

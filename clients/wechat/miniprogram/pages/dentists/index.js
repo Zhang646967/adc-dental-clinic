@@ -1,3 +1,4 @@
+const textScale=require('../../utils/text-scale');
 const navigation=require('../../utils/navigation');
 const api=require('../../utils/api');
 const config=require('../../config');
@@ -6,7 +7,7 @@ const {showError}=require('../../utils/format');
 Page({
   data:{rows:[],cities:['全部城市'],cityIndex:0,categories:[{id:'',name:'全部方向'}],categoryIndex:0,keyword:'',scheduled:false,page:1,pages:1,busy:false,error:''},
   onLoad(query){this.clinic=positive(query.clinic)?Number(query.clinic):'';this.initialCity=query.city||'';},
-  async onShow(){await this.load(1);},
+  async onShow(){textScale.apply(this);await this.load(1);},
   async load(page=1){if(this.data.busy)return;this.setData({busy:true,error:'',rows:[]});
     try{const data=await api.request('discovery/dentists/','GET',{clinic:this.clinic,q:this.data.keyword,
       category:this.data.categories[this.data.categoryIndex].id,city:this.initialCity||(this.data.cityIndex?this.data.cities[this.data.cityIndex]:''),scheduled:this.data.scheduled?'1':'',page});

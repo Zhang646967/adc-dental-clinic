@@ -1,4 +1,4 @@
-<view class="page"><view class="subject-banner"><text>就诊人：{{patientName||'请先选择'}}</text><view>{{patientCapacity}}</view><navigator url="/pages/patients/index" open-type="reLaunch">切换就诊人</navigator></view>
+<view class="page patient-flow {{textScale}}"><view class="subject-banner"><text>就诊人：{{patientName||'请先选择'}}</text><view>{{patientCapacity}}</view><navigator url="/pages/patients/index" open-type="reLaunch">切换就诊人</navigator></view>
 <view class="title">跨店转诊与披露范围</view><view class="notice">这里核对本人转诊的接收店、指定医师和截止时间。代约关系不授予临床披露权限。</view>
 <view wx:if="{{error}}" class="error" role="alert">{{error}}</view><view wx:if="{{busy}}" class="notice">正在核对…</view><view wx:if="{{done}}" class="notice">已保存：{{done}}</view>
 <view wx:if="{{preview}}" class="card"><view class="section-title">确认终止本次披露</view><view>{{preview.referral.source}} → {{preview.referral.destination}}</view><view>指定接收人：{{preview.referral.receiver}}</view><view class="notice">停止后续查阅，已保留的办理历史与已有预约继续保留。</view>

@@ -1,3 +1,4 @@
+const textScale=require('../../utils/text-scale');
 const api=require('../../utils/api');
 const navigation=require('../../utils/navigation');
 const {positive}=require('../../utils/booking-intent');
@@ -15,7 +16,7 @@ Page({
     this.billingPage=Number.isSafeInteger(page)&&page>0?page:1;
     this.sequence=0;
   },
-  async onShow(){await this.load();},
+  async onShow(){textScale.apply(this);await this.load();},
   async load(){
     const sequence=(this.sequence||0)+1;this.sequence=sequence;
     // Every read starts from an empty card: a version switch, a patient change

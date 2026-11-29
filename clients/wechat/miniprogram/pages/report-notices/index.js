@@ -1,3 +1,4 @@
+const textScale=require('../../utils/text-scale');
 const navigation=require('../../utils/navigation');
 const api=require('../../utils/api');
 const {showError,dateTime}=require('../../utils/format');
@@ -31,6 +32,7 @@ Page({
     this.setData({page:requested});
   },
   onShow(){
+    textScale.apply(this);
     // A back gesture returns here with the anchor set by the row action. It is
     // consumed once and only for the same patient and workspace that opened it.
     const target=this.consumeTarget();

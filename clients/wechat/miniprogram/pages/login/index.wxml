@@ -1,4 +1,4 @@
-<view class="page">
+<view class="page patient-flow {{textScale}}">
   <view class="brand">ADC 口腔</view><view class="title">登录与注册</view>
   <view class="subtitle">登录后可管理你和家人的就诊安排。</view>
   <view wx:if="{{error}}" class="error" role="alert">{{error}}</view>

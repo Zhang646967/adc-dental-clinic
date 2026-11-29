@@ -1,3 +1,4 @@
+const textScale=require('../../utils/text-scale');
 const navigation=require('../../utils/navigation');
 const api=require('../../utils/api');
 const {showError}=require('../../utils/format');
@@ -5,7 +6,7 @@ const intent=require('../../utils/booking-intent');
 Page({
   data:{authenticated:false,subjectRequired:false,service:null,busy:false,error:'',readOnly:false,environmentLabel:''},
   onLoad(query){ api.showSubject(this);this.id=query.id;},
-  async onShow(){ api.showSubject(this);await this.load();},
+  async onShow(){textScale.apply(this); api.showSubject(this);await this.load();},
   async load(){
     if(this.data.busy)return;
     this.setData({busy:true,error:'',service:null});
@@ -22,11 +23,16 @@ Page({
     if(!s||this.data.readOnly||this.data.busy)return;
     if(!s.self_booking&&s.category==='CHILDREN'){
       intent.remember(getApp(),s.id,s.clinic,null,s.default_day,s.category);
-      navigation.navigateTo({url:api.sessionInfo().account_authenticated?'/pages/patients/index':'/pages/login/index'});return;
+      if(api.sessionInfo().account_authenticated)navigation.navigateTo({url:'/pages/patients/index'});
+      else navigation.reLaunch({url:'/pages/login/index'});
+      return;
     }
     if(!s.self_booking)return;
     if(!this.data.authenticated||this.data.subjectRequired){
-      intent.remember(getApp(),s.id,s.clinic,null,s.default_day,s.category);navigation.navigateTo({url:!this.data.authenticated?'/pages/login/index':'/pages/patients/index'});return;
+      intent.remember(getApp(),s.id,s.clinic,null,s.default_day,s.category);
+      if(!this.data.authenticated)navigation.reLaunch({url:'/pages/login/index'});
+      else navigation.navigateTo({url:'/pages/patients/index'});
+      return;
     }
     navigation.navigateTo({url:`/pages/booking/index?clinic=${s.clinic}&service=${s.id}${s.default_day?'&day='+s.default_day:''}`});
   },

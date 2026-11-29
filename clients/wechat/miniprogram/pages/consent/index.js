@@ -1,3 +1,4 @@
+const textScale=require('../../utils/text-scale');
 const api=require('../../utils/api');
 const navigation=require('../../utils/navigation');
 const {dateTime,showError}=require('../../utils/format');
@@ -8,6 +9,7 @@ Page({
  onLoad(q){this.stepId=Number(q.step);if(!Number.isSafeInteger(this.stepId)||this.stepId<1)this.stepId=null;},
  clear(){this._pending=null;this.setData({medical:null,text:'',preview:null,checked:false,uncertain:false,done:''});},
  async onShow(){
+  textScale.apply(this);
   this.setData({busy:true,error:'',requestId:''});
   try{const s=await api.bootstrap();api.showSubject(this);
    if(!s.authenticated){this.clear();this.setData({busy:false});navigation.reLaunch({url:'/pages/login/index'});return;}
