@@ -30,3 +30,17 @@ private_migration/
 .course-private/
 *.tar.age
 *.tar.age.json
+
+# Source and review artifacts are delivered by git archive, outside the image.
+docs/
+history/
+课程报告/
+tests/
+checks/
+clients/
+specs/
+.agents/
+.specify/
+evidence_v09a4/
+*.drawio
+*.docx
