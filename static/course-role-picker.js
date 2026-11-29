@@ -25,24 +25,44 @@
   const submit = form.querySelector('button[type=submit]');
   const csrf = form.elements.csrfmiddlewaretoken.value;
   let filling = false;
+  const unavailable = '暂时无法读取体验账号。你可以手动登录。';
+  const throttled = '请求过于频繁，请稍后再试或直接手动登录。';
 
   async function request(role) {
     const params = new URLSearchParams(publicTrial ? {trial: 'public'} : {invite});
     if (role) params.set('role', role);
-    const response = await fetch(endpoint, {
-      method: 'POST', credentials: 'same-origin', cache: 'no-store',
-      headers: {'X-CSRFToken': csrf, Accept: 'application/json'},
-      body: params,
-    });
-    const body = await response.json();
+    let response;
+    try {
+      response = await fetch(endpoint, {
+        method: 'POST', credentials: 'same-origin', cache: 'no-store',
+        headers: {'X-CSRFToken': csrf, Accept: 'application/json'},
+        body: params,
+      });
+    } catch (_) {
+      throw new Error(unavailable);
+    }
+    if (response.status === 429) throw new Error(throttled);
+    if (!/^application\/json(?:\s*;|$)/i.test(response.headers.get('content-type') || '')) {
+      throw new Error(unavailable);
+    }
+    let body;
+    try {
+      body = await response.json();
+      if (!body || typeof body !== 'object') throw new Error();
+    } catch (_) {
+      throw new Error(unavailable);
+    }
     if (!response.ok || !body.ok) {
       if (body.code === 'COURSE_UNAVAILABLE' && !role) {
         try { sessionStorage.removeItem(storageKey); } catch (_) { /* optional storage */ }
       }
       throw new Error(body.code === 'COURSE_UNAVAILABLE'
         ? '此体验账号暂不可用。你可以手动登录。'
-        : '暂时无法读取体验账号。你可以手动登录。');
+        : unavailable);
     }
+    if (role
+      ? typeof body.data?.username !== 'string' || typeof body.data?.password !== 'string'
+      : !Array.isArray(body.data?.roles)) throw new Error(unavailable);
     return body.data;
   }
 

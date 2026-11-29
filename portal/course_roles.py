@@ -3,7 +3,9 @@ import hashlib
 import hmac
 import json
 import re
+from collections import OrderedDict
 from pathlib import Path
+from threading import Lock
 
 from django.conf import settings
 from django.contrib.auth.hashers import check_password
@@ -33,6 +35,9 @@ ROLE_OPTIONS = {
     'hq': ('staff', '总部管理', 'HQ'),
 }
 INVITE_PATTERN = re.compile(r'[A-Za-z0-9_-]{43}')
+PASSWORD_CACHE_SIZE = 64
+_password_results = OrderedDict()
+_password_lock = Lock()
 
 
 @sensitive_variables()
@@ -107,6 +112,21 @@ def assigned_to(role, user):
 
 
 @sensitive_variables()
+def _password_matches(user, password):
+    encoded = user.password
+    candidate_digest = hashlib.sha256(password.encode()).hexdigest()
+    key = (user.pk, encoded, candidate_digest)
+    # Single flight per process. Role, activity and roster checks always run again.
+    with _password_lock:
+        if key not in _password_results:
+            _password_results[key] = check_password(password, encoded)
+            if len(_password_results) > PASSWORD_CACHE_SIZE:
+                _password_results.popitem(last=False)
+        _password_results.move_to_end(key)
+        return _password_results[key]
+
+
+@sensitive_variables()
 def permitted_entry(role, entry, *, verify_password=False):
     if not isinstance(entry, dict):
         return False
@@ -117,7 +137,7 @@ def permitted_entry(role, entry, *, verify_password=False):
         return False
     user = UserAccount.objects.filter(username=username, is_active=True, is_staff=False, is_superuser=False).first()
     return (user is not None and user.has_usable_password() and assigned_to(role, user)
-            and (not verify_password or check_password(password, user.password)))
+            and (not verify_password or _password_matches(user, password)))
 
 
 @sensitive_post_parameters('invite')
@@ -140,7 +160,7 @@ def prefill(request, channel):
         return result(request, {'username': entry['username'], 'password': entry['password']})
     choices = [
         {'id': key, 'label': label} for key, (target, label, _) in ROLE_OPTIONS.items()
-        if target == channel and key in roles and permitted_entry(key, roles[key])
+        if target == channel and key in roles and permitted_entry(key, roles[key], verify_password=public)
     ]
     if not choices:
         return result(request, **unavailable)

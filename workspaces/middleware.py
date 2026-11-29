@@ -11,7 +11,8 @@ from workspaces.models import WorkspaceContext
 from workspaces.rules import CLINIC_ROLES, ROLES
 
 PUBLIC={'system_entry','public_home','public_services','public_service_detail','public_service_guide','public_clinics',
-        'login','portal_login','logout','health','mini_session','mini_login','mini_logout','mini_public_discovery','mini_public_service'}
+        'login','portal_login','logout','health','mini_session','mini_login','mini_logout','mini_public_discovery','mini_public_service',
+        'staff_course_role','mini_course_role'}
 ROLE_FREE={'select_role','activate_role','own_password_change'}
 # These account-bound views check their own channel and related-account scope.
 # Unsafe requests still pass workspace-token and command authorization below.
@@ -220,6 +221,12 @@ class WorkspaceMiddleware:
         try: match=resolve(request.path_info)
         except Resolver404:return self.get_response(request)
         name=match.url_name
+        if request.method == 'POST' and name in {
+            'login', 'portal_login', 'mini_login', 'patient_local_login', 'mini_account_local_login',
+            'mini_wechat_login',
+        }:
+            from accounts.password_limits import guard_password_login
+            return guard_password_login(request, self.get_response, route=name)
         if name in PUBLIC or not request.user.is_authenticated:
             return self.get_response(request)
         ctx=ensure_context(request);attach(request,ctx)
