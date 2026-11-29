@@ -18,7 +18,7 @@ from clinical.archive_models import ClinicalArchive,ArchiveSubmission,ArchivePac
 from clinical.archive_sources import capture,digest
 from clinical import archive_policies as policy
 from clinical.document_models import ClinicalDocument
-from clinical.models import ClinicalEncounter
+from clinical.models import ClinicalEncounter,ClinicalReviewerAppointment
 from patients.models import Patient
 from scheduling.models import Visit
 from scheduling.coordination import lock_slots
@@ -51,8 +51,12 @@ def lock_source(visit_id):
     return visit,encounter
 
 
-def lock_owner(actor,visit_id):
-    lock_people(actor)
+def reviewer_account_id(appointment_id):
+    return ClinicalReviewerAppointment.objects.values_list('user_id',flat=True).get(pk=appointment_id)
+
+
+def lock_owner(actor,visit_id,*other_account_ids):
+    lock_people(actor,*other_account_ids)
     preview=Visit.objects.select_related('dentist').get(pk=visit_id)
     policy.owner(actor,preview,lock=True)
     visit,encounter=lock_source(visit_id)
@@ -95,7 +99,9 @@ def prepare_submit(*,actor,visit_id,kind='ARCHIVE',reason,fee_version_id=None,re
 def confirm_submit(*,actor,proposal_token,confirmed):
     if confirmed is not True:raise RuleError('请明确核对就诊人、完整性、准确版本和审核责任人。')
     p=read_proposal(actor,SUBMIT,('DENTIST',),proposal_token);d=p['data']
-    visit,encounter=lock_owner(actor,d['visit']);read_proposal(actor,SUBMIT,('DENTIST',),proposal_token)
+    # Account retirement checks pending work under this same reviewer account lock.
+    reviewer_user_id=reviewer_account_id(d['reviewer'])
+    visit,encounter=lock_owner(actor,d['visit'],reviewer_user_id);read_proposal(actor,SUBMIT,('DENTIST',),proposal_token)
     head=open_archive(encounter,actor);head=ClinicalArchive.objects.select_for_update().get(pk=head.pk)
     old=replay(actor,p['operation'],'SUBMIT',head)
     if old:return old.submission,True
@@ -104,7 +110,8 @@ def confirm_submit(*,actor,proposal_token,confirmed):
     if visit.status not in ('COMPLETED','CLOSED_NO_TREATMENT'):raise RuleError('本次接诊状态已变化，请先完成实际接诊。')
     if d['kind']=='ARCHIVE' and snapshot['issues']:raise RuleError('归档缺项：'+snapshot['issues'][0]['message'])
     appointed=policy.choose_reviewer(visit,snapshot,author_id=actor.pk,appointment_id=d['reviewer'])
-    if digest(snapshot)!=d['digest'] or appointed.revision!=d['reviewer_revision']:raise RuleError('文书、医疗事实或审核职责已变化，请重新预览。')
+    if appointed.user_id!=reviewer_user_id or digest(snapshot)!=d['digest'] or appointed.revision!=d['reviewer_revision']:
+        raise RuleError('文书、医疗事实或审核职责已变化，请重新预览。')
     previous=latest_package(head)
     if (previous.pk if previous else None)!=d['previous']:raise RuleError('已有新归档包，请核对最新版本。')
     if ArchiveSubmission.objects.filter(archive=head,state__in=['PENDING','APPROVED','FAILED']).exists():

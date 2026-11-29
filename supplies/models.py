@@ -30,6 +30,16 @@ class StockItem(models.Model):
         return f'{self.code} · {self.name} · {self.unit}'
 
 
+class StockItemAvailability(models.Model):
+    item = models.OneToOneField(StockItem, on_delete=models.PROTECT, related_name='availability')
+    is_active = models.BooleanField(default=True)
+    revision = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        db_table = 'adc_stock_item_availability'
+        constraints = [models.CheckConstraint(condition=Q(revision__gte=1), name='stock_item_availability_revision')]
+
+
 class StockLot(models.Model):
     item = models.ForeignKey(StockItem, on_delete=models.PROTECT, related_name='lots')
     code = models.CharField(max_length=60)

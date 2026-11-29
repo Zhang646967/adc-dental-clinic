@@ -5,6 +5,7 @@ from django.utils import timezone
 
 from adc_core.rules import RuleError
 from supplies.access import enabled
+from supplies.catalogue_access import available_items
 from supplies.models import StockItem, StockLot, StockMovement
 from supplies.stock import lot_choices, require_available
 
@@ -13,7 +14,7 @@ def choices(clinic_id, lines):
     if not enabled(clinic_id):
         return StockLot.objects.none()
     items=StockItem.objects.filter(clinic_id=clinic_id, prescription_item_id__in=[line.item_id for line in lines])
-    return lot_choices(items).filter(expires_on__gte=timezone.localdate(),recall__isnull=True,available__gt=0)
+    return lot_choices(available_items(items)).filter(expires_on__gte=timezone.localdate(),recall__isnull=True,available__gt=0)
 
 
 def administered(issue):

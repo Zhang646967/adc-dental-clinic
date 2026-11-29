@@ -148,6 +148,8 @@ ROUTES={
  'catalogue_list':{'FINANCE','HQ'},'catalogue_create':{'FINANCE'},'catalogue_price':{'FINANCE'},
  'account_manage_list':{'SYSADMIN'},'account_manage_detail':{'SYSADMIN'},
  'account_manage_create':{'SYSADMIN'},'account_manage_change':{'SYSADMIN'},
+ 'clinic_module_admin':{'MANAGER'},'clinic_examination_admin':{'MANAGER'},
+ 'clinic_catalogue_admin':{'MANAGER'},'clinic_duties_admin':{'MANAGER'},
  'dashboard':ALL,'doctor_home':{'DENTIST'},'frontdesk_home':{'FRONT_DESK'},
  'manager_home':{'MANAGER'},'hq_home':{'HQ'},'finance_home':{'FINANCE'},'technical_home':{'SYSADMIN'},
  'select_clinic':CLINIC_ROLES,'activate_clinic':CLINIC_ROLES,

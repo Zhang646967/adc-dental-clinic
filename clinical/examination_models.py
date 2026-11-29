@@ -1,6 +1,6 @@
 """Exam requests, actual execution, immutable result versions and decisions."""
 from django.db import models
-from django.db.models import Q
+from django.db.models import F, Q
 
 
 class ExaminationProject(models.Model):
@@ -37,10 +37,18 @@ class ExaminationDuty(models.Model):
     user = models.ForeignKey('accounts.UserAccount', on_delete=models.PROTECT)
     kind = models.CharField(max_length=12, choices=Kind.choices)
     is_active = models.BooleanField(default=True)
+    valid_from = models.DateTimeField(null=True, blank=True)
+    valid_until = models.DateTimeField(null=True, blank=True)
+    reference = models.CharField(max_length=120, blank=True, default='')
 
     class Meta:
         db_table = 'adc_examination_duty'
-        constraints = [models.UniqueConstraint(fields=['project', 'user', 'kind'], name='examination_duty_unique')]
+        constraints = [
+            models.UniqueConstraint(fields=['project', 'user', 'kind'], name='examination_duty_unique'),
+            models.CheckConstraint(condition=Q(valid_from__isnull=True, valid_until__isnull=True) |
+                Q(valid_from__isnull=False, valid_until__isnull=False, valid_until__gt=F('valid_from')),
+                name='examination_duty_term_valid'),
+        ]
 
 
 class ExaminationOrder(models.Model):

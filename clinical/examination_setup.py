@@ -11,6 +11,24 @@ from clinical.examination_models import ExaminationDuty, ExaminationProject
 from scheduling.resource_models import BookingService
 
 
+def change_site_project_mode(operator, project, mode):
+    """Shared state transition for the controlled site command and Web console."""
+    if project.operating_mode == mode:
+        return
+    project.operating_mode = mode
+    project.operating_revision += 1
+    project.save(update_fields=['operating_mode', 'operating_revision'])
+    if mode == ExaminationProject.Mode.SUSPENDED:
+        duties = project.examinationduty_set.select_for_update().filter(is_active=True).order_by('pk')
+        for duty in duties:
+            duty.is_active = False
+            duty.save(update_fields=['is_active'])
+            emit(operator, 'EXAMINATION_DUTY_REVOKED', duty, summary={'kind': duty.kind})
+        emit(operator, 'EXAMINATION_PROJECT_SUSPENDED', project)
+    else:
+        emit(operator, 'EXAMINATION_PROJECT_RESUMED', project)
+
+
 class ProjectCommand(BaseCommand):
     site = False
 
@@ -82,12 +100,11 @@ class ProjectCommand(BaseCommand):
             elif not project.is_active or project.name != name:
                 raise CommandError('现有项目名称或启用状态不同，请核对项目代码。')
             elif project.operating_mode == ExaminationProject.Mode.SUSPENDED:
-                project.operating_mode = mode
-                project.operating_revision += 1
-                project.save(update_fields=['operating_mode', 'operating_revision'])
-                emit(operator, 'EXAMINATION_PROJECT_RESUMED', project)
+                change_site_project_mode(operator, project, mode)
             for user, kind in [(examiner, ExaminationDuty.Kind.EXECUTE), (reviewer, ExaminationDuty.Kind.REVIEW)]:
                 duty, added = ExaminationDuty.objects.select_for_update().get_or_create(project=project, user=user, kind=kind)
+                if duty.valid_until is not None:
+                    raise CommandError('现有职责按期限管理，请通过门店专项职责核对，不得通过命令覆盖。')
                 if not duty.is_active:
                     duty.is_active = True
                     duty.save(update_fields=['is_active'])
@@ -98,15 +115,7 @@ class ProjectCommand(BaseCommand):
         elif options['action'] == 'suspend':
             if project is None:
                 raise CommandError('当前服务下找不到这个检查项目。')
-            if project.operating_mode != ExaminationProject.Mode.SUSPENDED:
-                project.operating_mode = ExaminationProject.Mode.SUSPENDED
-                project.operating_revision += 1
-                project.save(update_fields=['operating_mode', 'operating_revision'])
-                for duty in project.examinationduty_set.select_for_update().filter(is_active=True).order_by('pk'):
-                    duty.is_active = False
-                    duty.save(update_fields=['is_active'])
-                    emit(operator, 'EXAMINATION_DUTY_REVOKED', duty, summary={'kind': duty.kind})
-                emit(operator, 'EXAMINATION_PROJECT_SUSPENDED', project)
+            change_site_project_mode(operator, project, ExaminationProject.Mode.SUSPENDED)
             self.stdout.write(f'检查项目 #{project.pk} 已暂停。')
         else:
             duty = ExaminationDuty.objects.select_for_update().filter(project=project,

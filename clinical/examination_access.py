@@ -1,9 +1,10 @@
 """Scope examination operations to their installation, project and source clinic."""
 from django.conf import settings
-from django.db.models import F
+from django.db.models import F, Q
 from django.http import Http404
+from django.utils import timezone
 
-from clinical.examination_models import ExaminationProject
+from clinical.examination_models import ExaminationDuty, ExaminationProject
 
 
 def _mode():
@@ -13,6 +14,14 @@ def _mode():
 
 def filter_projects(rows):
     return rows.filter(operating_mode=_mode())
+
+
+def current_duties(rows=None):
+    now = timezone.now()
+    if rows is None:
+        rows = ExaminationDuty.objects.all()
+    return rows.filter(is_active=True).filter(Q(valid_from__isnull=True, valid_until__isnull=True) |
+        Q(valid_from__lte=now, valid_until__gt=now))
 
 
 def filter_orders(rows, prefix=''):

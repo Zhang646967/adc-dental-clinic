@@ -17,6 +17,7 @@ from equipment.forms import ExplicitProposalForm
 from scheduling.models import Visit
 from supplies import nursing, stock
 from supplies.access import duties, nurse, require_enabled, warehouse
+from supplies.catalogue_access import available_items
 from supplies.forms import ExecutionForm, LotActionForm, PackHoldForm, PackReleaseForm, ReceiptForm
 from supplies.models import NursingDuty, NursingExecution, SterilePack, StockItem, StockLot, StockMovement
 from workspaces.views import select_clinic
@@ -77,7 +78,7 @@ def stock_queue(request):
 @sensitive_post_parameters()
 @require_http_methods(['GET','POST'])
 def stock_receive(request):
-    items=_items(request)
+    items=available_items(_items(request))
     if request.POST.get('action')=='confirm':
         return _confirm(request,stock.confirm,'stock_queue',expected_action='RECEIPT')
     form=ReceiptForm(request.POST or None,items=items)
@@ -175,7 +176,7 @@ def nursing_detail(request,pk):
     medicine=list(DispenseMovement.objects.filter(line__quote__approval__version__prescription__visit=visit,
                                                  requires_batch=True,kind='ISSUE').select_related('line'))
     items=StockItem.objects.filter(clinic_id=clinic,kind__in=['MATERIAL','IMPLANT'])
-    lots=stock.lot_choices(items).filter(expires_on__gte=timezone.localdate(),available__gt=0,recall__isnull=True)
+    lots=stock.lot_choices(available_items(items)).filter(expires_on__gte=timezone.localdate(),available__gt=0,recall__isnull=True)
     packs=SterilePack.objects.filter(clinic_id=clinic,valid_until__gt=timezone.now(),hold__isnull=True,execution__isnull=True).order_by('pk')
     kinds=[]
     if visit.status=='CHECKED_IN' and visit.patient.is_active and not settings.ADC_READ_ONLY:

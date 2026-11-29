@@ -77,11 +77,11 @@ def _prepare_data(actor, action, fields, *, lock=False):
     items=StockItem.objects.filter(clinic_id=clinic,kind__in=kinds)
     data=dict(action=action,clinic=clinic,reason=required_text(fields.get('reason'),'办理依据'))
     if action=='RECEIPT':
-        if lock:
-            items=items.select_for_update()
         item=items.filter(pk=fields.get('item')).first()
         if item is None:
             raise RuleError('请选择本店已登记的库存条目。')
+        from supplies.catalogue_access import require_available_item
+        require_available_item(item.pk, lock=lock)
         code=_text(fields.get('code'),'批号',60)
         expiry=_day(fields.get('expires_on'))
         reference=_text(fields.get('reference'),'到货凭据',120)

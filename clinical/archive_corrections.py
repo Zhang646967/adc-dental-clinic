@@ -105,7 +105,8 @@ def prepare_submit(*,actor,visit_id,target,reason,reviewer_id=None):
 def confirm_submit(*,actor,proposal_token,confirmed):
     if confirmed is not True:raise RuleError('请核对准确差异、原因、来源和独立审核人。')
     p=read_proposal(actor,SUBMIT,('DENTIST',),proposal_token);d=p['data']
-    visit,_=archives.lock_owner(actor,d['visit'])
+    reviewer_user_id=archives.reviewer_account_id(d['reviewer'])
+    visit,_=archives.lock_owner(actor,d['visit'],reviewer_user_id)
     head=ClinicalArchive.objects.select_for_update().get(pk=d['archive'])
     read_proposal(actor,SUBMIT,('DENTIST',),proposal_token)
     old=archives.replay(actor,p['operation'],'AMENDMENT_SUBMIT',head)
@@ -114,7 +115,8 @@ def confirm_submit(*,actor,proposal_token,confirmed):
     appointed=policy.choose_reviewer(visit,capture(visit),author_id=actor.pk,appointment_id=d['reviewer'])
     package=archives.latest_package(head,formal=True)
     if package is None or package.pk!=d['base']:raise RuleError('完整归档基础包已变化，请重新核对。')
-    if head.revision!=d['revision'] or digest(value)!=d['candidate_digest'] or appointed.revision!=d['reviewer_revision']:
+    if (appointed.user_id!=reviewer_user_id or head.revision!=d['revision'] or
+            digest(value)!=d['candidate_digest'] or appointed.revision!=d['reviewer_revision']):
         raise RuleError('补正草稿、来源或职责已变化，请重新预览。')
     if ArchiveAmendment.objects.filter(archive=head,target=d['target'],state__in=['PENDING','APPROVED']).exists():
         raise RuleError('此类补正已有待办，请继续原申请，或先明确撤回。')

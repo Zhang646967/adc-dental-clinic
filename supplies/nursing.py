@@ -67,11 +67,13 @@ def _execution_data(actor, visit, kind, fields, *, lock=False):
         raise RuleError('请选择本次有效的实际治疗。')
     if kind==Kind.MATERIAL:
         lots=StockLot.objects.filter(item__clinic_id=visit.clinic_id,item__kind__in=['MATERIAL','IMPLANT'])
-        if lock:
-            lots=lots.select_for_update(of=('self',))
         lot=lots.filter(pk=fields.get('lot')).first()
         if lot is None:
             raise RuleError('请选择本店的实际耗材批次。')
+        from supplies.catalogue_access import require_available_item
+        require_available_item(lot.item_id, lock=lock)
+        if lock:
+            lot=lots.select_for_update(of=('self',)).get(pk=lot.pk)
         quantity=_quantity(fields.get('quantity'))
         require_available(lot,quantity)
         return dict(data,performed=performed.pk,lot=lot.pk,quantity=quantity)

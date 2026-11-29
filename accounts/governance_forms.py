@@ -64,7 +64,7 @@ class AccountActionForm(AuthorityForm):
         data=super().clean()
         if self.action=='reset_password' and data.get('password1')!=data.get('password2'):self.add_error('password2','两次密码不一致。')
         if self.action=='grant':
-            scoped=data.get('role') in ('MANAGER','FRONT_DESK')
+            scoped=MANAGED_ROLES.get(data.get('role')) == 'CLINIC'
             if scoped and not data.get('clinic'):self.add_error('clinic','请明确选择授权诊所。')
             elif not scoped and data.get('clinic'):self.add_error('clinic','该身份不接受诊所范围，请清空。')
         return data

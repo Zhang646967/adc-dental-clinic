@@ -158,7 +158,7 @@ def _create_data(actor,fields,staff):
         purpose=text(fields['purpose'],'复制用途',500),recipient_name=name,sources=sources)
 
 
-def _validate(actor,row,action,fields):
+def _validate(actor,row,action,fields,*,locked_reviewer_user_id=None):
     if action in ('VERIFY','REVOKE','RETRY'):
         front(actor,row.clinic_id)
         if actor.pk==row.recipient_id:raise PermissionDenied('不能受理或撤销本人作为领取人的申请，请交另一有职责前台。')
@@ -185,6 +185,8 @@ def _validate(actor,row,action,fields):
             sources.append([i.pk,package.pk,package.pdf_sha256])
         if not fields.get('reviewer'):raise RuleError('请选择本店独立医务审核人。')
         reviewer=ClinicalReviewerAppointment.objects.get(pk=fields['reviewer'],clinic=row.clinic)
+        if locked_reviewer_user_id is not None and reviewer.user_id!=locked_reviewer_user_id:
+            raise RuleError('审核职责已变化，请重新核验。')
         # Check the same selected sources without exposing their clinical contents to front desk.
         candidate_sources=[s[1] for s in sources]
         if not reviewer.can_review_copies or not reviewer.is_active or not reviewer.valid_from<=timezone.now()<reviewer.valid_until:raise RuleError('所选医务审核职责无效。')
@@ -253,14 +255,20 @@ def confirm(*,actor,proposal_token,confirmed):
     try:p=signing.loads(proposal_token,salt=CONTRACT,max_age=900)
     except (signing.BadSignature,TypeError):raise RuleError('办理预览已过期，请重新核对。') from None
     if p['binding']!=binding(actor):raise RuleError('当前账号、就诊人或工作范围已变化，请重新预览。')
+    action=p['action'];d=p['data']
     peek=RecordCopyRequest.objects.get(pk=p['request']) if p['request'] else None
-    ids=sorted({actor.pk,p['data'].get('recipient',actor.pk),*([] if not peek else [peek.recipient_id,peek.reviewed_by_id or actor.pk])})
+    ids={actor.pk,d.get('recipient',actor.pk)}
+    if peek:ids.update([peek.recipient_id,peek.reviewed_by_id or actor.pk])
+    locked_reviewer_user_id=None
+    if action=='VERIFY' and d['decision']=='VERIFY':
+        # Lock the signed appointment's account before making the copy review pending.
+        locked_reviewer_user_id=ClinicalReviewerAppointment.objects.values_list('user_id',flat=True).get(pk=d['reviewer'])
+        ids.add(locked_reviewer_user_id)
     list(UserAccount.objects.select_for_update().filter(pk__in=ids).order_by('pk'));require_copy_write(actor)
     old=RecordCopyEvent.objects.select_related('request').filter(operation_id=p['operation']).first()
     if old:
         if old.actor_id!=actor.pk or old.action!=p['action']:raise PermissionDenied
         return old.request,True
-    action=p['action'];d=p['data']
     if action in ('SUBMIT','REGISTER'):
         if action=='SUBMIT':
             access=patient_access(actor,self_only=True,lock=True)
@@ -278,7 +286,7 @@ def confirm(*,actor,proposal_token,confirmed):
         if action=='VERIFY':
             replay_fields=dict(d,pickup_until=timezone.datetime.fromisoformat(d['pickup_until']) if d.get('pickup_until') else None,purpose_checked=True)
         else:replay_fields=d
-        current=_validate(actor,row,action,replay_fields)
+        current=_validate(actor,row,action,replay_fields,locked_reviewer_user_id=locked_reviewer_user_id)
         if action=='VERIFY' and current!=d:raise RuleError('身份、固定版本或审核职责已变化，请重新核验。')
         if action=='REVIEW' and current!=d:raise RuleError('固定清单已变化，请重新核对。')
         if action=='VERIFY':

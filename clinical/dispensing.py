@@ -120,6 +120,11 @@ def _action_data(actor, case, kind, reason, line_id=None, issue_id=None, quantit
     from supplies.pharmacy import administered, lot_for
     issue = None
     if kind == ISSUE:
+        items = catalogue_for(case.visit.clinic_id).filter(pk=line.item_id)
+        if lock:
+            items = items.select_for_update(of=('self',))
+        if not items.exists():
+            raise RuleError('该药品目录品项已停用，请核对剩余发药。')
         issued = movement_totals(line.movements)['issued']
         if quantity > line.ordered_quantity - issued:
             raise RuleError('发药数量超过处方剩余授权，请核对办理记录。')

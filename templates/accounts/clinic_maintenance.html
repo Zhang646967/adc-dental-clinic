@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% load workspace_tags %}
+{% block content %}
+<div class="business-flow">
+  <p class="eyebrow">{{ clinic.name }} · 门店运维</p>
+  <h1>{{ title }}</h1>
+  <nav class="action-row" aria-label="门店运维">
+    {% for route, label in pages %}<a href="{% url route %}">{{ label }}</a>{% endfor %}
+  </nav>
+  {% if restart %}
+    <div class="notice" role="alert">{{ problem }}</div>
+    <a href="{{ request.path }}">返回并重新核对</a>
+  {% elif readonly %}
+    <p class="notice">本工作台当前仅可查阅。</p>
+  {% elif confirm %}
+    <section class="panel">
+      <h2>核对本次办理</h2>
+      <dl>{% for label, value in summary %}<dt>{{ label }}</dt><dd>{{ value }}</dd>{% endfor %}</dl>
+      <form method="post">
+        {% csrf_token %}{% workspace_token %}
+        <input type="hidden" name="phase" value="confirm">
+        {{ confirm.as_div }}
+        <button class="button" type="submit">确认办理</button>
+        <a href="{{ request.path }}">返回核对</a>
+      </form>
+    </section>
+  {% elif form %}
+    <form class="panel" method="post">
+      {% csrf_token %}{% workspace_token %}
+      <input type="hidden" name="phase" value="preview">
+      <input type="hidden" name="flow" value="{{ flow }}">
+      {{ form.as_div }}
+      <button class="button" type="submit">预览并核对</button>
+      <a href="{{ request.path }}">返回</a>
+    </form>
+  {% else %}
+    <nav class="action-row" aria-label="办理事项">
+      {% for key, label in actions %}<a class="button secondary" href="?flow={{ key }}">{{ label }}</a>{% endfor %}
+    </nav>
+  {% endif %}
+  {% for label, columns, rows in tables %}
+    <section class="panel">
+      <h2>{{ label }}</h2>
+      {% if rows %}
+        <div class="table-wrap"><table>
+          <thead><tr>{% for column in columns %}<th scope="col">{{ column }}</th>{% endfor %}</tr></thead>
+          <tbody>{% for row in rows %}<tr>{% for value in row %}<td>{{ value }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+        </table></div>
+      {% else %}<p>暂无记录。</p>{% endif %}
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}

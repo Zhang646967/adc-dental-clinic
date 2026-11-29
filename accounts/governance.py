@@ -4,18 +4,20 @@ The HTTP console deliberately cannot manage itself or technical/superuser target
 """
 import hashlib
 import json
+from datetime import datetime
 from django.contrib.auth.password_validation import validate_password
 from django.core import signing
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import connection, transaction
 from django.db.models import F, Q
 from django.utils import timezone
+from accounts.governance_work import outstanding_work, work_summary
 from accounts.models import UserAccount, RoleAssignment
 from accounts.policies import bindings, require_writable
 from adc_core.commands import business_errors
 from adc_core.rules import RuleError, validate_role_scope
 from care.audit import emit
-from care.models import CorrectionRequest
+from care.models import AuditEvent, CorrectionRequest
 from coordination.models import WaitRequest
 from coordination.reservations import lock_resources
 from patients.models import Patient
@@ -26,7 +28,8 @@ from workspaces.context import require_active
 from workspaces.models import WorkspaceContext
 
 SALT = 'adc.account-management.v08a1'
-MANAGED_ROLES = {'DENTIST':'SELF_DENTIST','FRONT_DESK':'CLINIC','MANAGER':'CLINIC','HQ':'CHAIN','FINANCE':'CHAIN'}
+MANAGED_ROLES = {'DENTIST':'SELF_DENTIST','FRONT_DESK':'CLINIC','MANAGER':'CLINIC','HQ':'CHAIN','FINANCE':'CHAIN',
+                 'PHARMACIST':'CLINIC','NURSE':'CLINIC'}
 ACTIONS = frozenset(('grant','revoke','reset_password','disable','enable','bind_patient','disable_patient_access','security_suspend','identity_reviewer','medical_proxy_reviewer','clinical_reviewer','archive_reviewer','copy_verifier','copy_reviewer'))
 
 
@@ -38,11 +41,25 @@ def require_technical(actor):
 
 def state_digest(target):
     grant_rows=list(RoleAssignment.objects.filter(user=target).order_by('id').values_list('id','role','scope_kind','clinic_id','is_active','can_verify_patient_relationships','can_verify_medical_proxy_identity','can_verify_record_copies'))
-    access=list(PatientAccess.objects.filter(user=target).values_list('id','patient_id','is_active'))
+    access=list(PatientAccess.objects.filter(user=target).order_by('id').values_list('id','patient_id','is_active'))
     from clinical.models import ClinicalReviewerAppointment
-    reviewers=list(ClinicalReviewerAppointment.objects.filter(user=target).order_by('id').values_list('id','revision','is_active'))
+    from clinical.examination_models import ExaminationDuty
+    from clinical.prescription_models import PrescriptionDuty
+    from supplies.models import NursingDuty
+    reviewers=list(ClinicalReviewerAppointment.objects.filter(user=target).order_by('id').values_list(
+        'id','clinic_id','revision','is_active','valid_from','valid_until','can_review_archives','can_review_copies'))
+    term_duties = [list(model.objects.filter(user=target).order_by('id').values_list(
+        'id','clinic_id','kind','valid_from','valid_until','revoked_at')) for model in (PrescriptionDuty, NursingDuty)]
+    exam_duties = list(ExaminationDuty.objects.filter(user=target).order_by('id').values_list(
+        'id','project_id','kind','is_active','valid_from','valid_until'))
+    mutations = Q(subject_type='useraccount', subject_key=str(target.pk)) | Q(
+        subject_type='examinationduty', subject_key__in=[str(row[0]) for row in exam_duties],
+        event_type='CLINIC_MAINTENANCE_CONFIRMED')
+    cursor = AuditEvent.objects.filter(mutations).order_by('-pk').values_list('pk',flat=True).first()
     # Only the digest is serialized in the signed token, never the password hash itself.
-    raw=json.dumps([target.pk,target.is_active,target.dentist_id,target.password,grant_rows,access,reviewers],ensure_ascii=True)
+    # Business queues are checked under lock only at retirement, never at emergency suspension.
+    raw=json.dumps([target.pk,target.is_active,target.dentist_id,target.password,grant_rows,access,
+                    reviewers,term_duties,exam_duties,cursor],default=datetime.isoformat,ensure_ascii=True)
     return hashlib.sha256(raw.encode()).hexdigest()
 
 
@@ -94,17 +111,20 @@ def protected_target(actor, target):
         raise PermissionDenied('技术管理与超级用户账号由独立管理命令维护；此页面不允许操作。')
 
 
-def pending_work(target):
-    access=PatientAccess.objects.filter(user=target).first()
-    pid=access.patient_id if access else None
-    lock_resources(patients=[pid] if pid else [],dentists=[target.dentist_id] if target.dentist_id else [])
-    affected=Q(pk__in=[])
-    if pid: affected |= Q(patient_id=pid)
-    if target.dentist_id: affected |= Q(dentist_id=target.dentist_id)
-    pending=Visit.objects.filter(affected,status__in=['SCHEDULED','CHECKED_IN']).exists()
-    waits=WaitRequest.objects.filter(patient_id=pid,state__in=['WAITING','OFFERED']).exists() if pid else False
-    corrections=CorrectionRequest.objects.filter(Q(requester=target)|Q(dentist_confirmed_by=target),status='OPEN').exists()
-    return pending or waits or corrections
+def pending_work(target, *, grant=None):
+    counts = {}
+    if grant is None or grant.role == 'DENTIST':
+        access=PatientAccess.objects.filter(user=target).first()
+        pid=access.patient_id if access else None
+        lock_resources(patients=[pid] if pid else [],dentists=[target.dentist_id] if target.dentist_id else [])
+        affected=Q(pk__in=[])
+        if pid: affected |= Q(patient_id=pid)
+        if target.dentist_id: affected |= Q(dentist_id=target.dentist_id)
+        counts['visits']=Visit.objects.filter(affected,status__in=['SCHEDULED','CHECKED_IN']).count()
+        counts['waitlist']=WaitRequest.objects.filter(patient_id=pid,state__in=['WAITING','OFFERED']).count() if pid else 0
+        counts['corrections']=CorrectionRequest.objects.filter(Q(requester=target)|Q(dentist_confirmed_by=target),status='OPEN').count()
+    counts.update(outstanding_work(target,grant=grant))
+    return {key:value for key,value in counts.items() if value}
 
 
 @business_errors
@@ -155,7 +175,8 @@ def change_account(*, actor, target_id, token, action, operator_password, reason
     elif action == 'revoke':
         obj=RoleAssignment.objects.select_for_update().get(pk=grant_id,user=target)
         if obj.role not in MANAGED_ROLES:raise PermissionDenied('不能在此撤回技术管理身份。')
-        if obj.role=='DENTIST' and pending_work(target):raise RuleError('仍有未闭合业务，请先安排交接；没有撤回牙医身份。')
+        if counts:=pending_work(target,grant=obj):
+            raise RuleError(f'仍有未闭合业务（{work_summary(counts)}），请先安排交接；未撤回身份。')
         obj.is_active=False;obj.can_verify_patient_relationships=False;obj.can_verify_medical_proxy_identity=False;obj.can_verify_record_copies=False
         obj.save(update_fields=['is_active','can_verify_patient_relationships','can_verify_medical_proxy_identity','can_verify_record_copies']);summary['grant_id']=obj.pk
     elif action == 'copy_verifier':
@@ -195,7 +216,8 @@ def change_account(*, actor, target_id, token, action, operator_password, reason
         validate_password(new_password or '',user=target)
         target.set_password(new_password);target.save(update_fields=['password'])
     elif action == 'disable':
-        if pending_work(target):raise RuleError('仍有预约、候补、接诊或更正待处理，请先完成或交接；没有停用账号。')
+        if counts:=pending_work(target):
+            raise RuleError(f'仍有未闭合业务（{work_summary(counts)}），请先完成或交接；未停用账号。')
         target.is_active=False;target.save(update_fields=['is_active'])
     elif action == 'security_suspend':
         # Security suspension is NOT business retirement. Do not wait for pending

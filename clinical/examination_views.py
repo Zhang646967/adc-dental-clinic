@@ -201,7 +201,8 @@ def queue(request):
     if not workflows_available():
         raise Http404
     own = Q(**{cmd.RELATED + '__dentist_id': request.user.dentist_id})
-    assigned = ExaminationDuty.objects.filter(user=request.user, is_active=True).values('project_id')
+    from clinical.examination_access import current_duties
+    assigned = current_duties().filter(user=request.user).values('project_id')
     candidates = cmd.orders().filter(
         Q(project_id__in=assigned) | own, project__service__department__clinic_id=F(cmd.RELATED + '__clinic_id'),
     )

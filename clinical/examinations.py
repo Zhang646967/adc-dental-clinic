@@ -14,7 +14,7 @@ from adc_core.rules import RuleError
 from clinical.authority import professional_scope, require_reviewer, require_visit_authority, visit_service_id
 from clinical.authority_services import lock_people
 from clinical import examination_followup as followup
-from clinical.examination_access import filter_orders, filter_projects, require_project
+from clinical.examination_access import current_duties, filter_orders, filter_projects, require_project
 from clinical.examination_models import ExaminationDuty, ExaminationEvent, ExaminationOrder, ExaminationProject
 from clinical.locking import lock_clinical_visit
 from clinical.encounter_models import ClinicalRecordVersion
@@ -71,7 +71,7 @@ def eligible_projects(visit):
 
 
 def duties(actor, project, kind, *, lock=False):
-    rows = ExaminationDuty.objects.filter(project=project, user=actor, kind=kind, is_active=True)
+    rows = current_duties().filter(project=project, user=actor, kind=kind)
     return rows.select_for_update() if lock else rows
 
 
