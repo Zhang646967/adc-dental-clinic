@@ -5,53 +5,96 @@
   <h1>患者服务中心</h1>
 </div>
 
-<div class="portal-overview">
-  {% with action=primary_action %}
+<div class="portal-overview portal-home-layout">
   <section class="portal-next" aria-labelledby="patient-next-action">
-    <h2 id="patient-next-action">{{ action.label }}</h2>
-    {% if action.offer %}
-      <p>有 {{ offer_count }} 条邀约等待你确认。</p>
-      <p>答复截止 <time datetime="{{ action.offer.expires_at|date:'c' }}">{{ action.offer.expires_at|date:'m月d日 H:i' }}</time>（北京时间）</p>
-    {% elif action.visit %}
-      <p class="portal-visit-time"><time datetime="{{ action.visit.scheduled_start|date:'c' }}">{{ action.visit.scheduled_start|date:'m月d日 H:i' }}</time>–{{ action.visit.scheduled_end|date:'H:i' }}</p>
-      <p>{{ action.visit.public_contact.name }} · {{ action.visit.dentist.name }}</p>
+    {% if home_visit %}
+      <div class="portal-home-visit">
+        <div>
+          {% if home_visit.checked_in %}<h2 id="patient-next-action">已到诊</h2>{% else %}<h2 id="patient-next-action">下一次就诊</h2>{% endif %}
+          <p class="portal-visit-time">
+            <time datetime="{{ home_visit.start|date:'c' }}">{{ home_visit.start|date:'m月d日 H:i' }}</time>
+            <span class="portal-visit-end">–<time datetime="{{ home_visit.end|date:'c' }}">{{ home_visit.end|date:'H:i' }}</time></span>
+          </p>
+          <p class="portal-next-hint">{% if home_visit.checked_in %}门店已登记到诊，请按现场指引就诊。{% else %}预约时间为北京时间。{% endif %}</p>
+        </div>
+        <dl class="portal-visit-facts">
+          <div><dt>门店</dt><dd>{{ home_visit.clinic }}</dd></div>
+          <div><dt>医师</dt><dd>{{ home_visit.dentist }}</dd></div>
+          <div><dt>项目</dt><dd>{{ home_visit.service|default:"请向门店核对" }}</dd></div>
+        </dl>
+      </div>
+      <div class="portal-next-actions">
+        <a class="button" href="{% url 'portal_visit' home_visit.id %}">{% if home_visit.checked_in %}查看到诊安排{% else %}查看预约详情{% endif %}</a>
+        {% if home_visit.can_change %}<a href="{% url 'portal_reschedule' home_visit.id %}">改期</a>{% endif %}
+      </div>
+    {% else %}
+      <h2 id="patient-next-action">预约口腔诊疗</h2>
+      <p class="portal-next-hint">选好门店和服务，再查看可约时间。</p>
+      <div class="portal-next-actions">
+        <a class="button" href="{% url 'public_services' %}">选择门店和时间</a>
+      </div>
     {% endif %}
-    <p class="portal-next-hint">{{ action.hint }}</p>
-    <div class="portal-next-actions">
-      {% if action.offer %}
-        <a class="button" href="{% url 'wait_offer' action.offer.pk %}">{{ action.button }}</a>
-      {% elif action.visit %}
-        <a class="button" href="{% url 'portal_visit' action.visit.pk %}{% if action.kind == 'CONTACT_CLINIC' %}#frontdesk-help{% endif %}">{{ action.button }}</a>
-      {% elif action.report %}
-        <a class="button" href="{% url 'portal_examination' action.report.visit_id action.report.id %}?revision={{ action.report.revision }}">{{ action.button }}</a>
-      {% elif action.followup %}
-        <a class="button" href="{% url 'portal_visit' action.followup.visit_id %}#followup-{{ action.followup.instruction_id }}">{{ action.button }}</a>
-      {% elif action.kind == 'WAITLIST' %}
-        <a class="button" href="{% url 'waitlist' %}">{{ action.button }}</a>
-      {% else %}
-        <a class="button" href="{% url 'public_services' %}">{{ action.button }}</a>
-      {% endif %}
-      {% if offer_count and action.kind != 'CONFIRM_OFFER' %}
-        <a href="{% url 'waitlist' %}">{{ offer_count }} 条候补邀约待确认</a>
-      {% endif %}
-    </div>
   </section>
-  {% endwith %}
+
+  {% if report_unread_count or attention_consent or attention_plan or offer_count or attention_action %}
+    <section class="portal-home-attention" aria-labelledby="patient-home-attention">
+      <h2 id="patient-home-attention">待关注</h2>
+      <ul>
+        {% if offer_count %}
+          <li>
+            <div>
+              <strong>候补邀约待确认</strong>
+              <p>有 {{ offer_count }} 条邀约等待你确认。{% if primary_action.offer %}请在 <time datetime="{{ primary_action.offer.expires_at|date:'c' }}">{{ primary_action.offer.expires_at|date:'m月d日 H:i' }}</time>（北京时间）前答复。{% endif %}</p>
+            </div>
+            {% if primary_action.offer %}<a href="{% url 'wait_offer' primary_action.offer.pk %}">核对并答复</a>{% else %}<a href="{% url 'waitlist' %}">查看候补邀约</a>{% endif %}
+          </li>
+        {% endif %}
+        {% if report_unread_count %}
+          <li>
+            <div><strong>检查报告提醒</strong><p>{{ report_unread_count }} 条未读提醒</p></div>
+            <a href="{% url 'portal_report_notices' %}">查看报告提醒</a>
+          </li>
+        {% endif %}
+        {% if attention_consent %}
+          <li>
+            <div><strong>医疗告知待核对</strong><p>{% if adc_read_only %}可查看医师已发布的说明。{% else %}请查看医师提供的说明，再确认你的意见。{% endif %}</p></div>
+            <a href="{% url 'portal_consent' attention_consent %}">查看医疗告知</a>
+          </li>
+        {% endif %}
+        {% if attention_plan %}
+          <li>
+            <div><strong>治疗方案待核对</strong><p>{% if adc_read_only %}可查看医师提出的治疗步骤。{% else %}查看治疗步骤，可以记录你的选择。{% endif %}</p></div>
+            <a href="{% url 'portal_plan' attention_plan %}">查看治疗方案</a>
+          </li>
+        {% endif %}
+        {% with action=attention_action %}
+          {% if action %}
+            <li>
+              <div><strong>{{ action.label }}</strong><p>{{ action.hint }}</p></div>
+              {% if action.visit %}
+                <a href="{% url 'portal_visit' action.visit.pk %}#frontdesk-help">{{ action.button }}</a>
+              {% elif action.report %}
+                <a href="{% url 'portal_examination' action.report.visit_id action.report.id %}?revision={{ action.report.revision }}">{{ action.button }}</a>
+              {% elif action.followup %}
+                <a href="{% url 'portal_visit' action.followup.visit_id %}#followup-{{ action.followup.instruction_id }}">{{ action.button }}</a>
+              {% endif %}
+            </li>
+          {% endif %}
+        {% endwith %}
+      </ul>
+    </section>
+  {% endif %}
 
   <section class="portal-shortcuts" aria-labelledby="patient-shortcuts">
     <h2 id="patient-shortcuts">常用办理</h2>
     <div class="portal-shortcut-grid">
-      {% if primary_action.kind != 'BOOK' %}
-        <a href="{% url 'public_services' %}"><strong>预约就诊</strong></a>
+      <a href="{% url 'public_services' %}"><strong>预约时间</strong><span>选择服务与时段</span></a>
+      <a href="{% url 'portal_appointments' %}"><strong>我的就诊</strong><span>{{ active_count }} 条待办与在诊记录</span></a>
+      {% if report_unread_count != None %}
+        <a href="{% url 'portal_report_notices' %}"><strong>检查报告</strong><span>{% if report_unread_count %}{{ report_unread_count }} 条未读提醒{% else %}查看报告与提醒{% endif %}</span></a>
       {% endif %}
-      <a href="{% url 'portal_appointments' %}"><strong>到诊安排</strong><span>{{ active_count }} 条记录</span></a>
-      {% if report_unread_count != None %}<a href="{% url 'portal_report_notices' %}"><strong>报告与复诊</strong><span>{{ report_unread_count }} 条未读</span></a>{% endif %}
       {% if can_view_funds %}
-        <a href="{% url 'portal_billing' %}"><strong>我的账单</strong></a>
-      {% endif %}
-      <a href="{% url 'portal_appointments' %}?queue=history"><strong>{% if can_view_funds %}就诊记录{% else %}预约记录{% endif %}</strong></a>
-      {% if primary_action.kind == 'BOOK' %}
-        <a href="{% url 'waitlist' %}"><strong>我的候补</strong>{% if waiting_count %}<span>{{ waiting_count }} 条登记</span>{% endif %}</a>
+        <a href="{% url 'portal_billing' %}"><strong>账单与预存</strong><span>核对结算和余额</span></a>
       {% endif %}
     </div>
   </section>
@@ -60,19 +103,23 @@
 <details class="task-disclosure hub-more">
   <summary id="other-patient-services">更多服务与帮助</summary>
   <nav class="portal-more" aria-labelledby="other-patient-services">
-  {% if primary_action.kind != 'BOOK' and primary_action.kind != 'WAITLIST' and not offer_count %}<a href="{% url 'waitlist' %}">我的候补{% if waiting_count %}（{{ waiting_count }}）{% endif %}</a>{% endif %}
-  {% if can_view_funds or patient_medical %}<a href="{% url 'portal_plans' %}">治疗方案</a>{% endif %}
-  {% if can_view_funds %}
-    <a href="{% url 'portal_history' %}">健康自述</a>
-    <a href="{% url 'clinical_referrals' %}">跨店转诊</a>
-    <a href="{% url 'portal_record_copies' %}">病历副本</a>
-  {% endif %}
-  <a href="{% url 'portal_medical_authorizations' %}">医疗授权</a>
-  <a href="{% url 'public_clinics' %}">找门店</a>
-  <a href="{% url 'public_dentists' %}">找医师</a>
-  <a href="{% url 'portal_help' %}">就诊帮助</a>
-  <a href="{% url 'portal_assistant' %}">操作问答</a>
-  <a href="{% url 'guide_index' %}">操作指南</a>
+    <a href="{% url 'portal_appointments' %}?queue=history">{% if can_view_funds %}就诊记录{% else %}预约记录{% endif %}</a>
+    <a href="{% url 'waitlist' %}">我的候补{% if waiting_count %}（{{ waiting_count }}）{% endif %}</a>
+    {% if can_view_funds or patient_medical %}<a href="{% url 'portal_plans' %}">治疗方案</a>{% endif %}
+    {% if can_view_funds %}
+      <a href="{% url 'portal_history' %}">健康自述</a>
+      <a href="{% url 'clinical_referrals' %}">跨店转诊</a>
+      <a href="{% url 'portal_record_copies' %}">病历副本</a>
+      <a href="{% url 'portal_funds' %}">预存余额</a>
+    {% endif %}
+    <a href="{% url 'portal_subjects' %}">就诊人与家庭代办</a>
+    <a href="{% url 'portal_medical_authorizations' %}">医疗授权</a>
+    <a href="{% url 'patient_account' %}">账号与安全</a>
+    <a href="{% url 'public_clinics' %}">找门店</a>
+    <a href="{% url 'public_dentists' %}">找医师</a>
+    <a href="{% url 'portal_help' %}">就诊帮助</a>
+    <a href="{% url 'portal_assistant' %}">操作问答</a>
+    <a href="{% url 'guide_index' %}">操作指南</a>
   </nav>
 </details>
 {% endblock %}

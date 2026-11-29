@@ -193,3 +193,105 @@
   .appointment-card.bill-list-row { grid-template-columns: minmax(0, 1fr); }
   .bill-list-row > a { justify-self: start; }
 }
+
+/* Patient home: visit first, then time-sensitive tasks and routine services. */
+.patient-main .portal-home-layout {
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.2rem, 2.4vw, 1.85rem);
+}
+.portal-home-layout > * { min-inline-size: 0; }
+.patient-main .portal-home-layout .portal-next {
+  padding: clamp(1.1rem, 3vw, 2rem);
+  background: var(--adc-primary-hover);
+  border-color: var(--adc-primary-hover);
+}
+.portal-home-visit {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem 2rem;
+}
+.portal-home-visit .portal-visit-time {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: .35rem;
+  margin: .45rem 0 .25rem;
+  color: var(--adc-surface);
+  font-size: clamp(1.45rem, 3.15vw, 2.4rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.portal-home-visit .portal-visit-end { font-size: .72em; }
+.portal-visit-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .65rem 1rem;
+  margin: .2rem 0 0;
+  padding: .9rem 1rem;
+  border: 1px solid #39867d;
+  border-radius: .65rem;
+  color: var(--adc-surface);
+}
+.portal-visit-facts > div:last-child { grid-column: 1 / -1; }
+.portal-visit-facts dt { color: var(--adc-primary-border); font-size: .875rem; }
+.portal-visit-facts dd { margin: .1rem 0 0; font-weight: 650; overflow-wrap: anywhere; }
+.portal-home-layout .portal-next-hint { color: var(--adc-primary-weak); }
+.patient-main .portal-home-layout .portal-next-actions .button {
+  border-color: var(--adc-surface); background: var(--adc-surface); color: var(--adc-primary-hover);
+}
+.portal-home-layout .portal-next-actions > a { min-height: 44px; display: inline-flex; align-items: center; }
+.portal-home-layout .portal-next-actions > a:not(.button) { padding: .15rem .45rem; text-decoration: underline; }
+
+.portal-home-attention { min-inline-size: 0; }
+.portal-home-attention h2 { margin: 0 0 .65rem; }
+.portal-home-attention ul {
+  margin: 0;
+  padding: 0 1rem;
+  list-style: none;
+  border: 1px solid var(--adc-border);
+  border-radius: .75rem;
+  background: var(--adc-surface);
+}
+.portal-home-attention li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .2rem 1rem;
+  justify-content: space-between;
+  padding: .75rem 0;
+  overflow-wrap: anywhere;
+}
+.portal-home-attention li + li { border-block-start: 1px solid var(--adc-border); }
+.portal-home-attention li > div { min-inline-size: 0; flex: 1 1 14rem; }
+.portal-home-attention p { margin: .2rem 0 0; color: var(--adc-muted); }
+.portal-home-attention a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; }
+
+.portal-home-layout .portal-shortcut-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.portal-home-layout .portal-shortcut-grid a {
+  padding: .95rem 1rem;
+  border-color: var(--adc-border);
+  color: var(--adc-ink);
+  background: var(--adc-surface);
+}
+.portal-home-layout .portal-shortcut-grid a:hover,
+.portal-home-layout .portal-shortcut-grid a:focus-visible {
+  border-color: var(--adc-primary);
+  background: var(--adc-primary-weak);
+}
+.portal-home-layout .portal-shortcut-grid a strong { color: var(--adc-primary-hover); }
+@media (max-width: 52rem) {
+  .portal-home-layout .portal-shortcut-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 40rem) {
+  .portal-home-visit { grid-template-columns: minmax(0, 1fr); gap: .7rem; }
+  .portal-visit-facts { padding: .7rem .8rem; }
+}
+@media (max-width: 22rem) {
+  .portal-home-layout .portal-shortcut-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media print {
+  .patient-main .portal-home-layout .portal-next { background: white; color: var(--adc-ink); }
+  .portal-home-visit .portal-visit-time, .portal-visit-facts, .portal-visit-facts dt,
+  .portal-home-layout .portal-next-hint { color: var(--adc-ink); }
+}

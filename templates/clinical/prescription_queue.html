@@ -4,7 +4,7 @@
 <div class="workspace-heading">
   <p class="eyebrow">{{ workspace_scope }} · 处方核对（不可作为正式处方）</p>
   <h1>处方审核工作台</h1>
-  <p>在当前诊所核对临床依据、版本和处方条目，记录本次审核决定。</p>
+  <p>核对本店处方的版本、条目和开方依据，再记录审核结论。</p>
 </div>
 <nav class="actions" aria-label="处方队列筛选">
   <a class="button secondary" href="{% url 'prescription_review_queue' %}"{% if not show_history %} aria-current="page"{% endif %}>待审核</a>
@@ -20,8 +20,8 @@
     <p>提交时间 {{ version.submitted_at|date:'Y-m-d H:i' }}</p>
   </article>
   {% empty %}{% url 'prescription_review_queue' as prescriptions %}
-    {% if show_history %}{% include 'components/_queue_empty.html' with empty_title='当前诊所暂无该类处方。' empty_note='这里保留已经作出审核决定的处方。' empty_url=prescriptions empty_action='查看待审核处方' only %}
-    {% else %}{% include 'components/_queue_empty.html' with empty_title='当前诊所暂无该类处方。' empty_note='医师提交后会出现在待审核清单。' empty_url='?queue=history' empty_action='查看已审核记录' only %}{% endif %}{% endfor %}
+    {% if show_history %}{% include 'components/_queue_empty.html' with empty_title='本店还没有已出结论的处方。' empty_url=prescriptions empty_action='查看待审核处方' only %}
+    {% else %}{% include 'components/_queue_empty.html' with empty_title='本店当前没有等你审核的处方。' empty_note='可审核的新处方会出现在这里。' empty_url='?queue=history' empty_action='查看已审核记录' only %}{% endif %}{% endfor %}
   {% if page.has_other_pages %}
   <nav class="pagination" aria-label="处方队列分页">
     {% if page.has_previous %}<a href="?queue={% if show_history %}history{% else %}pending{% endif %}&amp;page={{ page.previous_page_number }}">上一页</a>{% endif %}

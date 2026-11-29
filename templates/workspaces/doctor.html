@@ -3,8 +3,8 @@
 {% block content %}
 <header class="desk-mast">
   <div><h1>医师工作台</h1><p>{{ worklist.as_of|date:'n月j日' }} · 我的接诊</p></div>
-  <nav class="desk-actions" aria-label="医师快捷办理">
-    {% if queue_counts.care %}<a class="button" href="{% url 'visits' %}?queue=care">查看到诊交接</a>{% endif %}
+  <nav class="desk-actions" aria-label="医师常用操作">
+    {% if queue_counts.care %}<a class="button" href="{% url 'visits' %}?queue=care">查看已到诊患者</a>{% endif %}
     <a class="button{% if queue_counts.care %} secondary{% endif %}" href="{% url 'visits' %}">我的就诊清单</a>
   </nav>
 </header>
@@ -12,13 +12,13 @@
 <section class="desk-directory" aria-labelledby="doctor-tools">
   <h2 id="doctor-tools">诊疗待办</h2>
   <div class="desk-directory-grid">
-    <section><h3>复诊与加工验收</h3>
-      <a href="{% url 'clinical_dentist_recalls' %}">复诊暂缓核对 <small>待我核对 {{ recall_review_count }} 项</small></a>
+    <section><h3>复诊与加工件</h3>
+      <a href="{% url 'clinical_dentist_recalls' %}">核对暂缓复诊 <small>待我核对 {{ recall_review_count }} 项</small></a>
       <a href="{% url 'clinical_doctor_lab_queue' %}">加工验收 <small>已返回待验收 {{ lab_review_count }} 项</small></a>
     </section>
     <section><h3>检查与授权</h3>
       {% if reports_enabled %}<a href="{% url 'clinical_examinations' %}">检查执行与审核</a>{% endif %}
-      <a href="{% url 'medical_proxies' %}">医疗代理适用性待办</a>
+      <a href="{% url 'medical_proxies' %}">核对医疗代理事项</a>
     </section>
   </div>
   <details class="task-disclosure directory-more"><summary>病历归档、更正与规则审核</summary><nav aria-label="病历与规则审核">
@@ -26,7 +26,7 @@
     <a href="{% url 'record_copies' %}">病历副本独立医务审核</a>
     <a href="{% url 'corrections' %}">我的更正申请</a>
     <a href="{% url 'clinical_control_rules' %}">临床规则与启用</a>
-    <a href="{% url 'clinical_gaps' %}">独立缺口复核</a>
+    <a href="{% url 'clinical_gaps' %}">复核资料缺项</a>
   </nav></details>
 </section>
 {% endblock %}

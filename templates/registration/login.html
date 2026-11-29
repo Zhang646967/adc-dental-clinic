@@ -1,19 +1,19 @@
 {% load workspace_tags static %}<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>登录 · ADC</title>
-<link rel="stylesheet" href="{% static 'app.css' %}"><link rel="stylesheet" href="{% static 'experience.css' %}"><link rel="stylesheet" href="{% static 'workbench.css' %}">
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>员工登录 · ADC 口腔</title>
+<link rel="stylesheet" href="{% static 'design-tokens.css' %}"><link rel="stylesheet" href="{% static 'app.css' %}"><link rel="stylesheet" href="{% static 'experience.css' %}"><link rel="stylesheet" href="{% static 'workbench.css' %}">
 <script defer src="{% static 'experience.js' %}"></script><script defer src="{% static 'workbench.js' %}"></script></head>
 <body class="login-body"><a class="skip" href="#login-form">跳到登录表单</a>
 <main class="login-layout"><section class="login-intro" aria-labelledby="login-intro-title">
 <a class="brand" href="{% url 'login' %}"><span class="brand-symbol" aria-hidden="true">A</span><span>ADC<small>牙科连锁运营管理</small></span></a>
-<div class="login-story"><p class="eyebrow">诊所的日常工作，有序衔接</p><h2 id="login-intro-title">从预约到结算<br>让每次交接有据可查</h2><p>在自己的工作范围内，处理待办、记录实际服务、核对办理结果。</p></div>
-<ol class="login-steps"><li><span>01</span><div><strong>预约与到诊</strong><small>核对安排，清楚交接</small></div></li><li><span>02</span><div><strong>接诊与治疗记录</strong><small>记录事实，保留历史</small></div></li><li><span>03</span><div><strong>结算与财务核对</strong><small>明确凭据，独立复核</small></div></li></ol>
+<div class="login-story"><p class="eyebrow">门诊日常工作</p><h2 id="login-intro-title">预约、接诊与结算</h2><p>登录后处理岗位待办，记录就诊并核对办理结果。</p></div>
+<ol class="login-steps"><li><span>01</span><div><strong>预约与到诊</strong><small>核对预约，登记到诊</small></div></li><li><span>02</span><div><strong>接诊与治疗记录</strong><small>记录已提供的诊疗服务</small></div></li><li><span>03</span><div><strong>结算与财务核对</strong><small>按凭据核对收退款</small></div></li></ol>
 <p class="login-intro-note">ADC · 连锁口腔诊所工作平台</p></section>
-<section class="login-card"><div class="login-card-heading"><span class="eyebrow">欢迎回来</span></div>
-<h1>登录运营工作台</h1><p class="muted">使用分配给你的账号，进入对应工作台。</p>
+<section class="login-card">
+<h1>登录员工工作台</h1><p class="muted">使用门店发给你的岗位账号登录。</p>
 {% url 'staff_course_role' as course_role_endpoint %}{% include 'portal/course-role-picker.html' %}
 <form method="post" id="login-form">{% csrf_token %}{% workspace_token %}{{ form.non_field_errors }}
 {% for field in form %}<div class="field">{{ field.label_tag }}{% if field.name == 'password' %}<div class="password-control">{{ field }}<button class="password-toggle secondary" type="button" data-password-toggle aria-controls="{{ field.id_for_label }}" aria-pressed="false" hidden>显示密码</button></div>{% else %}{{ field }}{% endif %}{{ field.errors }}</div>{% endfor %}
 <input type="hidden" name="next" value="{{ next }}"><button class="login-submit" type="submit">登录工作台 <span aria-hidden="true">→</span></button></form>
 <a class="patient-entry" href="{% url 'portal_login' %}"><span>我是患者</span><strong>前往患者服务 <span aria-hidden="true">→</span></strong></a>
-<p class="login-safety"><a href="{% url 'system_entry' %}">了解诊疗服务与患者入口</a></p>
-{% if environment_label %}<p class="login-safety">{{ environment_label }} · 请使用分配给您的岗位账号。</p>{% endif %}</section></main></body></html>
+<p class="login-safety"><a href="{% url 'system_entry' %}">查看门诊服务</a></p>
+{% if environment_label %}<p class="login-safety">{{ environment_label }}</p>{% endif %}</section></main></body></html>

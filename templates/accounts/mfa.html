@@ -24,19 +24,19 @@
       {% include 'components/_change_steps.html' with change_step='review' fill_label='选择账号' review_label='核对重置影响' done_label='记录重置结果' %}
       <fieldset class="change-comparison">
         <legend>重置影响</legend>
-        <dl><dt>当前</dt><dd>按账号现状保留验证凭据</dd></dl>
-        <dl><dt>确认后</dt><dd>清除这些验证凭据，所有设备重新登录</dd></dl>
+        <dl><dt>当前</dt><dd>现有验证方式仍可使用</dd></dl>
+        <dl><dt>确认后</dt><dd>删除现有验证密钥和恢复码，所有设备需要重新登录</dd></dl>
       </fieldset>
     {% endif %}
     {% if note %}<p>{{ note }}</p>{% endif %}
     {% if problem %}<p role="alert">{{ problem }}</p>{% endif %}
     {% if secret %}
-      <p>在验证器中手动添加 ADC 口腔账号，填入下方密钥。选择按时间生成、SHA-1、6 位、30 秒。</p>
+      <p>在验证器里添加 ADC 口腔账号，填入下方密钥。选择按时间生成的 6 位口令，算法为 SHA-1，每 30 秒更新。</p>
       <p><code>{{ secret }}</code></p>
-      <p>请勿分享密钥。页面关闭后可返回并重新开始绑定。</p>
+      <p>请妥善保管密钥。关闭页面后，可重新开始绑定。</p>
     {% endif %}
     {% if recovery_codes %}
-      <p>请保存以下恢复码。每组可用一次，本页关闭后无法再次查看。</p>
+      <p>请先保存恢复码。每组可用一次，离开本页后无法再查看。</p>
       <ol>{% for code in recovery_codes %}<li><code>{{ code }}</code></li>{% endfor %}</ol>
       <a class="button" href="{{ continue_url }}">保存后继续</a>
     {% endif %}

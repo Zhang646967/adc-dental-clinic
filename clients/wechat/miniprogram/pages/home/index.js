@@ -105,6 +105,7 @@ Page({
     navigation.navigateTo({url:`/pages/visit/index?id=${id}&queue=${this.data.queue}`});
   },
   toggleServices(){ this.setData({servicesOpen:!this.data.servicesOpen}); },
+  showRecords(){ wx.pageScrollTo({selector:'#visit-records',duration:0}); },
   toggleRow(e){
     const id=Number(e.currentTarget.dataset.id);
     if(!Number.isSafeInteger(id)||id<=0)return;

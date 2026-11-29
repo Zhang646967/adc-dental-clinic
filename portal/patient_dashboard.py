@@ -62,9 +62,12 @@ def ordinary_followup(access, now):
 
 def dashboard(actor, *, now=None):
     access = patient_access(actor)
+    return dashboard_for(actor, access, now=now or timezone.now())
+
+
+def dashboard_for(actor, access, *, now):
     visits = access.scope(Visit.objects.all())
     waits = access.scope(WaitRequest.objects.all())
-    now = now or timezone.now()
     current = visits.filter(status='CHECKED_IN').select_related('clinic', 'dentist').order_by('scheduled_start', 'pk').first()
     upcoming = visits.filter(status='SCHEDULED', scheduled_start__gt=now).select_related('clinic', 'dentist').order_by('scheduled_start', 'pk').first()
     waiting_count = waits.filter(state__in=('WAITING', 'OFFERED')).count()

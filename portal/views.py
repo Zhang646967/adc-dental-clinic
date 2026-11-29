@@ -92,9 +92,9 @@ class PortalLoginView(LoginView):
 def home(request):
     ctx=getattr(request.user,'_adc_workspace',None)
     if ctx and ctx.medical_proxy_id and not ctx.patient_grant_id:return redirect('portal_medical_authorizations')
-    from portal.patient_dashboard import dashboard
+    from portal.patient_home import homepage
     from portal.policies import SubjectRequired
-    try:overview=dashboard(request.user)
+    try:overview=homepage(request.user, now=timezone.now())
     except SubjectRequired:return redirect('portal_subjects')
     return render(request, "portal/home.html", overview)
 

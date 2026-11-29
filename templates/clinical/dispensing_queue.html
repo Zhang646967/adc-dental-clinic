@@ -4,7 +4,7 @@
 <div class="workspace-heading">
   <p class="eyebrow">{{ workspace_scope }} · 调配核对（不用于实际发药）</p>
   <h1>发药工作台</h1>
-  <p>核对已通过审方的版本，办理划价、实际发药和退药。</p>
+  <p>先核对审核通过的版本，再办理划价、发药登记或退药登记。</p>
 </div>
 {% if can_review %}<p><a href="{% url 'prescription_review_queue' %}">转到处方审核</a></p>{% endif %}
 <section class="panel">
@@ -15,7 +15,7 @@
     <p>{% if version.decision.pharmacy_stop %}<span class="status-badge status-muted">已停止剩余调配</span>{% elif version.decision.pharmacy_quote %}<span class="status-badge status-ok">已划价，可核对发药记录</span>{% else %}<span class="status-badge status-warn">尚未划价</span>{% endif %}</p>
   </article>
   {% empty %}{% if can_review %}{% url 'prescription_review_queue' as review_url %}{% endif %}
-    {% include 'components/_queue_empty.html' with empty_title='本店暂无已通过的处方可办理。' empty_note='处方通过审核后会出现在这里。' empty_url=review_url empty_action='查看待审核处方' only %}{% endfor %}
+    {% include 'components/_queue_empty.html' with empty_title='本店当前没有可办理的处方。' empty_note='可办理的处方在审核通过后显示。' empty_url=review_url empty_action='查看待审核处方' only %}{% endfor %}
   {% include '_pagination.html' %}
 </section>
 {% endblock %}

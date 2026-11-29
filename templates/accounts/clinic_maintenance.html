@@ -2,19 +2,19 @@
 {% load workspace_tags %}
 {% block content %}
 <div class="business-flow">
-  <p class="eyebrow">{{ clinic.name }} · 门店运维</p>
+  <p class="eyebrow">{{ clinic.name }} · 门店设置</p>
   <h1>{{ title }}</h1>
-  <nav class="action-row" aria-label="门店运维">
+  <nav class="action-row" aria-label="门店设置">
     {% for route, label in pages %}<a href="{% url route %}">{{ label }}</a>{% endfor %}
   </nav>
   {% if restart %}
     <div class="notice" role="alert">{{ problem }}</div>
-    <a href="{{ request.path }}">返回并重新核对</a>
+    <a href="{{ request.path }}">返回并重新选择</a>
   {% elif readonly %}
-    <p class="notice">本工作台当前仅可查阅。</p>
+    <p class="notice">当前仅可查阅本店设置。</p>
   {% elif confirm %}
     <section class="panel change-card">
-      <h2>核对本次办理</h2>
+      <h2>核对本次提交</h2>
       {% include 'components/_change_steps.html' with change_step='review' %}
       {% if change %}{% include 'components/_change_comparison.html' %}{% endif %}
       <dl>{% for label, value in summary %}<dt>{{ label }}</dt><dd>{{ value }}</dd>{% endfor %}</dl>
@@ -23,8 +23,8 @@
         <input type="hidden" name="phase" value="confirm">
         <div class="form-grid-2">{{ confirm.as_div }}</div>
         <div class="change-actions">
-          <button class="button primary" type="submit">确认办理</button>
-          <a class="button secondary" href="{{ request.path }}">返回核对</a>
+          <button class="button primary" type="submit">确认并提交</button>
+          <a class="button secondary" href="{{ request.path }}">返回选择</a>
         </div>
       </form>
     </section>
@@ -48,7 +48,7 @@
       </div>
     </form>
   {% else %}
-    <nav class="action-row" aria-label="办理事项">
+    <nav class="action-row" aria-label="可办理业务">
       {% for key, label in actions %}<a class="button secondary" href="?flow={{ key }}">{{ label }}</a>{% endfor %}
     </nav>
   {% endif %}

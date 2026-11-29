@@ -2,7 +2,7 @@
 {% block title %}ADC · 本店护理工作台{% endblock %}
 {% block content %}
 <div class="workspace-heading"><p class="eyebrow">{{ workspace_scope }} · 护理记录（限验收）</p><h1>本店护理工作台</h1>
-  <p>选择本次就诊，登记实际给药、耗用、无菌包使用及需要交接的异常。</p>
+  <p>打开本次就诊，登记已执行的给药、耗材和无菌包使用，并记下需要交接的情况。</p>
 </div>
 <nav class="actions">
   <a class="button secondary" href="{% url 'nursing_queue' %}"{% if not past %} aria-current="page"{% endif %}>在诊</a>
@@ -15,7 +15,13 @@
     <h2><a href="{% url 'nursing_detail' visit.pk %}">{{ visit.visit_no }} · {{ visit.patient.name }}</a></h2>
     <p>患者编号 {{ visit.patient.patient_no }} · {{ visit.get_status_display }} · 到诊 {{ visit.attended_at|date:'Y-m-d H:i' }}</p>
   </article>
-  {% empty %}<p>当前范围暂无可见就诊。</p>{% endfor %}
+  {% empty %}
+    {% if past %}{% url 'nursing_queue' as current_queue %}
+      {% include 'components/_queue_empty.html' with empty_title='本店还没有可查看的既往护理记录。' empty_url=current_queue empty_action='查看在诊患者' only %}
+    {% else %}
+      {% include 'components/_queue_empty.html' with empty_title='本店当前没有可办理护理的在诊记录。' empty_note='到诊登记后，可在这里打开本次就诊。' empty_url='?queue=past' empty_action='查看既往护理记录' only %}
+    {% endif %}
+  {% endfor %}
   {% if past %}
     {% if page.has_previous %}<a href="?queue=past&amp;page={{ page.previous_page_number }}">上一页</a>{% endif %}
     {% if page.has_next %}<a href="?queue=past&amp;page={{ page.next_page_number }}">下一页</a>{% endif %}

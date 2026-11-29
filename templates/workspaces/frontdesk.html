@@ -3,16 +3,16 @@
 {% block content %}
 <header class="desk-mast">
   <div><h1>前台工作台</h1><p>{{ worklist.as_of|date:'n月j日' }} · 门店接待</p></div>
-  <nav class="desk-actions" aria-label="前台快捷办理">
+  <nav class="desk-actions" aria-label="前台常用操作">
     {% if queue_counts.arrival %}<a class="button" href="{% url 'visits' %}?queue=arrival">办理今日到诊</a>
-    {% elif queue_counts.care %}<a class="button" href="{% url 'visits' %}?queue=care">查看到诊交接</a>
+    {% elif queue_counts.care %}<a class="button" href="{% url 'visits' %}?queue=care">查看已到诊患者</a>
     {% elif queue_counts.outcome %}<a class="button" href="{% url 'visits' %}?queue=outcome">核实逾期预约结果</a>{% endif %}
     <a class="button{% if queue_counts.arrival or queue_counts.care or queue_counts.outcome %} secondary{% endif %}" href="{% url 'visit_create' %}">创建预约</a>
   </nav>
 </header>
 {% include 'workspaces/business_worklist.html' %}
 <section class="desk-directory" aria-labelledby="reception-tools">
-  <h2 id="reception-tools">门店办理</h2>
+  <h2 id="reception-tools">本店常用业务</h2>
   <div class="desk-directory-grid">
     <section><h3>接待与排班</h3>
       <a href="{% url 'visits' %}">预约与到诊</a>
@@ -23,7 +23,7 @@
     <section><h3>复诊与交接</h3>
       <a href="{% url 'clinical_recalls' %}?queue=mine">复诊随访与责任 <small>我应跟进 {{ continuity.my_recalls }} 项</small></a>
       <a href="{% url 'clinical_recalls' %}?queue=unclaimed">待认领随访 <small>{{ continuity.unclaimed_recalls }} 项</small></a>
-      <a href="{% url 'clinical_recalls' %}?queue=review">暂缓后内部核对 <small>{{ continuity.review_recalls }} 项</small></a>
+      <a href="{% url 'clinical_recalls' %}?queue=review">核对暂缓随访 <small>{{ continuity.review_recalls }} 项</small></a>
       <a href="{% url 'clinical_labs' %}">加工件送返 <small>待认领 {{ continuity.unclaimed_lab }} · 待验收 {{ continuity.lab_to_review }} · 待继续办理 {{ continuity.lab_pending }}</small></a>
       {% if reports_enabled %}<a href="{% url 'clinical_examination_progress' %}">本店检查进度</a>{% endif %}
       {% if can_verify_identity and enrollment_pending_count %}<a href="{% url 'patient_enrollment_list' %}">本人档案开通核验 <small>{{ enrollment_pending_count }} 项待核验</small></a>{% endif %}

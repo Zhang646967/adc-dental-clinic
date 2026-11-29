@@ -19,7 +19,7 @@
       <navigator url="/pages/patients/index" open-type="reLaunch">切换就诊人</navigator>
     </view>
     <view wx:if="{{readOnly}}" class="notice">当前仅可查看就诊安排。</view>
-    <view wx:if="{{primary}}" class="card next-card primary-card">
+    <view wx:if="{{primary && (primary.kind==='CHECKED_IN' || primary.kind==='UPCOMING_VISIT' || primary.kind==='BOOK')}}" class="card next-card primary-card">
       <view class="section-label">{{primary.label}}</view>
       <view wx:if="{{primary.timeLabel}}" class="time">{{primary.timeLabel}}<text class="tz"> 北京时间</text></view>
       <view wx:if="{{primary.detail}}" class="line">{{primary.detail}}</view>
@@ -28,23 +28,43 @@
       <view wx:if="{{primary.hint && (primary.review || primary.kind!=='UPCOMING_VISIT')}}" class="muted">{{primary.hint}}</view>
       <button class="primary" bindtap="primaryTap">{{primary.actionLabel}}</button>
     </view>
-    <view wx:if="{{!primary && overview.offer_count}}" class="attention">
-      <view class="label">{{overview.offer_count}} 条限时邀约</view>
-      <navigator class="link" url="/pages/waitlist/index">查看邀约与截止时间</navigator>
-    </view>
-    <view wx:if="{{!primary && overview.next_visit}}" class="card next-card">
+    <view wx:elif="{{overview.next_visit}}" class="card next-card primary-card">
       <view class="section-label">{{overview.next_visit.status==='CHECKED_IN'?'已到诊':'下一次就诊'}}</view>
       <view class="time">{{overview.next_visit.startLabel}}<text class="tz"> 北京时间</text></view>
       <view class="line">{{overview.next_visit.clinic}} · {{overview.next_visit.dentist}}</view>
       <view class="muted">{{overview.next_visit.service}} · {{overview.next_visit.status_label}}</view>
       <view wx:if="{{overview.next_visit.needs_outcome_review}}" class="notice">到诊结果待核实，请联系门店。</view>
-      <button class="secondary" data-id="{{overview.next_visit.id}}" bindtap="open">查看到诊安排</button>
+      <button class="primary" data-id="{{overview.next_visit.id}}" bindtap="open">查看到诊安排</button>
     </view>
-    <navigator wx:if="{{reportEntry}}" class="card report-entry" url="/pages/report-notices/index" aria-label="{{reportUnread?'查看报告与复诊，'+reportUnread+'条未读':'查看报告与复诊'}}">
-      <text class="section-label">查看报告与复诊</text>
-      <text wx:if="{{reportUnread}}" class="pill">{{reportUnread}} 条未读</text>
-      <text class="entry-chevron" aria-hidden="true">›</text>
-    </navigator>
+    <view wx:elif="{{overview && !readOnly}}" class="card next-card primary-card">
+      <view class="section-title">预约口腔诊疗</view>
+      <view class="line">选择服务、门店和适合您的时间。</view>
+      <button class="primary" bindtap="book">查看可约时间</button>
+    </view>
+    <view wx:if="{{overview && (reportUnread || overview.offer_count || (primary && primary.kind!=='CHECKED_IN' && primary.kind!=='UPCOMING_VISIT' && primary.kind!=='BOOK' && primary.kind!=='WAITLIST'))}}" class="card home-attention">
+      <view class="section-title">待关注</view>
+      <navigator wx:if="{{reportEntry && reportUnread}}" class="attention-link" url="/pages/report-notices/index" aria-label="{{'查看报告与复诊，'+reportUnread+'条未读'}}">
+        <text>检查报告与复诊</text><text class="pill status-info">{{reportUnread}} 条未读</text>
+      </navigator>
+      <navigator wx:if="{{overview.offer_count && (!primary || primary.kind!=='CONFIRM_OFFER')}}" class="attention-link" url="/pages/waitlist/index">
+        <text>查看邀约与截止时间</text><text class="pill status-warn">{{overview.offer_count}} 条邀约</text>
+      </navigator>
+      <view wx:if="{{primary && primary.kind!=='CHECKED_IN' && primary.kind!=='UPCOMING_VISIT' && primary.kind!=='BOOK' && primary.kind!=='WAITLIST'}}" class="home-action">
+        <view class="section-label">{{primary.label}}</view>
+        <view wx:if="{{primary.deadline}}" class="line">{{primary.deadline}}</view>
+        <view wx:if="{{primary.hint}}" class="muted">{{primary.hint}}</view>
+        <button class="secondary" bindtap="primaryTap">{{primary.actionLabel}}</button>
+      </view>
+    </view>
+    <view wx:if="{{overview}}" class="home-shortcuts">
+      <view class="section-title">常用服务</view>
+      <view class="home-shortcut-grid">
+        <navigator class="home-shortcut" url="/pages/services/index" open-type="switchTab">{{readOnly?'查看门诊服务':'预约时间'}}</navigator>
+        <button class="home-shortcut" bindtap="showRecords">我的就诊</button>
+        <navigator wx:if="{{reportEntry}}" class="home-shortcut" url="/pages/report-notices/index" aria-label="查看报告与复诊">查看报告与复诊</navigator>
+        <navigator wx:if="{{overview.can_view_funds && !patientDelegated}}" class="home-shortcut" url="/pages/billing/index">账单与预存</navigator>
+      </view>
+    </view>
     <view wx:if="{{!busy && error}}" class="error" role="alert">
       {{error}}<text wx:if="{{requestId}}" class="support-code" selectable>查询编号 {{requestId}}</text>
       <button class="secondary" bindtap="onShow">重新读取</button>
@@ -64,7 +84,7 @@
         </block>
       </view>
     </view>
-    <view class="section-heading"><view class="section-title">就诊记录</view></view>
+    <view id="visit-records" class="section-heading"><view class="section-title">就诊记录</view></view>
     <view class="row tabs">
       <button class="{{queue==='active'?'selected':''}}" data-queue="active" bindtap="changeQueue">待就诊与在诊</button>
       <button class="{{queue==='history'?'selected':''}}" data-queue="history" bindtap="changeQueue">历史记录</button>

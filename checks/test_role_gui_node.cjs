@@ -123,6 +123,28 @@ check(()=>{
 });
 
 check(()=>{
+  const wxml=read('pages/home/index.wxml');
+  const layout=['primary-card','home-attention','home-shortcut-grid','visit-records'].map(name=>wxml.indexOf(name));
+  assert.ok(layout.every((position,index)=>position>=0&&(index===0||position>layout[index-1])));
+  assert.match(wxml,/wx:if="\{\{overview\.can_view_funds && !patientDelegated\}\}"[^>]*\/pages\/billing/);
+  assert.match(wxml,/wx:if="\{\{reportEntry\}\}"[^>]*\/pages\/report-notices/);
+  assert.match(wxml,/bindtap="showRecords">我的就诊/);
+  assert.match(wxml,/primary\.kind!=='WAITLIST'[^>]+class="card home-attention"/);
+  assert.match(read('pages/home/index.wxss'),/\.text-scale-xlarge[^{}]*\{\s*flex-basis:\s*100%/);
+});
+
+check(()=>{
+  const native=read('app.wxss');
+  const web=fs.readFileSync(path.resolve(__dirname,'../static/design-tokens.css'),'utf8');
+  const value=(source,name)=>source.match(new RegExp(`--${name}:\\s*([^;]+);`))[1].trim();
+  for(const name of ['adc-primary','adc-canvas','adc-surface','adc-border','adc-ink','adc-muted',
+    'status-danger-bg','status-warn-bg','status-ok-bg','status-info-bg','status-muted-bg']){
+    assert.equal(value(native,name),value(web,name));
+  }
+  assert.match(native,/font-variant-numeric:\s*tabular-nums/);
+});
+
+check(()=>{
   const wxml=read('pages/visit/index.wxml');
   assert.match(wxml,/bindtap="toggleInfo"[^>]*aria-expanded="\{\{infoOpen\}\}"/);
   assert.match(wxml,/bindtap="toggleMoney"[^>]*aria-expanded="\{\{moneyOpen\}\}"/);
