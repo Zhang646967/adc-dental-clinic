@@ -1,5 +1,6 @@
-{% extends 'base.html' %}{% load clinical_banner_tags %}{% load workspace_tags dental_chart_tags %}{% block content %}<div class="clinical-flow clinical-workspace" data-dental-scope>
+{% extends 'base.html' %}{% load clinical_banner_tags %}{% load workspace_tags dental_chart_tags %}{% block content %}<div class="clinical-flow clinical-workspace" data-dental-scope data-chairside-root>
 {% clinical_safety_banner visit %}
+{% include 'clinical/_chairside.html' with presentation_kind='encounter' %}
 
 <div class="eyebrow">{{ visit.clinic.name }} · {{ visit.dentist.name }}</div><h1>{{ visit.patient.name }} · 本次检查记录</h1><p class="mono">患者编号 {{ visit.patient.patient_no }} · 就诊编号 {{ visit.visit_no }}</p><p>{{ visit.scheduled_start|date:'Y-m-d H:i' }} · {{ visit.get_status_display }}</p>
 <p><a href="{% url 'clinical_worklist' %}">返回检查记录工作台</a> · <a href="{% url 'clinical_document' visit.pk %}">完整病历文书</a></p>

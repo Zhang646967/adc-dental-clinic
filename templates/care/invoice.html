@@ -1,5 +1,6 @@
 {% extends base_template %}
 {% block content %}
+<div data-medical-print>
 {% if billing_page %}
 <p class="no-print"><a href="{% url 'portal_billing' %}?page={{ billing_page }}#bill-{{ invoice_id }}-open">← 返回费用清单</a></p>
 {% elif patient_portal or can_request_cash %}
@@ -7,8 +8,8 @@
 {% endif %}
 <div class="heading-row no-print">
   <div><h1>本次就诊结算单</h1><p>{{ header.clinic_name }} · {{ header.patient_name }}</p></div>
-  <button class="button secondary print-page" type="button">打印 / 保存为 PDF</button>
 </div>
+{% include 'components/medical_print_header.html' with clinic=header.clinic_name title='本次就诊结算单' reference=invoice_no revision=revision only %}
 <section class="panel no-print" aria-label="账单版本">
   <h2>{% if is_current %}当前发布版本{% else %}历史发布版本{% endif %} · 第 {{ revision }} 版</h2>
   <p class="bill-version-total">本版开单金额 <strong>¥{{ total|floatformat:2 }}</strong></p>
@@ -23,7 +24,12 @@
   <h2>收费项目 · 第 {{ revision }} 版</h2>
   <p class="badge">{% if is_current %}当前有效{% else %}历史版本 · 非当前{% endif %}</p>
   <details class="task-disclosure compact no-print"><summary>查看单号与开单信息</summary>{% include 'care/invoice_header.html' %}</details>
-  <div class="bill-print-only">{% include 'care/invoice_header.html' %}</div>
+  <dl class="detail-grid medical-print-only">
+    <dt>患者</dt><dd>{{ header.patient_name }}</dd>
+    <dt>负责牙医</dt><dd>{{ header.dentist_name }}</dd>
+    <dt>本版本发布时间</dt><dd>{{ published_at|date:'Y-m-d H:i' }}（北京时间）</dd>
+    <dt>首次开单时间</dt><dd>{{ issued_at|date:'Y-m-d H:i' }}（北京时间）</dd>
+  </dl>
   <div class="table-scroll" tabindex="0" role="region" aria-label="实际治疗费用">
     <table><caption>已确认的实际治疗费用</caption>
       <thead><tr><th scope="col">治疗项目</th><th scope="col">标准单位</th><th scope="col">数量</th><th scope="col">单价（元）</th><th scope="col">小计（元）</th></tr></thead>
@@ -37,4 +43,6 @@
   <p class="muted">业务结算单 · 非税务发票</p>
   {% if synthetic_statement %}<p class="muted">验收账单 · 不可作为付款或报销凭证</p>{% endif %}
 </article>
+{% include 'components/medical_print_signatures.html' with clinician='经办人签字' reviewer='复核人签字' patient_signer='患者签字' only %}
+</div>
 {% endblock %}

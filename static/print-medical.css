@@ -1,0 +1,120 @@
+.medical-print-heading, .medical-print-signatures, .medical-print-only { display: none; }
+
+@page medical-document {
+  size: auto;
+  margin: 14mm 12mm;
+}
+
+@media print {
+  body:has([data-medical-print]) {
+    page: medical-document;
+    background: #fff !important;
+    color: #000;
+    font: 11pt/1.5 system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  body:has([data-medical-print]) :is(.sidebar, .topbar, .patient-header, .patient-nav, .patient-context,
+    .patient-footer, .skip, .desk-read-only, .rc-mode-banner, .guide-panel, .workspace > footer) {
+    display: none !important;
+  }
+  body:has([data-medical-print]) :is(.shell, .workspace, main) {
+    display: block;
+    min-width: 0;
+    min-height: 0;
+    width: auto;
+    max-width: none;
+    padding: 0;
+    margin: 0;
+    background: #fff;
+  }
+  body:has([data-medical-print]) main > :not([data-medical-print]) { display: none !important; }
+  [data-medical-print] {
+    display: block;
+    min-width: 0;
+    width: auto;
+    max-width: none;
+    padding: 0;
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  [data-medical-print] :is(nav, form, button, .no-print, .actions, .report-actions, .report-jump,
+    details, a.button, .patient-safety-banner, .dental-chart, [data-chairside-panel]) {
+    display: none !important;
+  }
+  .clinical-flow[data-medical-print] > .eyebrow { display: none; }
+  [data-medical-print] :is(.medical-print-heading, .medical-print-signatures, .medical-print-only,
+    [data-medical-print-summary]) { display: block !important; }
+  [data-medical-print] dl.medical-print-only {
+    display: grid !important;
+    grid-template-columns: minmax(32mm, max-content) minmax(0, 1fr);
+    gap: 1mm 3mm;
+  }
+  [data-medical-print] * { color: #000 !important; text-shadow: none !important; box-shadow: none !important; }
+  [data-medical-print] :is(.panel, .report-version, .clinical-history, .notice, .badge, th, td) {
+    background: #fff !important;
+    border-color: #777;
+  }
+  [data-medical-print] :is(.panel, .report-version, .clinical-history, tr, .medical-print-signature) {
+    break-inside: avoid;
+  }
+  [data-medical-print] :is(.report-version, .report-card:has(.report-text), .bill-paper) {
+    break-inside: auto;
+  }
+  [data-medical-print] :is(h1, h2, h3, caption) { break-after: avoid; }
+  [data-medical-print] :is(p, li, dd) { orphans: 2; widows: 2; }
+  [data-medical-print] :is(p, ul, ol, dl) { margin-block: 1.5mm; }
+  [data-medical-print] .clinical-history { padding: 1.5mm 0; }
+  [data-medical-print] :is(.table-scroll, .table-wrap) {
+    overflow: visible !important;
+    max-height: none;
+    max-width: none;
+  }
+  [data-medical-print] table {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    border-collapse: collapse;
+    white-space: normal !important;
+  }
+  [data-medical-print] thead { display: table-header-group; }
+  [data-medical-print] :is(th, td) {
+    position: static !important;
+    padding: 2mm;
+    border: 1px solid #555;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  [data-medical-print] :is(h2, h3) { margin-bottom: 2mm; }
+  [data-medical-print] .panel { margin: 3mm 0; padding: 3mm; border-radius: 0; }
+  [data-medical-print] .medical-print-heading {
+    margin-bottom: 4mm;
+    padding-bottom: 3mm;
+    border-bottom: 1pt solid #000;
+    break-inside: avoid;
+  }
+  [data-medical-print] .medical-print-heading :is(.medical-print-clinic, .medical-print-reference) { margin: 0; }
+  .medical-print-heading h1 { font-size: 19pt; margin: 1mm 0; }
+  .medical-print-signatures {
+    margin-top: 5mm;
+    padding-top: 3mm;
+    border-top: 1px solid #000;
+    break-inside: avoid;
+  }
+  .medical-print-signatures h2 { font-size: 12pt; }
+  [data-medical-print] .medical-print-signatures > p { font-size: 9pt; margin: 1mm 0 3mm; }
+  .medical-print-signature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 64mm), 1fr));
+    gap: 3mm 6mm;
+  }
+  [data-medical-print] .medical-print-signature {
+    display: grid;
+    grid-template-columns: auto minmax(10mm, 1fr) auto minmax(10mm, 1fr);
+    gap: 2mm;
+    margin: 0;
+    align-items: baseline;
+    font-size: 9pt;
+  }
+  .medical-print-line { border-bottom: 1px solid #000; min-height: 1em; }
+}

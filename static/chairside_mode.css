@@ -1,0 +1,77 @@
+.chairside-trigger > button { margin-block: .35rem .7rem; }
+.chairside-presentation[hidden], [data-chairside-open][hidden] { display: none !important; }
+
+@media screen {
+  .chairside-mode { overflow: hidden; }
+  .chairside-mode :is(.shell > .sidebar, .workspace > .topbar, .workspace > footer, .skip),
+  .chairside-mode main > :not([data-chairside-root]),
+  .chairside-mode [data-chairside-root] > :not([data-chairside-panel]) { display: none; }
+  .chairside-presentation {
+    position: fixed;
+    inset: 0;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--adc-canvas, #f5f7fa);
+    color: var(--adc-ink, #0f172a);
+    font-size: clamp(1.05rem, 1rem + .3vw, 1.4rem);
+    line-height: 1.5;
+    overflow: auto;
+    overflow-wrap: anywhere;
+    overscroll-behavior: contain;
+  }
+  .chairside-presentation::backdrop { background: var(--adc-canvas, #f5f7fa); }
+  .chairside-bar {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 3;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: .6rem 1rem;
+    padding: .75rem clamp(.85rem, 4vw, 3.5rem);
+    background: var(--adc-primary-soft, #f0fdfa);
+    border-bottom: 2px solid var(--adc-primary, #0f766e);
+    color: var(--adc-primary-hover, #115e59);
+    font-weight: 750;
+  }
+  .chairside-bar > p { margin: 0; }
+  .chairside-bar > button { flex-shrink: 0; }
+  .chairside-content {
+    max-inline-size: 74rem;
+    margin-inline: auto;
+    padding: clamp(.75rem, 3vw, 2rem);
+  }
+  .chairside-identity, .chairside-sheet {
+    margin-block: 0 1rem;
+    padding: clamp(.9rem, 2.5vw, 1.7rem);
+    border: 1px solid var(--adc-border, #e2e8f0);
+    border-radius: .75rem;
+    background: var(--adc-surface, #fff);
+  }
+  .chairside-identity { border-inline-start: .3rem solid var(--adc-primary, #0f766e); }
+  .chairside-identity h2, .chairside-sheet h2 { font-size: 1.4em; margin: .2rem 0 .55rem; }
+  .chairside-identity p { margin: 0; color: var(--adc-muted, #475569); }
+  .chairside-sheet { margin-block-start: 1.1rem; }
+  .chairside-sheet p { margin: .4rem 0 .65rem; }
+  .chairside-note { color: var(--adc-muted, #475569); }
+  .chairside-step-list { padding: 0; margin: 0; list-style: none; }
+  .chairside-step-list li { border-top: 1px solid var(--adc-border, #e2e8f0); padding-block: 1rem .4rem; }
+  .chairside-step-list h3 { font-size: 1.08em; margin: 0 0 .5rem; }
+  .chairside-estimate { font-weight: 750; font-variant-numeric: tabular-nums; }
+  .chairside-finding-list { padding-inline-start: 1.25rem; }
+  .chairside-presentation .dental-chart h3 { font-size: 1.2em; }
+  .chairside-presentation .dental-tooth { min-block-size: 3rem; }
+  .chairside-presentation .dental-number { font-size: 1rem; }
+  .chairside-presentation .dental-chart { margin: 0; }
+}
+
+@media print {
+  .chairside-trigger, .chairside-presentation { display: none !important; }
+}

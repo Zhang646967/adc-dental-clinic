@@ -1,12 +1,13 @@
 {% extends 'base.html' %}{% load clinical_banner_tags %}{% load workspace_tags %}
 {% block title %}ADC · 处方版本与决定{% endblock %}
 {% block content %}
-<div class="clinical-flow">
+<div class="clinical-flow" data-medical-print>
 {% clinical_safety_banner visit %}
+{% include 'components/medical_print_header.html' with clinic=visit.clinic.name title='处方核对单' reference=case.pk revision=version.number document_status='不可作为正式处方' only %}
 
-  <p>{% if pharmacist %}<a href="{% url 'prescription_review_queue' %}">返回处方审核队列</a>{% else %}<a href="{% url 'prescription_visit' visit.pk %}">返回本次就诊处方</a>{% endif %}</p>
+  <p class="no-print">{% if pharmacist %}<a href="{% url 'prescription_review_queue' %}">返回处方审核队列</a>{% else %}<a href="{% url 'prescription_visit' visit.pk %}">返回本次就诊处方</a>{% endif %}</p>
   {% include 'clinical/prescription_patient.html' %}
-  <h1>处方 #{{ case.pk }} · 第 {{ version.number }} 版</h1>
+  <h1 class="no-print">处方 #{{ case.pk }} · 第 {{ version.number }} 版</h1>
   <p><strong>{{ version.state_label }}</strong> · {% if current %}当前版本{% else %}历史版本{% endif %}</p>
   <nav class="actions" aria-label="处方历史版本">
     {% for row in versions %}<a class="button secondary" href="?version={{ row.number }}"{% if row.pk == version.pk %} aria-current="page"{% endif %}>第 {{ row.number }} 版</a>{% endfor %}
@@ -41,12 +42,13 @@
   {% if can_dispense and version.state == 'APPROVED' %}<p><a class="button" href="{% url 'dispensing_detail' case.pk %}">办理调配与发药</a></p>{% endif %}
   {% if can_revise and not pharmacist %}<p><a class="button" href="{% url 'prescription_visit' visit.pk %}">按意见起草新版本</a></p>{% endif %}
   {% if editable %}
-  <section class="panel form-panel">
+  <section class="panel form-panel no-print">
     <h2>{% if pharmacist %}记录本次审核决定{% else %}撤回待审版本{% endif %}</h2>
     <form method="post" data-rx-decision data-clinical-edit>{% csrf_token %}{% workspace_token %}{{ form.as_div }}
       <button type="submit">预览办理决定</button>
     </form>
   </section>
-  {% else %}{{ form.non_field_errors }}{% endif %}
+  {% else %}<div class="no-print">{{ form.non_field_errors }}</div>{% endif %}
+  {% include 'components/medical_print_signatures.html' with clinician='医师签字' reviewer='复核人签字' dispenser='药师签字' patient_signer='患者签字' only %}
 </div>
 {% endblock %}

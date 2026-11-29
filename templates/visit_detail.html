@@ -2,9 +2,17 @@
 {% load workspace_tags %}
 {% block title %}就诊记录 · ADC 口腔{% endblock %}
 {% block content %}
+<div data-medical-print>
+{% if checkout %}
+  {% include 'components/medical_print_header.html' with clinic=visit.clinic.name title='就诊详情与离院交接' reference=visit.visit_no reference_label='就诊编号' only %}
+{% else %}
+  {% include 'components/medical_print_header.html' with clinic=visit.clinic.name title='就诊详情' reference=visit.visit_no reference_label='就诊编号' only %}
+{% endif %}
+<div class="no-print">
 {% include 'scheduling/coordination_return.html' %}
 {% if checkout_origin %}<p><a href="{% url 'visit_detail' checkout_origin %}#checkout-money-heading">← 返回原就诊</a></p>{% endif %}
-<header class="desk-mast encounter-heading">
+</div>
+<header class="desk-mast encounter-heading" data-medical-print-summary>
   <div><h1>{{ visit.patient.name }} <span class="badge visit-state" data-state="{{ visit.status }}">{{ visit.get_status_display }}</span></h1>
     <p>{{ visit.clinic.name }} · {{ visit.dentist.name }}</p><small class="handoff-reference">就诊编号 {{ visit.visit_no }}</small></div>
   {% if visit.status == 'CHECKED_IN' %}<a class="button secondary" href="{% url 'visits' %}?queue=care">返回到诊交接</a>{% endif %}
@@ -20,7 +28,7 @@
   {% if requests %}<h3>预约时的治疗意向</h3>{% for r in requests %}<p>{{ r.description }}</p>{% endfor %}{% endif %}
   {% if can_care and visit.status == 'CHECKED_IN' %}<a class="button" href="{% url 'care_workspace' visit.pk %}">进入接诊工作台</a>{% endif %}
 </section>
-{% if can_act and visit.status == 'SCHEDULED' %}<section class="panel form-panel"><h2>登记到诊或变更预约</h2>
+{% if can_act and visit.status == 'SCHEDULED' %}<section class="panel form-panel no-print"><h2>登记到诊或变更预约</h2>
   <form method="post">{% csrf_token %}{% workspace_token %}{{ form.as_div }}<button type="submit">确认登记</button></form>
   <p><a href="{% url 'visit_reschedule' visit.pk %}{% if coordination_slot_id %}?coord_slot={{ coordination_slot_id }}{% endif %}">为患者改期</a></p>
 </section>{% endif %}
@@ -28,7 +36,7 @@
 {% if resource_plan %}<section class="panel"><h2>预约服务与资源</h2>
   <p>{{ resource_plan.snapshot.service.name }} · {{ resource_plan.snapshot.service.duration }} 分钟 · {{ resource_plan.snapshot.room.name }}</p>
   {% if resource_plan.snapshot.resources %}<p>{% for r in resource_plan.snapshot.resources %}{{ r.name }}（{{ r.code }}） {% endfor %}</p>{% endif %}
-  {% if can_act %}<a href="{% url 'resource_coordination_detail' resource_plan.pk %}">核对故障、兼容替换及到诊协调</a>{% endif %}
+  {% if can_act %}<a class="no-print" href="{% url 'resource_coordination_detail' resource_plan.pk %}">核对故障、兼容替换及到诊协调</a>{% endif %}
 </section>{% endif %}
 {% if coordination_predecessor or coordination_successor %}<section class="panel"><h2>改期关联记录</h2>
   {% if coordination_predecessor %}<p>原预约：<a href="{{ coordination_predecessor.url }}">{{ coordination_predecessor.visit_no }}</a> · {{ coordination_predecessor.status }} · {{ coordination_predecessor.start }} – {{ coordination_predecessor.end }}</p>{% endif %}
@@ -40,4 +48,6 @@
     {% if e.event_type == 'VISIT_CREATED' %}建立预约{% elif e.event_type == 'VISIT_CHECKED_IN' %}登记到诊{% elif e.event_type == 'VISIT_CANCELLED' %}取消预约{% elif e.event_type == 'VISIT_RESCHEDULED' %}办理改期{% elif e.event_type == 'VISIT_NO_SHOW' %}核实未到诊{% else %}{{ e.event_type }}{% endif %}
     {% if e.reason %}<small>{{ e.reason }}</small>{% endif %}</p>{% empty %}<p class="muted">尚无办理记录。</p>{% endfor %}
 </details>
+{% include 'components/medical_print_signatures.html' with clinician='医师签字' reviewer='核对人签字' patient_signer='患者签字' only %}
+</div>
 {% endblock %}

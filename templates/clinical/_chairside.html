@@ -1,0 +1,61 @@
+{% load static dental_chart_tags %}
+<link rel="stylesheet" href="{% static 'chairside_mode.css' %}">
+<script defer src="{% static 'chairside_mode.js' %}"></script>
+<div class="chairside-trigger">
+  <button type="button" class="secondary" aria-haspopup="dialog" aria-controls="chairside-presentation" aria-expanded="false" data-chairside-open hidden>椅旁沟通视图</button>
+</div>
+<dialog class="chairside-presentation" id="chairside-presentation" aria-labelledby="chairside-title" data-chairside-panel data-dental-scope hidden>
+  <header class="chairside-bar">
+    <p id="chairside-title">当前为椅旁沟通视图（仅供医患沟通）</p>
+    <button type="button" class="secondary" data-chairside-close autofocus>退出椅旁视图（Esc）</button>
+  </header>
+  <div class="chairside-content">
+    <section class="chairside-identity" aria-label="核对本次就诊人姓名">
+      <p>请核对就诊人</p>
+      <h2>{{ visit.patient.name }}</h2>
+      <p>{{ visit.clinic.name }} · 患者编号尾段 <span class="mono-id">{{ visit.patient.patient_no|slice:"-8:" }}</span></p>
+    </section>
+    {% if presentation_kind == 'plan' %}
+      {% chairside_dental_chart clinical_record steps=steps %}
+      <section class="chairside-sheet" aria-labelledby="chairside-plan-title">
+        <h2 id="chairside-plan-title">治疗步骤与费用估算</h2>
+        {% if version %}
+          <p>{% if is_current %}当前确认版本{% else %}所选历史版本{% endif %} · 第 {{ version.revision }} 版</p>
+          {% if version.summary %}<p class="care-notes">{{ version.summary }}</p>{% endif %}
+          {% if version.discussion_note %}<p class="care-notes">{{ version.discussion_note }}</p>{% endif %}
+          <p class="chairside-note">费用为预估，以实际治疗和结算单为准。互斥选项分别估算。</p>
+          <ol class="chairside-step-list">
+            {% for step in steps %}
+              <li>
+                <h3>第 {{ step.sequence }} 步 · {{ step.saved_catalogue_name }}</h3>
+                <p class="care-notes">{{ step.description }}</p>
+                {% if step.goal %}<p class="care-notes">目标：{{ step.goal }}</p>{% endif %}
+                {% if step.tooth %}<p>牙位 <span class="mono-id">FDI {{ step.tooth }} {{ step.surface }}</span></p>{% endif %}
+                {% if step.alternative_group %}<p>互斥选项组：{{ step.alternative_group }}</p>{% endif %}
+                <p class="chairside-estimate">{% if step.estimate_amount is None %}费用待评估{% else %}预计 ¥{{ step.estimate_amount }}{% endif %}</p>
+                {% if step.estimate_note %}<p class="care-notes">{{ step.estimate_note }}</p>{% endif %}
+              </li>
+            {% endfor %}
+          </ol>
+        {% else %}<p>目前没有已确认的治疗方案可供讲解。</p>{% endif %}
+      </section>
+    {% else %}
+      {% if clinical_record and not draft %}
+        {% chairside_dental_chart clinical_record findings=finding_rows %}
+        <section class="chairside-sheet" aria-labelledby="chairside-exam-title">
+          <h2 id="chairside-exam-title">检查发现与说明</h2>
+          <p>{% if clinical_record.pk == current_record.pk %}当前确认版本{% else %}所选历史版本{% endif %} · 第 {{ clinical_record.revision }} 版</p>
+          {% if payload.examination %}<p class="care-notes">{{ payload.examination }}</p>{% endif %}
+          {% if finding_rows %}
+            <ul class="chairside-finding-list">
+              {% for row in finding_rows %}<li><span class="mono-id">FDI {{ row.tooth }} {{ row.surface }}</span> {{ row.kind_label }}</li>{% endfor %}
+            </ul>
+          {% endif %}
+        </section>
+      {% else %}
+        {% chairside_dental_chart clinical_record %}
+        <section class="chairside-sheet"><h2>检查发现与说明</h2><p>{% if clinical_record %}请先在工作台打开已确认的检查版本，再向患者说明检查结果。{% else %}目前没有已确认的检查记录可供讲解。{% endif %}</p></section>
+      {% endif %}
+    {% endif %}
+  </div>
+</dialog>

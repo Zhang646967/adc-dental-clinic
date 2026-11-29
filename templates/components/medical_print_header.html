@@ -1,0 +1,7 @@
+<button class="button secondary print-page no-print" type="button" hidden>打印本单</button>
+<div class="medical-print-heading">
+  <p class="medical-print-clinic">{{ clinic }}</p>
+  <h1>{{ title }}</h1>
+  <p class="medical-print-reference">{{ reference_label|default:"单号" }} <bdi>{{ reference }}</bdi>{% if revision %} · 第 {{ revision }} 版{% endif %}</p>
+  {% if document_status %}<p>{{ document_status }}</p>{% endif %}
+</div>

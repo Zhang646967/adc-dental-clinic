@@ -121,11 +121,28 @@ def dental_chart(context, editable, structured=False, text_annotation=True):
     record = context.get('clinical_record')
     dentition = payload.get('dentition', getattr(record, 'dentition', 'UNASSESSED'))
     markers = visit_markers(context) if context.get('clinical_available', True) else {}
-    groups = [quadrant(number, position, markers) for number, position in QUADRANTS]
-    return {
+    return chart_context(dentition, markers) | {
         'chart_editable': editable and not context.get('adc_read_only'),
         'chart_structured': structured,
         'chart_text_annotation': text_annotation,
+    }
+
+
+@register.inclusion_tag('clinical/_odontogram.html')
+def chairside_dental_chart(record, findings=(), steps=()):
+    """Use only confirmed, already-projected rows in the communication view."""
+    markers = defaultdict(set)
+    for finding in findings:
+        markers[str(finding['tooth'])].add('missing' if finding['kind'] == 'MISSING' else 'finding')
+    for step in steps:
+        if step.tooth:
+            markers[str(step.tooth)].add('plan')
+    return chart_context(getattr(record, 'dentition', 'UNASSESSED'), markers) | {'chart_presentation': True}
+
+
+def chart_context(dentition, markers):
+    groups = [quadrant(number, position, markers) for number, position in QUADRANTS]
+    return {
         'chart_mode': dentition if dentition in DENTITIONS and dentition != 'UNASSESSED' else 'MIXED',
         'dentitions': [(kind, DENTITIONS[kind], groups[begin:end]) for kind, begin, end in
                        (('PERMANENT', 0, 4), ('PRIMARY', 4, 8))],

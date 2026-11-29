@@ -1,0 +1,10 @@
+<section class="medical-print-signatures" aria-label="纸面签字栏">
+  <h2>签字确认</h2>
+  <p>供纸面签署，打印不改变系统中的办理状态。</p>
+  <div class="medical-print-signature-grid">
+    {% if clinician %}{% include 'components/medical_print_signature_line.html' with label=clinician only %}{% endif %}
+    {% if reviewer %}{% include 'components/medical_print_signature_line.html' with label=reviewer only %}{% endif %}
+    {% if dispenser %}{% include 'components/medical_print_signature_line.html' with label=dispenser only %}{% endif %}
+    {% if patient_signer %}{% include 'components/medical_print_signature_line.html' with label=patient_signer only %}{% endif %}
+  </div>
+</section>

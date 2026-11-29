@@ -86,6 +86,7 @@ function enhanceDentalChart(chart) {
   const modeButtons = chart.querySelectorAll('[data-dental-show]');
   const modeField = scope.querySelector('select[name="dentition"]');
   const editable = chart.hasAttribute('data-dental-editable');
+  const interactive = editable || chart.hasAttribute('data-dental-presentation');
   const surfaceButtons = chart.querySelectorAll('[data-dental-surface]');
   const output = chart.querySelector('[data-selected-tooth]');
   const targetOutput = chart.querySelector('[data-dental-target]');
@@ -131,7 +132,7 @@ function enhanceDentalChart(chart) {
   };
 
   const updateSelection = () => {
-    if (!editable) return;
+    if (!interactive) return;
     const number = selected?.dataset.dentalTooth || '';
     const enabledFaces = availableFaces(number);
     for (const tooth of toothButtons) {
@@ -170,7 +171,7 @@ function enhanceDentalChart(chart) {
   if (modeField) modeField.addEventListener('change', () => updateMode(modeField.value));
   updateMode(modeField?.value || mode);
   updateMarkers();
-  if (!editable) return;
+  if (!interactive) return;
 
   function toggleFace(face) {
     if (!selected || !face || !availableFaces(selected.dataset.dentalTooth).includes(face)) return;
@@ -190,6 +191,7 @@ function enhanceDentalChart(chart) {
     toggleFace(button.dataset.dentalSurface);
     updateSelection();
   });
+  if (!editable) return;
   scope.addEventListener('focusin', event => {
     if (!textTarget(scope, event.target)) return;
     field = event.target;

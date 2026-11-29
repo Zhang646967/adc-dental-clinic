@@ -1,7 +1,9 @@
 {% load static %}
+{% if not chart_presentation %}
 <link rel="stylesheet" href="{% static 'dental-chart.css' %}">
 <script defer src="{% static 'dental-chart.js' %}"></script>
-<div class="dental-chart" data-dental-chart data-dental-mode="{{ chart_mode }}"{% if chart_editable %} data-dental-editable{% endif %}>
+{% endif %}
+<div class="dental-chart" data-dental-chart data-dental-mode="{{ chart_mode }}"{% if chart_editable %} data-dental-editable{% elif chart_presentation %} data-dental-presentation{% endif %}>
   <h3>FDI 牙位图</h3>
   <p class="dental-chart-note">医师面对患者的视角，图左为患者右侧。</p>
   <div class="dental-toolbar" data-dental-controls hidden aria-label="查看牙列">
@@ -35,7 +37,7 @@
     </div>
   </div>
   {% endfor %}
-  {% if chart_editable %}
+  {% if chart_editable or chart_presentation %}
   <div class="dental-entry" data-dental-controls hidden>
     <p data-selected-tooth aria-live="polite">尚未选择牙位</p>
     <div class="dental-toolbar" aria-label="可选牙面">
@@ -43,12 +45,12 @@
       <button class="secondary" type="button" data-dental-surface="{{ surface }}" aria-pressed="false" disabled>{{ surface }} {{ label }}</button>
       {% endfor %}
     </div>
-    <div class="dental-toolbar">
+    {% if chart_editable %}<div class="dental-toolbar">
       {% if chart_structured %}<button class="secondary" type="button" data-dental-fill disabled>带入牙位与牙面栏</button>{% endif %}
       {% if chart_text_annotation %}<button class="secondary" type="button" data-dental-insert disabled>写入牙位标注</button>{% endif %}
       <span class="dental-chart-note" data-dental-target role="status"></span>
-    </div>
+    </div>{% endif %}
   </div>
   {% endif %}
-  <noscript><p class="dental-chart-note">可按图核对 FDI 编号，并用表单中的牙位、牙面选项或相应记录栏填写。</p></noscript>
+  {% if not chart_presentation %}<noscript><p class="dental-chart-note">可按图核对 FDI 编号，并用表单中的牙位、牙面选项或相应记录栏填写。</p></noscript>{% endif %}
 </div>

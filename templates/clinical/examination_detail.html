@@ -1,23 +1,31 @@
 {% extends 'base.html' %}{% load clinical_banner_tags %}{% load workspace_tags %}
 {% block title %}{{ order.project_name }} · 检查办理{% endblock %}
 {% block content %}
-<div class="report-flow">
+<div class="report-flow" data-medical-print>
 {% clinical_safety_banner visit %}
+  {% if release %}
+    {% include 'components/medical_print_header.html' with clinic=visit.clinic.name title='检查报告' reference=order.number revision=release.report.number document_status='已发布的报告版本' only %}
+  {% elif report %}
+    {% include 'components/medical_print_header.html' with clinic=visit.clinic.name title='检查报告' reference=order.number revision=report.number document_status='未发布，仅供本工作台核对' only %}
+  {% else %}
+    {% include 'components/medical_print_header.html' with clinic=visit.clinic.name title='检查办理记录' reference=order.number document_status='尚无检查报告' only %}
+  {% endif %}
 
   <nav class="report-actions" aria-label="检查导航">
     <a href="{% url 'clinical_examinations' %}">返回检查办理工作台</a>
     {% if own_visit %}<a href="{% url 'clinical_examination_visit' visit.pk %}">返回本次就诊检查</a>{% endif %}
   </nav>
-  <header class="desk-mast">
+  <header class="desk-mast" data-medical-print-summary>
     <h1>{{ order.project_name }}</h1><p>{{ visit.patient.name }} · {{ visit.clinic.name }}</p>
   </header>
   <section class="panel report-card" aria-labelledby="exam-state">
     <h2 id="exam-state">检查状态</h2>
     <dl class="report-states">
-      <dt>最新检查进度</dt><dd>{% if report %}第 {{ report.number }} 版 · {% endif %}{{ progress }}</dd>
+      <dt{% if release and report.pk != release.report_id %} class="no-print"{% endif %}>最新检查进度</dt><dd{% if release and report.pk != release.report_id %} class="no-print"{% endif %}>{% if report %}第 {{ report.number }} 版 · {% endif %}{{ progress }}</dd>
       <dt>患者查阅</dt><dd>{% if release %}第 {{ release.report.number }} 版 · {% endif %}{{ publication }}</dd>
     </dl>
     <p>申请目的　{{ order.purpose }}</p>
+    {% if order.performed_at %}<p class="medical-print-only">实际检查 {{ order.performed_at|date:'Y-m-d H:i' }}（北京时间）</p>{% endif %}
     {% if release %}<p class="report-meta">发布于 {{ release.occurred_at|date:'Y-m-d H:i' }}（北京时间）</p>{% endif %}
     {% if action_forms %}<a class="report-jump" href="#exam-actions">跳到可办理事项</a>{% endif %}
     <details class="task-disclosure compact"><summary>核对编号与检查依据</summary>
@@ -34,7 +42,7 @@
     <h2 id="exam-results">结果版本</h2>
     {% for version in reports %}
       {% if version.pk == report.pk or version.pk == release.report_id %}
-      <article class="report-version">
+      <article class="report-version{% if release and version.pk != release.report_id %} no-print{% endif %}">
         <h3>第 {{ version.number }} 版 · {% if version.pk == release.report_id %}当前患者可查阅{% else %}最新办理版本（患者不可查阅）{% endif %}</h3>
         <div class="report-text">{{ version.body|linebreaks }}</div>
         {% if version.correction_reason %}<p>更正依据：{{ version.correction_reason }}</p>{% endif %}
@@ -65,7 +73,7 @@
     </details>{% endif %}
   </section>
   {% endif %}
-  {% if action_forms %}<section class="panel report-card" aria-labelledby="exam-actions">
+  {% if action_forms %}<section class="panel report-card no-print" aria-labelledby="exam-actions">
     <h2 id="exam-actions" tabindex="-1">可办理事项</h2>
     {% for item in action_forms %}
     <details class="task-disclosure report-operation" {% if item.form.is_bound or action_forms|length == 1 %}open{% endif %}>
@@ -90,5 +98,6 @@
       </li>{% endfor %}
     </ol>
   </details>
+  {% include 'components/medical_print_signatures.html' with clinician='医师签字' reviewer='复核人签字' patient_signer='患者签字' only %}
 </div>
 {% endblock %}
