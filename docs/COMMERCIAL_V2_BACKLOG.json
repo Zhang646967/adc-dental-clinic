@@ -1,7 +1,7 @@
 {
   "program": "ADC commercial V2",
   "date": "2026-10-22",
-  "baseline_commit": "3d0fb0002e7aa5631f5f12763c2885f85e278dee",
+  "baseline_commit": "e27c0601c77e397a27cba1f5a6f95b3556ab5660",
   "master_plan": "COMMERCIAL_V2_MASTER_PLAN.md",
   "user_confirmed_decisions": {
     "deployment": "independent deployment per dental chain",
@@ -41,27 +41,32 @@
     {
       "id": "C3",
       "title": "Signed records consent and archive",
-      "status": "PLANNED"
+      "status": "PLANNED",
+      "progress_note": "Bounded clinical documents, archive and controlled copy flows have local evidence. Qualified clinical signature and first-customer acceptance remain open."
     },
     {
       "id": "C4",
       "title": "Prescribing pharmacy and orders",
-      "status": "PLANNED"
+      "status": "PLANNED",
+      "progress_note": "C4.1 independent review and C4.2 dispensing, returns and charge corrections were verified with synthetic clinic records. Live prescribing and pharmacy acceptance remain open."
     },
     {
       "id": "C5",
       "title": "Nursing materials and clinical interfaces",
-      "status": "PLANNED"
+      "status": "PLANNED",
+      "progress_note": "The isolated C5 acceptance covers inventory lots, nursing execution, sterile packs and traceability. Site qualification and external interfaces remain open."
     },
     {
       "id": "C6",
       "title": "Commercial financial closure",
-      "status": "PLANNED"
+      "status": "PLANNED",
+      "progress_note": "C6.1 local insurance accounting and fund reconciliation have synthetic acceptance. External payment and insurance providers require separate acceptance."
     },
     {
       "id": "C7",
       "title": "Production security recovery and migration",
-      "status": "PLANNED"
+      "status": "PLANNED",
+      "progress_note": "C5 deployment rehearsals include empty installation, copy upgrade and encrypted recovery. A first-customer installation still needs target sign-off."
     },
     {
       "id": "C8",
@@ -1073,19 +1078,24 @@
     "validated independent hosting and support coverage"
   ],
   "current_execution_constraints": [
-    "C1.1–C2.3 bounded local software increments are delivered. Latest application021a2183f52ff2170298134e610aea5d30fe28e7 has exact CI, full regression, five-clinic browser/financial journeys, new30-minute capacity, populated restoration and protected installation; see docs/evidence_c23/release.json.",
-    "Actual WeChat runtime/device/experience and cloud remain NOT_RUN. No purchased server, registered AppID or qualified professional approval has been supplied.",
-    "The implemented increments are bounded software slices. Wider source-aware imports, new professional roles, periodontal cohorts, qualified consent/archive, prescribing, materials/interfaces and full QC metrics remain outstanding in the unchanged full-program requirements.",
+    "Bounded local software deliveries and their dated evidence are listed below. RELEASE_CURRENT.md records the synthetic Hong Kong role trial and separate HTTPS examination-to-recall acceptance. Neither qualifies a clinical production site.",
+    "WeChat tool, device and platform results retain their individual tested scopes. First-customer deployment, open external-provider contracts and qualified clinical approval remain outstanding.",
+    "Wider source-aware imports, periodontal cohorts, qualified consent and signatures, live prescribing, external interfaces and full QC cohorts require separate acceptance.",
     "Historical UNKNOWN intervals and their dated dispositions are retained. A new healthy sample cannot prove continuous service or reconstruct an old failure.",
     "Historical Windows-original data recovery remains UNRESOLVED."
   ],
   "commercial_release_requirement": "Complete first-customer contracted outpatient clinical replacement plus verified identity/privacy/money/recovery/migration/support; an operational-only preview is not the selected finished product.",
-  "updated_on": "2026-10-24",
+  "updated_on": "2026-11-29",
   "baseline_history": [
     {
       "date": "2026-10-22",
       "baseline_commit": "c750e7ebabc6bfa90769570a8468972ae7b94b14",
       "note": "Original commercial planning baseline; dated execution constraints preserved below."
+    },
+    {
+      "date": "2026-10-24",
+      "baseline_commit": "3d0fb0002e7aa5631f5f12763c2885f85e278dee",
+      "note": "Previous planning snapshot. The current baseline identifies the synthetic public role trial application."
     }
   ],
   "next_stage_plan": "docs/COMMERCIAL_V2_NEXT_STAGE.md",
@@ -1139,6 +1149,41 @@
       "status": "LOCAL_DELIVERED",
       "evidence": "docs/evidence_c23/release.json",
       "application_commit": "021a2183f52ff2170298134e610aea5d30fe28e7"
+    },
+    {
+      "id": "C3.1",
+      "status": "LOCAL_DELIVERED",
+      "evidence": "docs/evidence_c31/README.md"
+    },
+    {
+      "id": "C3.3A",
+      "status": "LOCAL_DELIVERED",
+      "evidence": "docs/evidence_c33a/README.md"
+    },
+    {
+      "id": "C3.3B",
+      "status": "LOCAL_DELIVERED",
+      "evidence": "docs/evidence_c33b/README.md"
+    },
+    {
+      "id": "C4.1",
+      "status": "LOCAL_DELIVERED",
+      "evidence": "docs/evidence_c41/README.md"
+    },
+    {
+      "id": "C4.2",
+      "status": "LOCAL_DELIVERED",
+      "evidence": "docs/evidence_c42/README.md"
+    },
+    {
+      "id": "C5",
+      "status": "LOCAL_DELIVERED",
+      "evidence": "docs/evidence_c5/README.md"
+    },
+    {
+      "id": "C6.1",
+      "status": "LOCAL_DELIVERED",
+      "evidence": "docs/evidence_c61bc/README.md"
     }
   ]
 }
