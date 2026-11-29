@@ -215,7 +215,7 @@ def completion_blocker(visit):
     version = current_version(case) if case else None
     if not version:
         return ''
-    if version.state == 'PENDING' and enabled():
+    if version.state == 'PENDING' and (rehearsal_enabled() or enabled()):
         return '处方仍待审方或撤回，请先处理处方。'
     if version.state != 'APPROVED':
         return ''

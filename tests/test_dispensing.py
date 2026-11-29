@@ -19,8 +19,9 @@ from care.corrections import request_medication_correction, review_correction
 from care.insurance_facts import insurance_bill
 from care.invoice_queries import published_invoice
 from care.models import Invoice, MedicationCharge, TreatmentRecord
+from care.progress import care_progress
 from care.services import complete_visit
-from clinical import dispensing, prescriptions
+from clinical import dispensing, executions, prescriptions
 from clinical.pharmacy_models import DispenseMovement, PharmacyQuote, PharmacyStop
 from clinical.prescription_models import PrescriptionDuty
 from finance.cash_models import CashEntry
@@ -28,10 +29,103 @@ from finance.cash_selectors import invoice_balance
 from finance.cash_services import confirm_cash_request, confirm_cash_review, prepare_cash, prepare_review
 from finance.reconciliation_models import PaymentAccount
 from portal.models import PatientAccess
-from registry.models import Allergy
+from registry.models import Allergy, TreatmentType
 from tests.test_prescription_review import PrescriptionFixture
+from tests.test_v04 import V04Fixture
 from tests.workspace_client import WorkspaceClient
 from workspaces.models import WorkspaceContext
+
+
+@override_settings(ADC_CLINICAL_SYNTHETIC=True, ADC_PRESCRIPTION_REHEARSAL=True, ADC_DISPENSING_REHEARSAL=False)
+class PrescriptionOnlyCompletionTests(PrescriptionFixture, TransactionTestCase):
+    pending_message = '处方仍待审方或撤回，请先处理处方。'
+
+    def setUp(self):
+        self.setup_prescription_fixture()
+
+    def close(self, outcome):
+        self.visit.refresh_from_db()
+        return complete_visit(actor=self.doc, visit_id=self.visit.pk, expected_version=self.visit.lock_version,
+                              outcome=outcome, reason='课程合成关闭核对')
+
+    def assert_pending_blocks(self, outcome):
+        self.visit.refresh_from_db()
+        revision = self.visit.lock_version
+        with self.assertRaises(RuleError) as error:
+            self.close(outcome)
+        self.assertEqual(str(error.exception), self.pending_message)
+        self.visit.refresh_from_db()
+        self.assertEqual(self.visit.status, 'CHECKED_IN')
+        self.assertEqual(self.visit.lock_version, revision)
+        self.assertIsNone(self.visit.completed_at)
+        self.assertFalse(Invoice.objects.filter(visit=self.visit).exists())
+        self.assertFalse(self.visit.record_versions.filter(state='PUBLISHED').exists())
+
+    def decide_prescription(self, version, action, actor):
+        _, token = prescriptions.prepare_decision(actor, version, action, '合成处方结诊核对')
+        prescriptions.confirm(actor, token, True)
+        version.refresh_from_db()
+        self.assertEqual(version.state, action)
+        self.assertEqual(version.decision.actor_id, actor.pk)
+
+    def test_pending_blocks_no_treatment_closure_and_its_preview(self):
+        self.assertEqual(self.submit().state, 'PENDING')
+        self.assert_pending_blocks('NO_TREATMENT')
+        progress = care_progress(self.doc, self.visit.pk)
+        self.assertEqual(progress['pharmacy_blocker'], self.pending_message)
+        self.assertFalse(progress['no_treatment_allowed'])
+
+    def test_treated_closure_requires_independent_approval_but_no_dispensing(self):
+        item = TreatmentType.objects.create(code='C41-CLOSURE', name='合成实际处置',
+                                            unit_definition='次', standard_unit_price=D('40.00'))
+        prepared = executions.prepare_execution(actor=self.doc, visit_id=self.visit.pk,
+            fields=dict(treatment_type=item.pk, quantity='1', tooth=16, surface='MO', progress='COMPLETE',
+                        charge_mode='CHARGE', reason='明确记录实际提供项目', observed_at=timezone.now().isoformat()))
+        executions.confirm_execution(actor=self.doc, proposal_token=prepared['proposal_token'], confirmed=True)
+        self.visit.refresh_from_db()
+        version = self.submit()
+        self.assertEqual(version.state, 'PENDING')
+        self.assert_pending_blocks('TREATED')
+        self.assertNotEqual(self.doc.pk, self.rx_user.pk)
+        self.decide_prescription(version, 'APPROVED', self.rx_user)
+        self.assertFalse(PharmacyQuote.objects.filter(approval=version.decision).exists())
+        invoice = self.close('TREATED')
+        self.visit.refresh_from_db()
+        self.assertEqual(self.visit.status, 'COMPLETED')
+        self.assertEqual(invoice.current_record_version.outcome, 'TREATED')
+        self.assertEqual(invoice.current_record_version.total_amount, D('40.00'))
+        self.assertFalse(invoice.current_record_version.medication_lines.exists())
+
+    def assert_decision_allows_no_treatment(self, action, actor):
+        self.decide_prescription(self.submit(), action, actor)
+        invoice = self.close('NO_TREATMENT')
+        self.visit.refresh_from_db()
+        self.assertEqual(self.visit.status, 'CLOSED_NO_TREATMENT')
+        self.assertEqual(invoice.current_record_version.total_amount, D('0.00'))
+        self.assertFalse(invoice.current_record_version.medication_lines.exists())
+
+    def test_returned_prescription_allows_no_treatment_closure(self):
+        self.assert_decision_allows_no_treatment('RETURNED', self.rx_user)
+
+    def test_withdrawn_prescription_allows_no_treatment_closure(self):
+        self.assert_decision_allows_no_treatment('WITHDRAWN', self.doc)
+
+    def test_rejected_prescription_allows_no_treatment_closure(self):
+        self.assert_decision_allows_no_treatment('REJECTED', self.rx_user)
+
+
+@override_settings(ADC_CLINICAL_SYNTHETIC=True, ADC_PRESCRIPTION_REHEARSAL=False, ADC_DISPENSING_REHEARSAL=False)
+class LegacyCompletionWithoutPrescriptionsTests(V04Fixture, TransactionTestCase):
+    def test_both_flags_off_allow_ordinary_treated_closure(self):
+        self.set_up_v04()
+        visit = self.arrived()
+        self.review(visit)
+        self.line(visit)
+        invoice = self.finish(visit)
+        visit.refresh_from_db()
+        self.assertEqual(visit.status, 'COMPLETED')
+        self.assertEqual(invoice.current_record_version.outcome, 'TREATED')
+        self.assertEqual(invoice.current_record_version.total_amount, D('112.49'))
 
 
 class DispensingFixture(PrescriptionFixture):
