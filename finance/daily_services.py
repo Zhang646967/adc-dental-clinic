@@ -100,8 +100,11 @@ def confirm_close_review(*,actor,proposal_token,confirmed,expected_close_id=None
     row=DailyClose.objects.select_for_update().get(pk=preview.pk)
     if row.prepared_by_id==actor.pk:raise RuleError('经办人与复核人必须为不同账号。')
     target='APPROVED' if data['decision']=='approve' else 'REJECTED'
+    operation=payload['operation']
     if row.state!='PENDING':
-        if row.state==target and row.reviewed_by_id==actor.pk and row.review_reason==reason:return row,True
+        if (row.review_operation_id==operation and row.reviewed_by_id==actor.pk
+                and row.state==target and row.review_reason==reason):
+            return row,True
         raise RuleError('该版本已有其他复核结果。')
     if target=='APPROVED':
         list(RoleAssignment.objects.select_for_update().filter(user_id=row.prepared_by_id,role='MANAGER',clinic_id=row.clinic_id).order_by('pk'))
@@ -109,6 +112,7 @@ def confirm_close_review(*,actor,proposal_token,confirmed,expected_close_id=None
         if current!=data['snapshot']:raise RuleError('现金账已变化，请重新核对。')
         if message:=blocker(row,current):raise RuleError(message)
     row.state=target;row.lock_version=1;row.reviewed_by=actor;row.reviewed_at=timezone.now();row.review_reason=reason
-    row.save(update_fields=['state','lock_version','reviewed_by','reviewed_at','review_reason'])
+    row.review_operation_id=operation
+    row.save(update_fields=['state','lock_version','reviewed_by','reviewed_at','review_reason','review_operation_id'])
     emit(actor,'DAILY_CLOSE_REVIEWED',row,summary={'decision':target,'version':row.version})
     return row,False

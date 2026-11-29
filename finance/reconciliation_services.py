@@ -87,15 +87,19 @@ def confirm_match_review(*,actor,proposal_token,confirmed,expected_match_id):
     row=ReconciliationMatch.objects.select_for_update().get(pk=preview.pk)
     if row.prepared_by_id==actor.pk:raise RuleError('匹配提交人与复核人须为不同账号。')
     target='CONFIRMED' if d['decision']=='approve' else 'REJECTED'
+    operation=p['operation'];reason=_reason(d['reason'])
     if row.state!='PENDING':
-        if row.state==target and row.reviewed_by_id==actor.pk and row.review_reason==d['reason']:return row,True
+        if (row.review_operation_id==operation and row.reviewed_by_id==actor.pk
+                and row.state==target and row.review_reason==reason):
+            return row,True
         raise RuleError('匹配状态已变化，请核对当前结果。')
     if target=='CONFIRMED':
         from accounts.models import RoleAssignment
         list(RoleAssignment.objects.select_for_update().filter(user_id=row.prepared_by_id,role='MANAGER',clinic_id=entry.clinic_id).order_by('pk'))
         if not preparer_current(row.prepared_by_id,entry.clinic_id,'MANAGER'):raise RuleError('匹配提交人的授权已失效，请退回。')
         require_live_clinic(entry.clinic_id);validate_match(entry,evidence,line,exclude=row.pk)
-    row.state=target;row.reviewed_by=actor;row.reviewed_at=timezone.now();row.review_reason=_reason(d['reason'])
-    row.save(update_fields=['state','reviewed_by','reviewed_at','review_reason'])
+    row.state=target;row.reviewed_by=actor;row.reviewed_at=timezone.now();row.review_reason=reason
+    row.review_operation_id=operation
+    row.save(update_fields=['state','reviewed_by','reviewed_at','review_reason','review_operation_id'])
     emit(actor,'RECONCILIATION_REVIEWED',row,summary={'decision':target})
     return row,False

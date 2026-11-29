@@ -32,6 +32,7 @@ class CashEntry(models.Model):
     reviewed_by = models.ForeignKey('accounts.UserAccount', on_delete=models.PROTECT, null=True, blank=True, related_name='reviewed_cash_entries')
     reviewed_at = models.DateTimeField(null=True, blank=True)
     review_reason = models.CharField(max_length=500, blank=True)
+    review_operation_id = models.CharField(max_length=64, null=True, blank=True)
 
     @property
     def source_type(self):
@@ -79,4 +80,7 @@ class CashEntry(models.Model):
                 Q(state__in=['POSTED','REJECTED'],reviewed_by__isnull=False,reviewed_at__isnull=False,lock_version=1)), name='cash_review_metadata'),
             models.UniqueConstraint(fields=['reversal_of'],condition=Q(reversal_of__isnull=False,
                 advance_patient__isnull=True,state__in=['PENDING','POSTED']), name='cash_one_live_reversal'),
+            models.UniqueConstraint(fields=['review_operation_id'],
+                condition=Q(review_operation_id__isnull=False) & ~Q(review_operation_id=''),
+                name='cash_review_operation_unique'),
         ]

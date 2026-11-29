@@ -361,8 +361,10 @@ def confirm_cash_review(*,actor,proposal_token,confirmed,expected_entry_id=None)
         raise RuleError('审核来源不匹配。')
     if entry.prepared_by_id==actor.pk:raise RuleError('申请人与审核人必须为不同账号。')
     target='POSTED' if data['decision']=='approve' else 'REJECTED'
+    operation=payload['operation'];reason=_reason(data['reason'])
     if entry.state!='PENDING':
-        if entry.state==target and entry.reviewed_by_id==actor.pk and entry.review_reason==data['reason']:
+        if (entry.review_operation_id==operation and entry.reviewed_by_id==actor.pk
+                and entry.state==target and entry.review_reason==reason):
             return entry,True
         raise RuleError('该条目已有其他审核结果。')
     if entry.lock_version!=data['entry_version']:raise RuleError('申请状态已变化。')
@@ -377,8 +379,9 @@ def confirm_cash_review(*,actor,proposal_token,confirmed,expected_entry_id=None)
                 or _history_cursor(data['source_type'],source,rows)!=data['cursor']):
             raise RuleError('来源账单或记账状态已变化，请重新核对。')
         _validate_review(entry,data['source_type'],source,rows,lock=True)
-    entry.state=target;entry.lock_version=1;entry.reviewed_by=actor;entry.reviewed_at=timezone.now();entry.review_reason=_reason(data['reason'])
-    entry.save(update_fields=['state','lock_version','reviewed_by','reviewed_at','review_reason'])
+    entry.state=target;entry.lock_version=1;entry.reviewed_by=actor;entry.reviewed_at=timezone.now();entry.review_reason=reason
+    entry.review_operation_id=operation
+    entry.save(update_fields=['state','lock_version','reviewed_by','reviewed_at','review_reason','review_operation_id'])
     from finance.cash_evidence_services import review_initial
     review_initial(entry=entry,actor=actor)
     emit(actor,'CASH_POSTED' if target=='POSTED' else 'CASH_REJECTED',entry,

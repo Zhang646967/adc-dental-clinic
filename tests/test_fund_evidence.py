@@ -184,7 +184,7 @@ class FundEvidenceTests(EvidenceFixture,TransactionTestCase):
         finally:
             MigrationExecutor(connection).migrate(targets)
         match=ReconciliationMatch.objects.get(pk=match_id)
-        self.assertEqual(ReconciliationMatch.objects.values().get(pk=match.pk),before)
+        self.assertEqual(ReconciliationMatch.objects.values().get(pk=match.pk),dict(before,review_operation_id=None))
         use=StatementUse.objects.get(cash_match=match)
         self.assertTrue(use.derived_from_existing);self.assertEqual(use.created_at,match.prepared_at)
         with self.assertRaises(RuleError):self.transfer_preview(line)

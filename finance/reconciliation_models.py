@@ -103,10 +103,14 @@ class ReconciliationMatch(models.Model):
     review_reason = models.CharField(max_length=500, blank=True, default='')
     invalidated_by = models.ForeignKey('accounts.UserAccount', on_delete=models.PROTECT, null=True, blank=True, related_name='matches_invalidated')
     invalidated_at = models.DateTimeField(null=True, blank=True)
+    review_operation_id = models.CharField(max_length=64, null=True, blank=True)
     class Meta:
         db_table = 'adc_reconciliation_match'
         constraints = [models.UniqueConstraint(fields=['cash_entry'], condition=Q(state__in=['PENDING','CONFIRMED']), name='reconciliation_cash_active'),
             models.UniqueConstraint(fields=['line'], condition=Q(state__in=['PENDING','CONFIRMED']), name='reconciliation_line_active'),
+            models.UniqueConstraint(fields=['review_operation_id'],
+                condition=Q(review_operation_id__isnull=False) & ~Q(review_operation_id=''),
+                name='reconciliation_review_operation_unique'),
             models.CheckConstraint(condition=Q(state__in=['PENDING','CONFIRMED','REJECTED','STALE']), name='reconciliation_state_valid'),
             models.CheckConstraint(condition=Q(reviewed_by__isnull=True)|~Q(prepared_by=F('reviewed_by')), name='reconciliation_separate_review'),
             models.CheckConstraint(condition=Q(state='PENDING',reviewed_by__isnull=True,reviewed_at__isnull=True,review_reason='',invalidated_by__isnull=True,invalidated_at__isnull=True)|
