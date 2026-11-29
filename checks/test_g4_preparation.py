@@ -51,6 +51,19 @@ class G4PreparationTests(unittest.TestCase):
         self.assertNotIn('on-failure:5', compose)
         self.assertFalse(plan['public_acceptance_executed'])
 
+    def test_worker_restart_and_observation_contract(self):
+        template = Path(__file__).resolve().parents[1] / 'deployment/g4/compose.template.yaml'
+        app, services = template.read_text(encoding='utf-8').split('\nservices:\n', 1)
+        worker, observer = services.split('\n  notification-worker:\n', 1)[1].split('\n  operations:\n', 1)
+        self.assertRegex(worker, r'(?m)^    restart: on-failure$')
+        self.assertNotIn('on-failure:5', worker)
+        for item in ('<<: *app', 'profiles: [writer]', 'stop_grace_period: 30s',
+                     'worker_observation:/app/operations/worker"]', 'command: [python, scripts/g4_worker.py]'):
+            self.assertIn(item, worker)
+        self.assertIn('cap_drop: [ALL]', app)
+        self.assertIn('security_opt: [no-new-privileges:true]', app)
+        self.assertIn('worker_observation:/app/operations/worker:ro', observer)
+
     def test_optional_wechat_secret_requires_private_input_and_stays_out_of_shared_env(self):
         from scripts.g4_prepare import MINI_SECRET_FILE
 

@@ -2,17 +2,21 @@
 import json
 import signal
 import threading
-import time
 import os
 from contextlib import ExitStack
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.core.exceptions import PermissionDenied
-from django.db import DatabaseError, close_old_connections
+from django.db import DatabaseError, InterfaceError, OperationalError, ProgrammingError, close_old_connections
 from notifications.dispatcher import dispatch_batch
 from notifications.rules import bounded_batch
 from adc_core.operations import Heartbeat, identity
 from adc_core.operational_logging import emit_event
+
+
+class StopWaiting(Exception):
+    """Interrupt an idle wait without interrupting a database transaction."""
+
 
 class Command(BaseCommand):
     help='派发已经提交的任务站内通知；不发送外部消息，不处理预约。'
@@ -30,6 +34,9 @@ class Command(BaseCommand):
         if options['watch'] and threading.current_thread() is not threading.main_thread():
             raise CommandError('持续通知处理必须在独立进程的主线程中运行。')
         stopping = False
+        waiting = False
+        idle = threading.Event()
+        failures = 0
         previous_handlers = {}
         heartbeat = None
         if os.environ.get('ADC_OPERATIONS_INSTANCE'):
@@ -46,8 +53,23 @@ class Command(BaseCommand):
                     emit_event('operations.heartbeat_failed')
         def request_stop(signum, frame):
             nonlocal stopping
-            # A signal handler must not acquire a lock, log or touch the DB.
-            stopping = True
+            if not stopping:
+                stopping = True
+                # Wake only an idle wait. Event.set() could acquire a lock held
+                # by the interrupted main thread inside Event.wait().
+                if waiting:
+                    raise StopWaiting
+        def wait(seconds):
+            nonlocal waiting
+            try:
+                try:
+                    waiting = True
+                    if not stopping:
+                        idle.wait(seconds)
+                finally:
+                    waiting = False
+            except StopWaiting:
+                pass
         try:
             if options['watch']:
                 for signum in (signal.SIGTERM, signal.SIGINT):
@@ -67,17 +89,34 @@ class Command(BaseCommand):
                 observed('starting')
                 while not stopping:
                     observed('polling')
-                    close_old_connections()
                     try:
+                        close_old_connections()
                         results=dispatch_batch(options['batch_size'], should_stop=lambda: stopping)
                         if options['watch'] and not stopping:
                             from clinical.archive_generation import generate_batch
                             generate_batch(limit=1)
+                        if options['watch'] and not stopping:
                             from clinical.copy_generation import generate_batch as generate_copies
                             generate_copies(limit=1)
-                    except (DatabaseError,PermissionDenied,RuntimeError):
+                    except (DatabaseError, InterfaceError, PermissionDenied, RuntimeError) as error:
+                        if options['watch'] and isinstance(error, (OperationalError, InterfaceError)):
+                            close_old_connections()
+                            failures += 1
+                            backoff = min(30, 2 ** min(failures, 5))
+                            observed('failed')
+                            self.stdout.write(json.dumps({
+                                'error_type': 'OperationalError' if isinstance(error, OperationalError) else 'InterfaceError',
+                                'consecutive_failures': failures,
+                                'backoff_seconds': backoff,
+                            }))
+                            self.stdout.flush()
+                            wait(backoff)
+                            continue
                         observed('failed')
+                        if isinstance(error, (InterfaceError, ProgrammingError, RuntimeError)):
+                            raise
                         raise CommandError('通知处理停止：数据库或运行策略不可用；没有宣称派发成功。') from None
+                    failures = 0
                     observed('success', delivered=any(r['state']=='DELIVERED' and r['delivered'] for r in results))
                     counts={s:sum(r['state']==s for r in results) for s in ('PENDING','DELIVERED','NO_RECIPIENTS','FAILED')}
                     self.stdout.write(json.dumps({'processed':len(results),'outcomes':counts}))
@@ -85,12 +124,7 @@ class Command(BaseCommand):
                         if counts['FAILED'] or counts['PENDING']:
                             raise CommandError('本轮存在失败或重试项，请核对派发状态。')
                         return
-                    deadline = time.monotonic() + options['interval']
-                    while not stopping:
-                        remaining = deadline - time.monotonic()
-                        if remaining <= 0:
-                            break
-                        time.sleep(min(remaining, 0.2))
+                    wait(options['interval'])
                 observed('stopped')
                 self.stdout.write('通知处理已停止；已提交状态保留，未提交事务由数据库回滚。')
         except BlockingIOError:
