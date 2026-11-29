@@ -10,6 +10,7 @@ from clinical import record_copies as commands
 from clinical.copy_projection import packet
 from clinical.archive_pdf import FONT,_lock
 from clinical.pdf_jobs import claim, owned_lease, run_batch
+from adc_core.binary_storage import RECORD_COPY_PDF, write_binary
 from adc_core.operational_logging import emit_event
 
 RENDERER='adc.patient-copy.c33b.v1.reportlab4.4.9'
@@ -53,6 +54,7 @@ def _generate_claimed(row, token):
     try:
         pdf=render(content)
         if not pdf.startswith(b'%PDF-'):raise ValueError()
+        binary = write_binary(RECORD_COPY_PDF, pdf)
     except Exception:
         emit_event('command.failed');pdf=None;error='PDF_RENDER_FAILED'
     with transaction.atomic():
@@ -70,7 +72,7 @@ def _generate_claimed(row, token):
         else:
             manifest=dict(contract='adc.record-copy.c33b.v1',request=pk,recipient=current.recipient_id,
                 sources=content['sources'],sha256=hashlib.sha256(pdf).hexdigest(),renderer=RENDERER)
-            RecordCopyFile.objects.create(request=current,pdf=pdf,sha256=manifest['sha256'],manifest=manifest,renderer=RENDERER)
+            RecordCopyFile.objects.create(request=current,sha256=manifest['sha256'],manifest=manifest,renderer=RENDERER,**binary)
             current.state='READY';current.generation_error=''
         current.attempts+=1;current.revision+=1;current.save()
         commands.record(None,current,'GENERATION_'+current.state,uuid.uuid4(),dict(error=error,attempt=current.attempts))

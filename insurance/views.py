@@ -8,6 +8,7 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_GET, require_http_methods
+from adc_core.binary_storage import read_binary
 from adc_core.http_support import EXPECTED_ERRORS, add_error
 from equipment.forms import ExplicitProposalForm
 from insurance import services, selectors
@@ -85,7 +86,12 @@ def catalogue(request, pk):
 @require_GET
 def source_download(request, pk):
     row = get_object_or_404(selectors.catalogues(request.user), pk=pk)
-    response = HttpResponse(bytes(row.original_bytes), content_type='application/msword')
+    from adc_core.storage import StorageError
+    try:
+        payload = read_binary(row)
+    except StorageError:
+        raise Http404 from None
+    response = HttpResponse(payload, content_type='application/msword')
     response['Content-Disposition'] = 'attachment; filename="hunan-oral-policy-2026.doc"'
     return response
 

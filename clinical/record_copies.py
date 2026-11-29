@@ -1,6 +1,6 @@
 """One application, explicit scope and recipient, independent review, authenticated pickup."""
 from datetime import datetime,timedelta
-import hashlib,uuid
+import uuid
 from django.conf import settings
 from django.core import signing
 from django.core.exceptions import PermissionDenied
@@ -10,6 +10,7 @@ from django.views.decorators.debug import sensitive_variables
 from accounts.models import UserAccount,RoleAssignment
 from accounts.policies import require_writable
 from accounts.external_identity import _account_actor
+from adc_core.binary_storage import read_binary
 from adc_core.commands import business_errors
 from adc_core.proposals import workspace_binding
 from adc_core.rules import RuleError
@@ -83,7 +84,7 @@ def recipient(row,actor,*,pickup=False):
         if not review_valid(row):raise RuleError('本次独立审核职责或查阅范围已变化，请联系门店核对。')
 
 
-def items(row):return row.items.select_related('visit__dentist','package__submission','package__archive__encounter__visit').order_by('visit_id')
+def items(row):return row.items.select_related('visit__dentist','package__submission','package__archive__encounter__visit').defer('package__pdf').order_by('visit_id')
 
 
 def review_authority(actor,row,*,lock=False):
@@ -210,7 +211,9 @@ def _validate(actor,row,action,fields,*,locked_reviewer_user_id=None):
     if action=='RETRY':
         if row.state!='FAILED' or not review_valid(row):raise RuleError('请在审核仍有效的生成失败事项上重试。')
         return {}
-    if action=='CLAIM':return dict(file=row.file.pk,sha256=row.file.sha256)
+    if action=='CLAIM':
+        artifact = RecordCopyFile.objects.only('sha256').get(request=row)
+        return dict(file=artifact.pk,sha256=artifact.sha256)
     raise RuleError('未知副本办理动作。')
 
 
@@ -315,7 +318,8 @@ def pickup_token(actor,row,proposal_token):
     p=signing.loads(proposal_token,salt=CONTRACT,max_age=900)
     recipient(row,actor,pickup=True)
     event=RecordCopyEvent.objects.get(request=row,actor=actor,operation_id=p['operation'],action='CLAIM')
-    return signing.dumps(dict(binding=binding(actor),request=row.pk,revision=row.revision,claim=str(event.operation_id),sha256=row.file.sha256),salt=PICKUP)
+    artifact = RecordCopyFile.objects.only('sha256').get(request=row)
+    return signing.dumps(dict(binding=binding(actor),request=row.pk,revision=row.revision,claim=str(event.operation_id),sha256=artifact.sha256),salt=PICKUP)
 
 
 @business_errors
@@ -329,12 +333,12 @@ def pickup(*,actor,token):
     require_copy_write(actor)
     row=RecordCopyRequest.objects.select_for_update(of=('self',)).select_related('patient','clinic').get(pk=peek.pk)
     recipient(row,actor,pickup=True)
-    if row.revision!=p['revision'] or row.file.sha256!=p['sha256']:raise RuleError('领取依据已变化，请重新核对申请。')
+    artifact = RecordCopyFile.objects.defer('pdf').get(request=row)
+    if row.revision!=p['revision'] or artifact.sha256!=p['sha256']:raise RuleError('领取依据已变化，请重新核对申请。')
     RecordCopyEvent.objects.get(request=row,actor=actor,operation_id=p['claim'],action='CLAIM')
-    data=bytes(row.file.pdf)
-    if hashlib.sha256(data).hexdigest()!=row.file.sha256:raise RuleError('固定文件校验异常，请联系门店核对，不返回不完整文件。')
+    data=read_binary(artifact)
     op=uuid.uuid5(uuid.UUID(p['claim']),'server-file-response')
     if not RecordCopyEvent.objects.filter(operation_id=op).exists():
         row.state='DELIVERED';row.save(update_fields=['state'])
-        record(actor,row,'FILE_RESPONSE',op,dict(file=row.file.pk,sha256=row.file.sha256,delivery='SERVER_RESPONSE_PREPARED_NOT_READ_PROOF'))
+        record(actor,row,'FILE_RESPONSE',op,dict(file=artifact.pk,sha256=artifact.sha256,delivery='SERVER_RESPONSE_PREPARED_NOT_READ_PROOF'))
     return row,data

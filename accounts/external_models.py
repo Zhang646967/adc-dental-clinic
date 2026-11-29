@@ -2,6 +2,7 @@
 import uuid
 from django.db import models
 from django.db.models import Q
+from adc_core.binary_storage import PrivateBinaryFields
 
 
 class ExternalIdentity(models.Model):
@@ -80,7 +81,7 @@ class SmsChallenge(models.Model):
             models.CheckConstraint(condition=Q(provider__in=['tencent','demo','cloudbase']),name='sms_known_provider')]
 
 
-class WebLoginTicket(models.Model):
+class WebLoginTicket(PrivateBinaryFields):
     """A public scan ticket requires both fresh WeChat proof and its private browser."""
     id=models.UUIDField(primary_key=True,default=uuid.uuid4,editable=False)
     browser_digest=models.CharField(max_length=64)

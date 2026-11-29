@@ -11,6 +11,7 @@ from accounts.external_identity import _account_actor,_record
 from accounts.external_models import ExternalIdentity,WebLoginTicket
 from accounts.models import UserAccount
 from accounts.patient_auth import digest,writable
+from adc_core.binary_storage import STORAGE_FIELDS, WEB_QR, write_binary
 from adc_core.rules import RuleError
 from workspaces.models import WorkspaceContext
 
@@ -51,18 +52,22 @@ def start(request):
     secret=secrets.token_urlsafe(32)
     row=WebLoginTicket.objects.create(browser_digest=digest('web-qr:'+secret),origin=request.build_absolute_uri('/').rstrip('/'),expires_at=timezone.now()+timedelta(seconds=180))
     request.session['adc_web_qr']=dict(ticket=str(row.pk),secret=secret,user=request.user.pk if request.user.is_authenticated else None,auth=request.user.get_session_auth_hash() if request.user.is_authenticated else '')
-    try:image=auth_providers.mini_login_image(row.pk.hex)
+    try:
+        image = auth_providers.mini_login_image(row.pk.hex)
+        values = write_binary(WEB_QR, image)
     except RuleError:
         WebLoginTicket.objects.filter(pk=row.pk).update(state='REJECTED',decided_at=timezone.now())
         raise
-    row.image=image;row.save(update_fields=['image'])
+    for name, value in values.items():
+        setattr(row, name, value)
+    row.save(update_fields=['image', *STORAGE_FIELDS] if settings.ADC_OBJECT_STORAGE_ENABLED else ['image'])
     return row
 
 
 def browser_ticket(request,value):
     _require_enabled()
     pk=ticket_id(value);binding=_browser(request,pk)
-    row=WebLoginTicket.objects.get(pk=pk,browser_digest=binding)
+    row=WebLoginTicket.objects.defer('image').get(pk=pk,browser_digest=binding)
     return row
 
 

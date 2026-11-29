@@ -6,6 +6,7 @@ from django.core.exceptions import PermissionDenied
 from django.db import connection, transaction
 from django.utils import timezone
 from accounts.models import UserAccount
+from adc_core.binary_storage import INSURANCE_SOURCE, write_binary
 from adc_core.commands import business_errors
 from adc_core.proposals import proposal, read_proposal
 from adc_core.rules import RuleError
@@ -195,8 +196,9 @@ def confirm_preparation(*, actor, proposal_token, confirmed, expected_kind=None,
             effective_on=data['effective_on'], source_url=data['source_url'],
             attachment_url='https://ybj.hunan.gov.cn/ybj/first113541/firstF/f3113607/202603/33945644/files/5040a1c8a594432ba5b99d48463c32b3.docx',
             source_format=data['source_format'], parser_version=data['parser'], source_digest=data['source_sha256'],
-            normalized_digest=data['normalized_sha256'], original_bytes=raw, normalized_rows=data['items'],
-            source_summary={k: data[k] for k in ('physical_rows', 'unique_codes', 'identical_extra_rows', 'class_counts')}, prepared_by=actor)
+            normalized_digest=data['normalized_sha256'], normalized_rows=data['items'],
+            source_summary={k: data[k] for k in ('physical_rows', 'unique_codes', 'identical_extra_rows', 'class_counts')}, prepared_by=actor,
+            **write_binary(INSURANCE_SOURCE, raw))
         PolicyItem.objects.bulk_create([PolicyItem(catalogue=row, **{k: v[k] for k in ('code', 'name', 'unit', 'payment_class', 'pre_self_pay_percent', 'review_state', 'source_rows', 'raw_cells')}) for v in data['items']])
     else:
         if d['clinic'] != b['clinic']:

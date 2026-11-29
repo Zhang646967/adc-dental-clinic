@@ -31,7 +31,7 @@ from scripts.g4_prepare import PRIVATE_LOG_RELAY, inspect_bundle, read_env, work
 from scripts.g4_mac_demo import atomic_text
 from scripts.g4_manifest import source_inventory
 from scripts.recovery_receipts import ReceiptBook, artifact, file_digest, validate_target, validate_restore
-from scripts.recovery_facts import compare, validate as validate_facts, canonical, fingerprint
+from scripts.recovery_facts import VOLATILE_TABLES, compare, validate as validate_facts, canonical, fingerprint
 from scripts.recovery_snapshot import snapshot
 from scripts.recovery_observations import validate as validate_observations, MAX_BYTES as MAX_OBSERVATIONS
 
@@ -413,12 +413,13 @@ class Course:
             temporary = Path(temporary)
             dump = temporary / 'database.dump'
             database_identity = self.database_identity()
+            omit_ephemeral = ''.join(' --exclude-table-data=' + name for name in VOLATILE_TABLES)
             with snapshot(self.reader_command(), self.log) as captured:
                 with dump.open('xb') as stream:
                     os.fchmod(stream.fileno(), 0o600)
                     self.dc('exec', '-T', 'db', 'sh', '-c',
                             'PGPASSWORD="$G4_OWNER_DB_PASSWORD" exec pg_dump -h 127.0.0.1 -U adc_g4_owner '
-                            '-d "$POSTGRES_DB" -Fc --no-owner --no-privileges --snapshot="$1"',
+                            '-d "$POSTGRES_DB" -Fc --no-owner --no-privileges --snapshot="$1"' + omit_ephemeral,
                             'recovery-dump', captured['snapshot'], output_file=stream, timeout=600)
                 atomic_text(temporary / 'facts.json', canonical(captured['facts']).decode() + '\n')
             observations = self.observations()
@@ -592,12 +593,14 @@ class Course:
             if fingerprint(expected) != meta['facts_sha256'] or meta['snapshot_method'] != 'EXPORTED_REPEATABLE_READ':
                 raise ValueError('Recovery facts do not bind an exported snapshot.')
             observations = validate_observations(json.loads((dump.parent / 'observations.json').read_text()))
+        facts_options = ['--legacy'] if expected and expected['v'] == 1 else []
         restore_command = ('PGPASSWORD="$G4_OWNER_DB_PASSWORD" exec pg_restore -h 127.0.0.1 -U adc_g4_owner '
                            '-d "$POSTGRES_DB" --no-owner --no-privileges --single-transaction --exit-on-error')
         if schema_mode == 'migration-built':
             self.dc('--profile', 'maintenance', 'run', '--rm', 'schema', timeout=300)
             code = Path(__file__).with_name('recovery_facts.py').read_text()
-            built = json.loads(run(self.reader_command() + ['python', '-c', code], self.log, timeout=180))['facts']
+            built = json.loads(run(self.reader_command() + ['python', '-c', code] + facts_options,
+                                   self.log, timeout=180))['facts']
             validate_facts(built)
             if ({n: f['schema_sha256'] for n, f in expected['tables'].items()} !=
                     {n: f['schema_sha256'] for n, f in built['tables'].items()}):
@@ -620,7 +623,8 @@ class Course:
         proof = None
         if expected is not None:
             code = Path(__file__).with_name('recovery_facts.py').read_text()
-            actual = json.loads(run(self.reader_command() + ['python', '-c', code], self.log, timeout=180))['facts']
+            actual = json.loads(run(self.reader_command() + ['python', '-c', code] + facts_options,
+                                    self.log, timeout=180))['facts']
             comparison = compare(expected, actual)
             proof = {'v': 1, 'target': target, 'comparison': comparison,
                      'elapsed_ms': round((time.monotonic() - started) * 1000),

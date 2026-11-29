@@ -3,6 +3,7 @@ from django.http import HttpResponse
 from django.urls import reverse
 from django.views.decorators.debug import sensitive_post_parameters
 from accounts import web_login,auth_providers,patient_auth
+from adc_core.binary_storage import read_binary
 from adc_core.rules import RuleError
 from portal.account_access import account_context
 from portal.auth_views import complete_login
@@ -23,7 +24,7 @@ def status(request):return result(request,web_login.describe(web_login.browser_t
 def image(request):
     row=web_login.browser_ticket(request,request.GET.get('ticket'))
     if web_login.describe(row)['state']!='PENDING':raise RuleError('二维码已办理或过期，请重新生成。')
-    raw=bytes(row.image)
+    raw=read_binary(row)
     response=HttpResponse(raw,content_type=auth_providers.mini_image_content_type(raw));response['Cache-Control']='no-store'
     return response
 

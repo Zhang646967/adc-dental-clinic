@@ -39,6 +39,27 @@ DATABASES = {"default": {"ENGINE": "django.db.backends.postgresql", "NAME": os.e
 if not DATABASES["default"]["PASSWORD"]:
     raise ImproperlyConfigured("POSTGRES_PASSWORD must be set; there is no SQLite fallback.")
 CACHES = shared_caches(os.environ.get('ADC_CACHE_URL', ''))
+ADC_OBJECT_STORAGE_ENABLED = env_flag(os.environ, 'ADC_OBJECT_STORAGE_ENABLED')
+ADC_OBJECT_STORAGE_DUAL_WRITE = env_flag(os.environ, 'ADC_OBJECT_STORAGE_DUAL_WRITE', True)
+ADC_OBJECT_STORAGE_BACKEND = os.environ.get('ADC_OBJECT_STORAGE_BACKEND', 'local_private')
+if ADC_OBJECT_STORAGE_BACKEND not in ('local_private', 's3_compatible'):
+    raise ImproperlyConfigured('ADC_OBJECT_STORAGE_BACKEND must name an approved private backend.')
+ADC_OBJECT_STORAGE_ROOT = os.environ.get('ADC_OBJECT_STORAGE_ROOT', str(BASE_DIR.parent / '.adc-private-objects'))
+ADC_OBJECT_STORAGE_ENDPOINT = os.environ.get('ADC_OBJECT_STORAGE_ENDPOINT', '')
+ADC_OBJECT_STORAGE_ALLOWED_HOSTS = tuple(value.strip().lower() for value in
+    os.environ.get('ADC_OBJECT_STORAGE_ALLOWED_HOSTS', '').split(',') if value.strip())
+ADC_OBJECT_STORAGE_PRIVATE_CIDRS = tuple(value.strip() for value in
+    os.environ.get('ADC_OBJECT_STORAGE_PRIVATE_CIDRS', '').split(',') if value.strip())
+ADC_OBJECT_STORAGE_BUCKET = os.environ.get('ADC_OBJECT_STORAGE_BUCKET', '')
+ADC_OBJECT_STORAGE_REGION = os.environ.get('ADC_OBJECT_STORAGE_REGION', 'us-east-1')
+ADC_OBJECT_STORAGE_CA_FILE = os.environ.get('ADC_OBJECT_STORAGE_CA_FILE', '')
+try:
+    ADC_OBJECT_STORAGE_ACCESS_KEY = read_secret('ADC_OBJECT_STORAGE_ACCESS_KEY')
+    ADC_OBJECT_STORAGE_SECRET_KEY = read_secret('ADC_OBJECT_STORAGE_SECRET_KEY')
+    ADC_OBJECT_STORAGE_SESSION_TOKEN = read_secret('ADC_OBJECT_STORAGE_SESSION_TOKEN')
+except ValueError as error:
+    raise ImproperlyConfigured(str(error)) from None
+
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 12}},

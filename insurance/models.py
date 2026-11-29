@@ -2,6 +2,7 @@
 from django.contrib.postgres.constraints import ExclusionConstraint
 from django.contrib.postgres.fields import DateRangeField, RangeOperators
 from django.db import models
+from adc_core.binary_storage import PrivateBinaryFields
 from django.db.models import F, Q, Value
 
 STATES = [('DRAFT', '待独立核对'), ('CONFIRMED', '已核对启用'),
@@ -41,7 +42,7 @@ class ReviewedPreparation(models.Model):
         ]
 
 
-class PolicyCatalogue(ReviewedPreparation):
+class PolicyCatalogue(PrivateBinaryFields, ReviewedPreparation):
     region = models.CharField(max_length=8)
     version_code = models.CharField(max_length=40)
     notice = models.CharField(max_length=120)

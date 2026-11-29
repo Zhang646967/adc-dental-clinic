@@ -3,11 +3,12 @@ from django.core.exceptions import PermissionDenied
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.http import FileResponse,HttpResponse
+from django.http import FileResponse,HttpResponse,Http404
 from django.shortcuts import redirect,get_object_or_404
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET,require_http_methods
 from django.views.decorators.debug import sensitive_post_parameters
+from adc_core.binary_storage import read_binary
 from adc_core.http_support import EXPECTED_ERRORS,add_error
 from adc_core.proposals import read_proposal
 from clinical import archives,archive_corrections,archive_selectors
@@ -120,10 +121,15 @@ def confirm(request,action):
 @never_cache
 @require_GET
 def download(request,pk,manifest=False):
-    row=get_object_or_404(ArchivePackage.objects.select_related('archive__encounter__visit__dentist'),pk=pk)
+    row=get_object_or_404(ArchivePackage.objects.defer('pdf').select_related('archive__encounter__visit__dentist'),pk=pk)
     archive_selectors.authorize_read(request.user,row.archive.encounter.visit)
     if manifest:
         response=HttpResponse(json.dumps(row.manifest,ensure_ascii=False,indent=2),content_type='application/json; charset=utf-8')
         response['Content-Disposition']='attachment; filename="archive-manifest-'+str(row.pk)+'.json"'
         return response
-    return FileResponse(io.BytesIO(bytes(row.pdf)),as_attachment=True,filename='病历归档-第'+str(row.number)+'包.pdf',content_type='application/pdf')
+    from adc_core.storage import StorageError
+    try:
+        payload = read_binary(row)
+    except StorageError:
+        raise Http404 from None
+    return FileResponse(io.BytesIO(payload),as_attachment=True,filename='病历归档-第'+str(row.number)+'包.pdf',content_type='application/pdf')

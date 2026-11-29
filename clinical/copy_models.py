@@ -1,5 +1,6 @@
 """Purpose-specific copies, distinct from appointment and medical decision authority."""
 from django.db import models
+from adc_core.binary_storage import PrivateBinaryFields
 from django.db.models import Q
 
 
@@ -48,7 +49,7 @@ class RecordCopyItem(models.Model):
         constraints=[models.UniqueConstraint(fields=['request','visit'],name='copy_one_visit_scope')]
 
 
-class RecordCopyFile(models.Model):
+class RecordCopyFile(PrivateBinaryFields):
     request=models.OneToOneField(RecordCopyRequest,on_delete=models.PROTECT,related_name='file')
     pdf=models.BinaryField()
     sha256=models.CharField(max_length=64)

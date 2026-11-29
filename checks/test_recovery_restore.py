@@ -1,19 +1,19 @@
 """Adverse restore gates; actual PG/age acceptance is recorded separately."""
 from copy import deepcopy
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
 import unittest
 from unittest.mock import Mock, patch
 
 from checks import test_g4_course as course_tests, test_recovery_receipts as receipt_tests
-from scripts.recovery_facts import METHOD, compare, fingerprint, validate
+from scripts.recovery_facts import LEGACY_METHOD, METHOD, compare, fingerprint, validate
 from scripts.recovery_observations import collect as observe, validate as validate_observations
 from scripts.recovery_receipts import validate_restore, file_digest
 
 
 def facts():
-    return {'v': 1, 'method': METHOD, 'tables': {
+    return {'v': 1, 'method': LEGACY_METHOD, 'tables': {
         'public.finance_statementbatch': {'rows': 4, 'sha256': 'b' * 64, 'schema_sha256': 'c' * 64}}}
 
 
@@ -194,6 +194,33 @@ class IndependentRestoreGateTests(unittest.TestCase):
     def test_bounded_formats_and_booleans_refused(self):
         for value in (facts() | {'v': True}, facts() | {'method': 'repr'}, facts() | {'tables': {}}):
             with self.assertRaises(ValueError): validate(value)
+
+    def test_new_comparison_retains_independent_object_manifest(self):
+        first = facts() | {'v': 2, 'method': METHOD, 'object_manifest': {'references': 2, 'sha256': 'd' * 64}}
+        result = compare(first, deepcopy(first))
+        self.assertEqual(result['object_manifest'], first['object_manifest'])
+        restored = proof(datetime.now(timezone.utc))
+        restored['comparison'] = result
+        validate_restore(restored, 'adc_g4_111111111111')
+        changed = first | {'object_manifest': {'references': 2, 'sha256': 'e' * 64}}
+        with self.assertRaises(ValueError):
+            compare(first, changed)
+        with self.assertRaises(ValueError):
+            validate(first | {'object_manifest': {'references': True, 'sha256': 'd' * 64}})
+        with self.assertRaises(ValueError):
+            validate_restore(restored | {'comparison': {k: v for k, v in result.items()
+                                                         if k != 'object_manifest'}}, 'adc_g4_111111111111')
+
+    def test_current_facts_raise_but_still_bound_the_database_scope(self):
+        table = next(iter(facts()['tables'].values()))
+        scope = {f'public.t_{n}': table for n in range(257)}
+        with self.assertRaises(ValueError):
+            validate(facts() | {'tables': scope})
+        value = {'v': 2, 'method': METHOD, 'tables': scope,
+                 'object_manifest': {'references': 0, 'sha256': 'a' * 64}}
+        self.assertEqual(validate(value), value)
+        with self.assertRaises(ValueError):
+            validate(value | {'tables': {f'public.t_{n}': table for n in range(513)}})
 
     def test_historical_files_are_content_bound_and_missing_is_explicit(self):
         folder = self.root/'history'; (folder/'worker').mkdir(parents=True, mode=0o700)

@@ -1,6 +1,7 @@
 """Retained evidence and reconciliation; never an external funds transfer."""
 import uuid
 from django.db import models
+from adc_core.binary_storage import PrivateBinaryFields
 from django.db.models import Q, F
 
 METHODS = [('CASH','现金'),('CARD','银行卡'),('BANK_TRANSFER','银行转账'),
@@ -56,7 +57,7 @@ class CashEvidenceVersion(models.Model):
             models.CheckConstraint(condition=Q(state='PENDING',reviewed_by__isnull=True,reviewed_at__isnull=True,review_reason='')|
                 (Q(state__in=['APPROVED','REJECTED'],reviewed_by__isnull=False,reviewed_at__isnull=False)&~Q(review_reason='')), name='cash_evidence_review_metadata')]
 
-class StatementBatch(models.Model):
+class StatementBatch(PrivateBinaryFields):
     account = models.ForeignKey(PaymentAccount, on_delete=models.PROTECT)
     created_by = models.ForeignKey('accounts.UserAccount', on_delete=models.PROTECT)
     created_at = models.DateTimeField(auto_now_add=True)

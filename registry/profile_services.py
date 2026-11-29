@@ -10,6 +10,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 from accounts.policies import require_writable
 from workspaces.context import require_active
 from equipment.policies import manager_clinic
+from adc_core.binary_storage import PROFILE_IMAGE, write_binary
 from adc_core.proposals import proposal, read_proposal
 from adc_core.rules import RuleError
 from care.audit import emit
@@ -285,6 +286,7 @@ def upload_media(*, actor, kind, uploaded, alt_text):
     payload=out.getvalue()
     if len(payload)>1024*1024: raise RuleError('图片内容过大，请缩小尺寸后上传。')
     row,_=PublicProfile.objects.get_or_create(**lookup)
-    media=ProfileMedia.objects.create(profile=row,image=payload,digest=sha256(payload).hexdigest(),
-        width=image.width,height=image.height,alt_text=str(alt_text).strip()[:160],uploaded_by=actor)
+    media=ProfileMedia.objects.create(profile=row,digest=sha256(payload).hexdigest(),
+        width=image.width,height=image.height,alt_text=str(alt_text).strip()[:160],uploaded_by=actor,
+        **write_binary(PROFILE_IMAGE, payload))
     return media

@@ -1,5 +1,6 @@
 """Retained medical archive requests, exact packages and reviewed amendments."""
 from django.db import models
+from adc_core.binary_storage import PrivateBinaryFields
 from django.db.models import F, Q
 
 
@@ -53,7 +54,7 @@ class ArchiveSubmission(models.Model):
         indexes = [models.Index(fields=['state', 'submitted_at'], name='archive_generation_queue')]
 
 
-class ArchivePackage(models.Model):
+class ArchivePackage(PrivateBinaryFields):
     archive = models.ForeignKey(ClinicalArchive, on_delete=models.PROTECT, related_name='packages')
     submission = models.OneToOneField(ArchiveSubmission, on_delete=models.PROTECT, related_name='package')
     number = models.PositiveIntegerField()

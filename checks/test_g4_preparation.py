@@ -6,7 +6,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from scripts.g4_prepare import PRIVATE_LOG_RELAY, prepare, inspect_bundle, read_env
+from scripts.g4_prepare import OBJECT_STORE_TARGET, PRIVATE_LOG_RELAY, prepare, inspect_bundle, read_env
 
 
 class G4PreparationTests(unittest.TestCase):
@@ -78,7 +78,7 @@ class G4PreparationTests(unittest.TestCase):
                 self.assertRegex(section, r'(?m)^    restart: on-failure$')
                 self.assertNotIn('on-failure:5', section)
                 for item in ('<<: *app', 'profiles: [writer]', 'stop_grace_period: 30s',
-                             'worker_observation:/app/operations/worker"]', 'command: [python, scripts/g4_worker.py]',
+                             '"worker_observation:/app/operations/worker"', 'command: [python, scripts/g4_worker.py]',
                              'environment: {ADC_WORKER_ROLE: ' + role + '}'):
                     self.assertIn(item, section)
         self.assertIn('cap_drop: [ALL]', app)
@@ -198,11 +198,26 @@ class G4PreparationTests(unittest.TestCase):
             doc['services'][name] = {'environment': runtime, 'image': plan['images']['app']}
         doc['services']['notification-worker']['environment'] = runtime | {'ADC_WORKER_ROLE': 'notifications'}
         doc['services']['pdf-worker']['environment'] = runtime | {'ADC_WORKER_ROLE': 'pdf'}
+        doc['volumes'] = {'private_objects': {'name': plan['project'] + '_private_objects'}}
+        for name in ('web', 'pdf-worker', 'schema'):
+            doc['services'][name]['volumes'] = [
+                {'type': 'volume', 'source': 'private_objects', 'target': OBJECT_STORE_TARGET},
+            ]
         doc['services']['gateway']['ports'] = [{'target': 80, 'published': '80', 'host_ip': '127.0.0.1'},
                                                {'target': 443, 'published': '443', 'host_ip': '127.0.0.1'}]
         rendered = self.folder / 'private/rendered.json'
         rendered.write_text(json.dumps(doc))
         self.assertEqual(inspect_bundle(self.folder, rendered)['configuration_checks'], 'PASS')
+        bad = copy.deepcopy(doc)
+        bad['services']['gateway']['volumes'] = bad['services']['web']['volumes']
+        rendered.write_text(json.dumps(bad))
+        with self.assertRaisesRegex(ValueError, 'limited to writers and recovery'):
+            inspect_bundle(self.folder, rendered)
+        bad = copy.deepcopy(doc)
+        bad['volumes']['private_objects']['name'] = 'foreign_private_objects'
+        rendered.write_text(json.dumps(bad))
+        with self.assertRaisesRegex(ValueError, 'owned by this deployment'):
+            inspect_bundle(self.folder, rendered)
         bad = copy.deepcopy(doc)
         bad['services']['pdf-worker']['environment']['ADC_WORKER_ROLE'] = 'notifications'
         rendered.write_text(json.dumps(bad))
@@ -235,6 +250,7 @@ class G4PreparationTests(unittest.TestCase):
         self.assertIn('127.0.0.1:${G4_HTTP_PORT:', compose)
         self.assertNotIn('pdf-worker:', compose)
         self.assertFalse(plan['split_pdf_worker'])
+        self.assertFalse(plan['object_storage_volume'])
         self.assertNotIn('./tls:', compose)
         self.assertNotIn('}:443', compose)
         nginx = (self.folder / 'nginx.conf').read_text()

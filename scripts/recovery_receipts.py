@@ -134,7 +134,7 @@ def validate_target(target):
 
 
 def validate_restore(proof, source_project):
-    from scripts.recovery_facts import METHOD
+    from scripts.recovery_facts import LEGACY_METHOD, MAX_ROWS, MAX_TABLES, METHOD, validate_objects
     if (not isinstance(proof, dict) or set(proof) != {
             'v', 'target', 'comparison', 'elapsed_ms', 'completed_at'} or
             type(proof['v']) is not int or proof['v'] != 1 or
@@ -145,10 +145,17 @@ def validate_restore(proof, source_project):
         raise ValueError('Restore target must be independent.')
     instant(proof['completed_at'])
     comparison = proof['comparison']
-    if (not isinstance(comparison, dict) or set(comparison) != {'method', 'tables', 'rows', 'facts_sha256'} or
-            comparison['method'] != METHOD or type(comparison['tables']) is not int or
-            not 1 <= comparison['tables'] <= 256 or type(comparison['rows']) is not int or
-            not 0 <= comparison['rows'] <= 256000000 or
+    if not isinstance(comparison, dict) or comparison.get('method') not in (LEGACY_METHOD, METHOD):
+        raise ValueError('Restore comparison proof differs.')
+    legacy = comparison['method'] == LEGACY_METHOD
+    expected = {'method', 'tables', 'rows', 'facts_sha256'}
+    if not legacy:
+        expected.add('object_manifest')
+        validate_objects(comparison.get('object_manifest'))
+    maximum = 256 if legacy else MAX_TABLES
+    if (set(comparison) != expected or type(comparison['tables']) is not int or
+            not 1 <= comparison['tables'] <= maximum or type(comparison['rows']) is not int or
+            not 0 <= comparison['rows'] <= maximum * MAX_ROWS or
             not isinstance(comparison['facts_sha256'], str) or not HEX.fullmatch(comparison['facts_sha256'])):
         raise ValueError('Restore comparison proof differs.')
 

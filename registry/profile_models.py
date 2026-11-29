@@ -4,6 +4,7 @@ The staff directory owns identity; these records never grant clinical authority.
 """
 from django.db import models
 from django.db.models import Q, F
+from adc_core.binary_storage import PrivateBinaryFields
 
 
 class PublicProfile(models.Model):
@@ -37,7 +38,7 @@ class ProfileVersion(models.Model):
         constraints = [models.UniqueConstraint(fields=['profile', 'sequence'], name='profile_version_sequence')]
 
 
-class ProfileMedia(models.Model):
+class ProfileMedia(PrivateBinaryFields):
     profile = models.ForeignKey(PublicProfile, on_delete=models.PROTECT, related_name='images')
     image = models.BinaryField()
     digest = models.CharField(max_length=64)

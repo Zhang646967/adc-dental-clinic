@@ -1,4 +1,6 @@
 """Patient-visible copies use selected frozen clinical sections, never the staff archive package."""
+from adc_core.binary_storage import binary_size
+from clinical.copy_models import RecordCopyFile
 from clinical.archive_display import label,flatten
 from clinical import record_copies as commands
 
@@ -37,6 +39,7 @@ def data(row):
     can_pickup=row.state in ('READY','DELIVERED') and row.pickup_until is not None
     from django.utils import timezone
     expired=bool(row.pickup_until and row.pickup_until<=timezone.now())
+    artifact = RecordCopyFile.objects.defer('pdf').filter(request=row).first()
     return dict(id=row.pk,patient=row.patient.name,clinic=row.clinic.public_contact['name'],kind=row.get_kind_display(),
         recipient=row.recipient_name,purpose=row.purpose,state=row.state,
         status_label='领取期限已到，请联系门店重新核验' if expired and can_pickup else row.get_state_display(),
@@ -45,7 +48,7 @@ def data(row):
         can_resubmit=row.state=='NEED_INFO',can_withdraw=row.state in commands.OPEN,
         items=[dict(visit=i.visit_id,visit_no=i.visit.visit_no,package_number=i.package.number if i.package_id else None,
             kind=i.package.submission.get_kind_display() if i.package_id else '待负责医师完成固定材料',sections=[commands.SECTIONS[k] for k in i.sections]) for i in commands.items(row)],
-        file=dict(sha256=row.file.sha256,bytes=len(row.file.pdf)) if hasattr(row,'file') else None,
+        file=dict(sha256=artifact.sha256,bytes=binary_size(artifact)) if artifact else None,
         history=[dict(action={'SUBMIT':'本人提出申请','REGISTER':'前台登记本用途代理申请','VERIFY':'身份与用途核验',
             'REVIEW':'独立医务审核','RESUBMIT':'补充材料办理说明','WITHDRAW':'申请人撤回','REVOKE':'领取权撤销',
             'GENERATION_READY':'副本已生成','GENERATION_FAILED':'生成失败待处置','RETRY':'明确重试生成',

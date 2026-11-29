@@ -221,8 +221,10 @@ class ProfileTests(ResourceFixture,TransactionTestCase):
         self.assertTrue(response.content.startswith(b'\xff\xd8'))
 
     def test_cannot_publish_another_profiles_media(self):
-        other=PublicProfile.objects.create(clinic=self.a)
-        image=ProfileMedia.objects.create(profile=other,image=b'x',digest='a'*64,width=1,height=1,alt_text='x',uploaded_by=self.manager)
+        image_bytes = BytesIO()
+        Image.new('RGB', (1, 1)).save(image_bytes, format='PNG')
+        image = ps.upload_media(actor=self.manager, kind='clinic',
+            uploaded=SimpleUploadedFile('isolated.png', image_bytes.getvalue()), alt_text='另一门店资料')
         with self.assertRaises(RuleError):self.submit(media_ids=str(image.pk))
 
     def test_public_web_and_native_have_same_profile(self):

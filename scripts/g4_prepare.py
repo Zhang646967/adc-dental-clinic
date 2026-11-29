@@ -23,6 +23,7 @@ MINI_SECRET_TARGET = '/run/adc-wechat/mini-app-secret'
 MINI_SECRET_ENV = 'ADC_WECHAT_MINI_APP_SECRET_FILE'
 MINI_ID_ENV = 'ADC_WECHAT_MINI_APP_ID'
 PRIVATE_LOG_RELAY = 'private-service-logs.sh'
+OBJECT_STORE_TARGET = '/app/private-objects'
 
 
 def worker_services(plan):
@@ -143,6 +144,8 @@ def prepare(output, *, host, source_commit, app_image, db_image, nginx_image,
         runtime['ADC_WECHAT_QR_ENABLED'] = '0'
     if mode == 'teacher_tunnel':
         runtime.update(ADC_RC_SYNTHETIC='1',ADC_TEACHER_TEST_MODE='1',ADC_SMS_PROVIDER='demo')
+    if mode == 'direct_tls':
+        runtime['ADC_OBJECT_STORAGE_ROOT'] = OBJECT_STORE_TARGET
     owner_password = secrets.token_urlsafe(48)
     admin_password = secrets.token_urlsafe(48)
     maintenance = runtime | {
@@ -213,9 +216,8 @@ def prepare(output, *, host, source_commit, app_image, db_image, nginx_image,
                 '    environment:\n'
                 f'      {MINI_ID_ENV}: {wechat_mini_app_id}\n'
                 f'      {MINI_SECRET_ENV}: {MINI_SECRET_TARGET}\n', 1)
-            compose = compose.replace('volumes: ["monitor_observation:/app/operations/monitor:ro"]',
-                'volumes: ["monitor_observation:/app/operations/monitor:ro", '
-                f'"./{MINI_SECRET_FILE}:{MINI_SECRET_TARGET}:ro"]', 1)
+            compose = compose.replace('"monitor_observation:/app/operations/monitor:ro"',
+                f'"monitor_observation:/app/operations/monitor:ro", "./{MINI_SECRET_FILE}:{MINI_SECRET_TARGET}:ro"', 1)
         (output / 'compose.yaml').write_text(compose)
     os.chmod(output / 'init-db.sh', 0o555)
     nginx_template = 'nginx.mac-tunnel.template.conf' if tunnel else 'nginx.template.conf'
@@ -225,6 +227,7 @@ def prepare(output, *, host, source_commit, app_image, db_image, nginx_image,
         'status': 'PREPARED_NOT_DEPLOYED', 'project': project, 'host': checked.host,
         'operations_schema': 1,
         'split_pdf_worker': not tunnel,
+        'object_storage_volume': not tunnel,
         'mode': mode,
         'requested_source_commit': source_commit, 'read_only': not writable,
         'access_mode': access_mode,
@@ -316,6 +319,10 @@ def inspect_bundle(output, rendered=None, *, resume_source=None):
         raise ValueError('Runtime must not receive maintenance credentials/flags or external AI.')
     if (plan.get('split_pdf_worker') is True and plan.get('mode') != 'direct_tls') or 'ADC_WORKER_ROLE' in runtime:
         raise ValueError('Worker roles must be scoped to the reviewed direct services.')
+    object_volume = plan.get('object_storage_volume') is True
+    if object_volume and (plan.get('mode') != 'direct_tls' or
+            any(values.get('ADC_OBJECT_STORAGE_ROOT') != OBJECT_STORE_TARGET for values in (runtime, maintenance))):
+        raise ValueError('The shared object directory must use the private runtime mount.')
     if plan.get('dataset') == 'course-20' and (not writable or runtime.get('ADC_RC_SYNTHETIC') != '1'
             or runtime.get('ADC_PATIENT_AUTH_MODE') != 'live'):
         raise ValueError('Course business data and live authentication must remain separately identified.')
@@ -344,6 +351,19 @@ def inspect_bundle(output, rendered=None, *, resume_source=None):
                 raise ValueError('Unsafe deployment service option.')
             if name != 'gateway' and service.get('ports'):
                 raise ValueError('Only the HTTPS gateway may publish ports.')
+        if object_volume:
+            volume = doc.get('volumes', {}).get('private_objects', {})
+            if volume.get('name') != plan['project'] + '_private_objects' or volume.get('external'):
+                raise ValueError('Use the object volume owned by this deployment.')
+            for name, service in services.items():
+                mounts = [mount for mount in service.get('volumes', []) if mount.get('target') == OBJECT_STORE_TARGET
+                          or mount.get('source') == 'private_objects']
+                expected = {'type': 'volume', 'source': 'private_objects', 'target': OBJECT_STORE_TARGET}
+                if name in {'schema', 'web', 'pdf-worker'}:
+                    if len(mounts) != 1 or any(mounts[0].get(key) != value for key, value in expected.items()) or mounts[0].get('read_only'):
+                        raise ValueError('Private object storage requires the reviewed writer and recovery mounts.')
+                elif mounts:
+                    raise ValueError('The private object volume is limited to writers and recovery.')
         apps = ('web', *workers, *(['operations'] if plan.get('operations_schema') == 1 else []))
         for name in apps:
             expected_env = runtime

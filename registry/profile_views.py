@@ -7,6 +7,7 @@ from django.views.decorators.http import require_GET,require_POST,require_http_m
 from django.views.decorators.cache import never_cache
 from django import forms
 from datetime import datetime,time,timedelta
+from adc_core.binary_storage import read_binary
 from adc_core.http_support import EXPECTED_ERRORS,add_error
 from adc_core.proposals import workspace_binding
 from registry.profile_models import PublicProfile,ProfileVersion,ProfileMedia,DentistClinicAffiliation,ProfileAction
@@ -237,4 +238,9 @@ def media(request,pk):
             DentistClinicAffiliation.objects.filter(clinic_id=ctx.clinic_id,dentist_id=row.profile.dentist_id).exists()):
             workspace_binding(request.user,('MANAGER',));visible=True
     if not visible:raise Http404
-    return HttpResponse(bytes(row.image),content_type='image/jpeg',headers={'Cache-Control':'no-store','ETag':'"'+row.digest+'"'})
+    from adc_core.storage import StorageError
+    try:
+        payload = read_binary(row)
+    except StorageError:
+        raise Http404 from None
+    return HttpResponse(payload,content_type='image/jpeg',headers={'Cache-Control':'no-store','ETag':'"'+row.digest+'"'})
