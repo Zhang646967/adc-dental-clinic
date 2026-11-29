@@ -17,12 +17,64 @@ services:
       timeout: 3s
       retries: 30
   verify:
-    # Only the disposable verification container runs as root to export host evidence.
-    # The course Web/worker image still runs as uid 10001.
+    # This separate image assembles verification sources without changing the
+    # production build or adding any mounts at container runtime.
     user: "0:0"
     build:
       context: .
-      dockerfile: Dockerfile.production
+      additional_contexts:
+        agents: ./.agents
+        checks: ./checks
+        clients: ./clients
+        docs: ./docs
+        historical_evidence: ./evidence_v09a4
+        history: ./history
+        reports: ./课程报告
+        specifications: ./.specify
+        specs: ./specs
+        tests: ./tests
+      dockerfile_inline: |
+        # syntax=docker/dockerfile:1
+        FROM python:3.13-slim
+        ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+        WORKDIR /app
+        COPY requirements.txt requirements-production.txt ./
+        RUN pip install --no-cache-dir -r requirements-production.txt
+        COPY . .
+        RUN --network=none \
+            --mount=type=bind,from=agents,target=/verification/.agents,ro \
+            --mount=type=bind,from=checks,target=/verification/checks,ro \
+            --mount=type=bind,from=clients,target=/verification/clients,ro \
+            --mount=type=bind,from=docs,target=/verification/docs,ro \
+            --mount=type=bind,from=historical_evidence,target=/verification/evidence_v09a4,ro \
+            --mount=type=bind,from=history,target=/verification/history,ro \
+            --mount=type=bind,from=reports,target=/verification/课程报告,ro \
+            --mount=type=bind,from=specifications,target=/verification/.specify,ro \
+            --mount=type=bind,from=specs,target=/verification/specs,ro \
+            --mount=type=bind,from=tests,target=/verification/tests,ro \
+            python - /verification /app <<'PY'
+        import sys
+        from fnmatch import fnmatchcase
+        from pathlib import Path
+        from shutil import copytree
+
+        source, target = map(Path, sys.argv[1:])
+        # Apply the same private/temporary exclusions to the separate contexts.
+        # The named review roots and document types are needed by the manifest.
+        review_only = {p.name for p in source.iterdir()} | {'*.docx', '*.drawio'}
+        protected = [
+            line.rstrip('/') for line in (target / '.dockerignore').read_text().splitlines()
+            if line and not line.startswith('#') and line.rstrip('/') not in review_only
+        ]
+        protected.extend(('.git', 'node_modules', '.DS_Store'))
+
+        def ignored(folder, names):
+            return [name for name in names if (Path(folder) / name).is_symlink()
+                    or any(fnmatchcase(name, pattern) for pattern in protected)]
+
+        for path in source.iterdir():
+            copytree(path, target / path.name, ignore=ignored)
+        PY
     environment:
       DJANGO_SECRET_KEY: synthetic-isolated-verification-key-not-for-use-in-production-2026
       POSTGRES_DB: adc_verify
