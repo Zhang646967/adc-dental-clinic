@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
@@ -73,6 +74,14 @@ def listing(request):
 def create(request, pk):
     scope(request.user, ('FRONT_DESK',))
     invoice = _invoice(request.user, pk)
+    if not settings.ADC_CLINICAL_SYNTHETIC:
+        if request.method == 'POST':
+            raise PermissionDenied('当前仅开放院内医保测算，不执行模拟结算。')
+        try:
+            with reporting_snapshot(): source = quote_source(request.user, pk)['snapshot']
+        except RuleError as exc:
+            return render(request, 'insurance/settlement_form.html', dict(invoice=invoice, blocker=str(exc), estimation=True))
+        return render(request, 'insurance/settlement_form.html', dict(invoice=invoice, source=source, estimation=True))
     if request.method == 'POST' and request.POST.get('action') == 'confirm':
         return _confirm(request, services.confirm_settlement, expected_invoice_id=pk)
     if request.method == 'POST' and request.POST.get('action') != 'preview':

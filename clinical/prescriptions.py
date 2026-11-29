@@ -15,7 +15,7 @@ from clinical.authority import professional_scope, visit_service_id
 from clinical.encounter_models import ClinicalRecordVersion
 from clinical.encounters import history_cursor
 from clinical.locking import lock_clinical_visit
-from clinical.prescription_access import active_duties, pharmacist, prescriber, require_rehearsal
+from clinical.prescription_access import active_duties, pharmacist, prescriber
 from clinical.prescription_models import Prescription, PrescriptionDecision, PrescriptionVersion
 from clinical.prescription_payload import normalize_items, required_text
 from patients.models import Patient
@@ -225,7 +225,6 @@ def _confirm_decision(actor, op, data):
 @transaction.atomic
 @sensitive_variables()
 def confirm(actor, proposal_token, confirmed):
-    require_rehearsal()
     if confirmed is not True:
         raise RuleError('请核对内容并明确确认。')
     payload = read_proposal(actor, CONTRACT, ROLES, proposal_token)

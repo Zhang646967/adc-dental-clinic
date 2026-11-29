@@ -352,5 +352,6 @@ class InsuranceSettlementTests(SettlementFixture,TransactionTestCase):
 
     @override_settings(ADC_CLINICAL_SYNTHETIC=False)
     def test_non_synthetic_write_cannot_activate_local_adapter(self):
-        p=self.request_preview()
+        with override_settings(ADC_CLINICAL_SYNTHETIC=True):
+            p=self.request_preview()
         with self.assertRaises(PermissionDenied): svc.confirm_settlement(actor=self.front,proposal_token=p['proposal_token'],confirmed=True)

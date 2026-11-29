@@ -40,6 +40,7 @@ def _original(row):
 
 
 def prepare_cancellation(*, actor, request_id, simulation_mode, reason):
+    scope(actor, ROLES, simulation=True)
     with reporting_snapshot():
         row = settlements(actor).get(pk=request_id)
         source = _original(row)
@@ -62,7 +63,7 @@ def confirm_cancellation(*, actor, proposal_token, confirmed, expected_request_i
     p = read_proposal(actor, REQUEST, ROLES, proposal_token); d = p['data']
     if expected_request_id is not None and d['request'] != expected_request_id:
         raise RuleError('撤销目标与当前原请求不同。')
-    _people(actor.pk); scope(actor, ROLES, lock=True)
+    _people(actor.pk); scope(actor, ROLES, lock=True, simulation=True)
     prior = _replay(actor, p['operation'])
     if prior:
         return prior, True
@@ -84,6 +85,7 @@ def confirm_cancellation(*, actor, proposal_token, confirmed, expected_request_i
 
 
 def prepare_cancellation_query(*, actor, request_id):
+    scope(actor, ROLES, simulation=True)
     row = settlements(actor).get(pk=request_id)
     if not hasattr(row, 'cancellation') or row.cancellation.state not in ('PROCESSING', 'UNKNOWN'):
         raise RuleError('原撤销已有明确结果，请查看独立核对进度。')
@@ -99,7 +101,7 @@ def confirm_cancellation_query(*, actor, proposal_token, confirmed, expected_req
     p = read_proposal(actor, QUERY, ROLES, proposal_token); d = p['data']
     if expected_request_id is not None and d['request'] != expected_request_id:
         raise RuleError('查询目标与原请求不同。')
-    _people(actor.pk); scope(actor, ROLES, lock=True)
+    _people(actor.pk); scope(actor, ROLES, lock=True, simulation=True)
     prior = _replay(actor, p['operation'])
     if prior:
         return prior, True
@@ -133,7 +135,7 @@ def _reviewable(actor, row, cancel):
 
 
 def prepare_cancellation_review(*, actor, request_id, decision, reason):
-    scope(actor, ('FINANCE',))
+    scope(actor, ('FINANCE',), simulation=True)
     with reporting_snapshot():
         row = settlements(actor).get(pk=request_id)
         if not hasattr(row, 'cancellation'):
@@ -156,7 +158,7 @@ def confirm_cancellation_review(*, actor, proposal_token, confirmed, expected_re
     p = read_proposal(actor, REVIEW, ('FINANCE',), proposal_token); d = p['data']
     if expected_request_id is not None and d['request'] != expected_request_id:
         raise RuleError('核对目标与原结算不同。')
-    _people(actor.pk); scope(actor, ('FINANCE',), lock=True)
+    _people(actor.pk); scope(actor, ('FINANCE',), lock=True, simulation=True)
     prior = _replay(actor, p['operation'])
     if prior:
         return prior, True

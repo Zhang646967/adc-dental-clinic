@@ -352,7 +352,8 @@ class InsurancePreparationTests(InsuranceFixtureMixin, TransactionTestCase):
 
     @override_settings(ADC_CLINICAL_SYNTHETIC=False)
     def test_real_environment_cannot_create_simulation(self):
-        p = services.prepare_catalogue(actor=self.f1)
+        with override_settings(ADC_CLINICAL_SYNTHETIC=True):
+            p = services.prepare_catalogue(actor=self.f1)
         with self.assertRaises(PermissionDenied): self.create(p, self.f1)
 
     def test_preparation_workflow_creates_no_clinical_invoice_or_cash_facts(self):

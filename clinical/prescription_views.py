@@ -17,7 +17,7 @@ from clinical import dispensing
 from clinical.dispensing_views import case_history
 from clinical.encounter_views import clinical_render
 from clinical.form_binding import check_patient_form, patient_form_binding
-from clinical.prescription_access import active_duties, pharmacist, prescriber, require_rehearsal
+from clinical.prescription_access import active_duties, pharmacist, prescriber, require_enabled
 from clinical.prescription_forms import PrescriptionConfirmForm, PrescriptionDecisionForm, PrescriptionForm, PrescriptionItems
 from clinical.prescription_models import Prescription, PrescriptionDecision, PrescriptionDuty, PrescriptionVersion
 from clinical.prescription_payload import catalogue_for
@@ -54,11 +54,11 @@ def _preview(request, data, token, *, visit, version=None):
 @never_cache
 @require_GET
 def review_queue(request):
-    require_rehearsal()
     clinic_id = request.workspace.clinic_id
     if clinic_id is None:
         return select_clinic(request)
-    can_dispense = dispensing.enabled() and active_duties(request.user.pk, PrescriptionDuty.Kind.DISPENSE).filter(clinic_id=clinic_id).exists()
+    require_enabled(clinic_id)
+    can_dispense = dispensing.enabled(clinic_id) and active_duties(request.user.pk, PrescriptionDuty.Kind.DISPENSE).filter(clinic_id=clinic_id).exists()
     if can_dispense and not active_duties(request.user.pk, PrescriptionDuty.Kind.REVIEW).filter(clinic_id=clinic_id).exists():
         return redirect('dispensing_queue')
     pharmacist(request.user, clinic_id)
@@ -80,7 +80,6 @@ def review_queue(request):
 @sensitive_post_parameters()
 @require_http_methods(['GET', 'POST'])
 def visit_prescription(request, pk):
-    require_rehearsal()
     visit = get_object_or_404(Visit.objects.select_related('patient', 'clinic'),
                               pk=pk, dentist_id=request.user.dentist_id)
     prescriber(request.user, visit)
@@ -135,7 +134,6 @@ def visit_prescription(request, pk):
 @sensitive_post_parameters()
 @require_http_methods(['GET', 'POST'])
 def detail(request, pk):
-    require_rehearsal()
     case = _read_case(request, pk)
     versions = list(case.versions.select_related('record__history', 'decision__actor'))
     number = request.GET.get('version')
@@ -174,7 +172,7 @@ def detail(request, pk):
         case=case, visit=case.visit, version=version, versions=versions, current=current,
         confirmed_allergy=cmd.submitted_allergy_snapshot(version) if editable else None,
         pharmacist=is_pharmacist, editable=editable, form=form, history=case_history(version),
-        can_dispense=is_pharmacist and dispensing.enabled() and active_duties(
+        can_dispense=is_pharmacist and dispensing.enabled(case.visit.clinic_id) and active_duties(
             request.user.pk, PrescriptionDuty.Kind.DISPENSE).filter(clinic_id=case.visit.clinic_id).exists(),
         can_revise=current and version.state in cmd.REOPENABLE and case.visit.status == 'CHECKED_IN'
         and case.visit.patient.is_active and not settings.ADC_READ_ONLY,
@@ -186,7 +184,6 @@ def detail(request, pk):
 @sensitive_post_parameters()
 @require_POST
 def confirm(request):
-    require_rehearsal()
     form = PrescriptionConfirmForm(request.POST)
     if form.is_valid():
         try:

@@ -1,5 +1,6 @@
 """Validate a bounded medication list against the current clinic catalogue."""
 from decimal import Decimal, InvalidOperation
+from django.conf import settings
 from adc_core.rules import RuleError
 from clinical.prescription_models import PrescriptionCatalogueItem
 
@@ -7,7 +8,8 @@ MAX_ITEMS = 5
 
 
 def catalogue_for(clinic_id):
-    return PrescriptionCatalogueItem.objects.filter(clinic_id=clinic_id, is_active=True)
+    rows = PrescriptionCatalogueItem.objects.filter(clinic_id=clinic_id, is_active=True)
+    return rows if settings.ADC_CLINICAL_SYNTHETIC else rows.exclude(code__istartswith='C41-SIM-')
 
 
 def required_text(value, label):

@@ -9,7 +9,7 @@ from adc_core.rules import RuleError
 from adc_core.snapshots import reporting_snapshot
 from care.audit import emit
 from care.insurance_facts import lock_insurance_invoice
-from insurance.policies import scope, preparer_active
+from insurance.policies import operational_rows, scope, preparer_active
 from insurance.services import _people, _text
 from insurance.settlement_source import quote_source, authorized_invoice
 from insurance.settlement_rules import checked_split
@@ -24,8 +24,8 @@ ROLES = ('FRONT_DESK', 'FINANCE')
 
 
 def settlements(actor):
-    b = scope(actor, ROLES)
-    qs = SettlementRequest.objects.all()
+    b = scope(actor, ROLES, simulation=True)
+    qs = operational_rows(SettlementRequest.objects, 'invoice__visit__clinic_id')
     return qs.filter(invoice__visit__clinic_id=b['clinic']) if b['role'] == 'FRONT_DESK' else qs
 
 
@@ -59,7 +59,7 @@ def _no_active(invoice_id):
 
 
 def prepare_settlement(*, actor, invoice_id, allocations, simulation_mode, reason):
-    scope(actor, ('FRONT_DESK',))
+    scope(actor, ('FRONT_DESK',), simulation=True)
     with reporting_snapshot():
         source = quote_source(actor, invoice_id)
         _no_active(invoice_id)
@@ -100,7 +100,7 @@ def confirm_settlement(*, actor, proposal_token, confirmed, expected_invoice_id=
     p = read_proposal(actor, REQUEST, ('FRONT_DESK',), proposal_token); d = p['data']
     if expected_invoice_id is not None and d['invoice'] != expected_invoice_id:
         raise RuleError('确认内容与当前账单不同，请回到原账单。')
-    _people(actor.pk); scope(actor, ('FRONT_DESK',), lock=True)
+    _people(actor.pk); scope(actor, ('FRONT_DESK',), lock=True, simulation=True)
     prior = _replay(actor, p['operation'])
     if prior:
         return prior, True
@@ -139,6 +139,7 @@ def confirm_settlement(*, actor, proposal_token, confirmed, expected_invoice_id=
 
 
 def prepare_query(*, actor, request_id):
+    scope(actor, ROLES, simulation=True)
     row = settlements(actor).get(pk=request_id)
     if row.state not in ('PROCESSING', 'UNKNOWN'):
         raise RuleError('原请求已有明确结果，请查看保留结果和复核进度。')
@@ -160,7 +161,7 @@ def confirm_query(*, actor, proposal_token, confirmed, expected_request_id=None)
     p = read_proposal(actor, QUERY, ROLES, proposal_token); d = p['data']
     if expected_request_id is not None and d['request'] != expected_request_id:
         raise RuleError('查询目标与当前请求不同。')
-    _people(actor.pk); scope(actor, ROLES, lock=True)
+    _people(actor.pk); scope(actor, ROLES, lock=True, simulation=True)
     prior = _replay(actor, p['operation'])
     if prior:
         return prior, True
@@ -187,7 +188,7 @@ def _review_source(actor, row, *, lock=False):
 
 
 def prepare_settlement_review(*, actor, request_id, decision, reason):
-    scope(actor, ('FINANCE',))
+    scope(actor, ('FINANCE',), simulation=True)
     with reporting_snapshot():
         row = settlements(actor).get(pk=request_id)
         if row.created_by_id == actor.pk:
@@ -209,7 +210,7 @@ def confirm_settlement_review(*, actor, proposal_token, confirmed, expected_requ
     if expected_request_id is not None and d['request'] != expected_request_id:
         raise RuleError('复核目标与当前请求不同。')
     initial = settlements(actor).get(pk=d['request'])
-    _people(actor.pk, initial.created_by_id); scope(actor, ('FINANCE',), lock=True)
+    _people(actor.pk, initial.created_by_id); scope(actor, ('FINANCE',), lock=True, simulation=True)
     prior = _replay(actor, p['operation'])
     if prior:
         return prior, True

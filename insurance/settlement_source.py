@@ -5,7 +5,7 @@ from care.models import Invoice, CorrectionRequest
 from care.insurance_facts import insurance_bill
 from adc_core.rules import RuleError
 from insurance.models import ClinicArrangement, FeeMapping, PolicyCatalogue
-from insurance.policies import scope
+from insurance.policies import operational_rows, scope
 from insurance.selectors import eligibility_at, mapping_blocker
 from insurance.settlement_rules import source_fund_limit
 
@@ -21,6 +21,7 @@ def authorized_invoice(actor, invoice_id):
         'visit__attended_at', 'visit__clinic__id', 'visit__clinic__is_active',
         'current_record_version__id', 'current_record_version__state', 'current_record_version__outcome',
         'current_record_version__total_amount')
+    invoices = operational_rows(invoices, 'visit__clinic_id')
     if binding['role'] == 'FRONT_DESK':
         invoices = invoices.filter(visit__clinic_id=binding['clinic'])
     return invoices.get(pk=invoice_id)

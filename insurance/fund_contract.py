@@ -1,14 +1,14 @@
 """Insurance-owned claim facts and lock order for finance's fund operations."""
 from django.core.exceptions import ObjectDoesNotExist
 from adc_core.rules import RuleError
-from insurance.policies import scope
+from insurance.policies import operational_rows, scope
 from insurance.settlement_models import SettlementRequest
 
 
 def claims(actor, ids, *, lock=False):
     scope(actor, ('FINANCE',))
     ids = sorted(set(ids))
-    rows = list(SettlementRequest.objects.filter(pk__in=ids).select_related(
+    rows = list(operational_rows(SettlementRequest.objects, 'invoice__visit__clinic_id').filter(pk__in=ids).select_related(
         'invoice__visit', 'arrangement', 'review').order_by('pk'))
     if len(rows) != len(ids):
         raise ObjectDoesNotExist('申报不存在。')

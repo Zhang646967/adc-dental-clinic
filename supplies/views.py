@@ -63,7 +63,6 @@ def _items(request):
 @never_cache
 @require_GET
 def stock_queue(request):
-    require_enabled()
     if request.workspace.clinic_id is None:
         return select_clinic(request)
     today=timezone.localdate()
@@ -142,10 +141,10 @@ def stock_detail(request,pk):
 @never_cache
 @require_GET
 def nursing_queue(request):
-    require_enabled()
     clinic=request.workspace.clinic_id
     if clinic is None:
         return select_clinic(request)
+    require_enabled(clinic)
     kinds=set(duties(request.user.pk).filter(clinic_id=clinic).values_list('kind',flat=True))
     if NursingDuty.Kind.STERILITY in kinds and NursingDuty.Kind.EXECUTE not in kinds:
         return redirect('sterile_packs')

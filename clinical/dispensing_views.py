@@ -29,14 +29,14 @@ ACTIONS = {'QUOTE': '确认本店划价', 'ISSUE': '登记实际发药', 'RETURN
 class ActionForm(forms.Form):
     reason = forms.CharField(label='办理依据', max_length=500, widget=forms.Textarea(attrs={'rows': 2}))
 
-    def __init__(self, *args, kind, rows=(), issues=(), lots=(), **kwargs):
+    def __init__(self, *args, kind, rows=(), issues=(), lots=(), require_lot=False, **kwargs):
         super().__init__(*args, **kwargs)
         if kind == 'ISSUE':
             self.fields['line'] = forms.TypedChoiceField(label='药品条目', coerce=int, choices=[
                 (row.pk, f'{row.name_snapshot} · 尚可发 {row.ordered_quantity-row.issued} {row.unit_snapshot}')
                 for row in rows if row.issued < row.ordered_quantity
             ])
-            if stock_enabled():
+            if require_lot:
                 self.fields['lot'] = forms.TypedChoiceField(label='实际发药批次', coerce=int, choices=[
                     (lot.pk,f'{lot.item.name} · {lot.code} · 可用 {lot.available} {lot.item.unit}') for lot in lots
                 ])
@@ -119,13 +119,15 @@ def detail(request, pk):
                 kinds.extend(['ISSUE', 'STOP'])
         if case.visit.status in ('CHECKED_IN', 'COMPLETED') and issues.exists():
             kinds.append('RETURN')
-    lots=list(lot_choices(rows)) if 'ISSUE' in kinds else []
-    stock_missing='ISSUE' in kinds and stock_enabled() and not lots
+    track_stock = stock_enabled(case.visit.clinic_id)
+    lots=list(lot_choices(case.visit.clinic_id, rows)) if 'ISSUE' in kinds else []
+    stock_missing='ISSUE' in kinds and track_stock and not lots
     if stock_missing:
         kinds.remove('ISSUE')
     posted = request.POST.get('action') if request.method == 'POST' else None
     action_forms = {kind: ActionForm(request.POST if kind == posted else None, prefix=kind.lower(),
-                                    kind=kind, rows=rows, issues=issues if kind == 'RETURN' else (), lots=lots)
+                                    kind=kind, rows=rows, issues=issues if kind == 'RETURN' else (), lots=lots,
+                                    require_lot=track_stock)
                     for kind in kinds}
     error, status = '', 200
     if request.method == 'POST':

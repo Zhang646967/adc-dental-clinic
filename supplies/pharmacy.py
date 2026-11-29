@@ -1,5 +1,6 @@
 """Single transaction bridge from physical pharmacy work to lot evidence."""
 from django.db.models import Sum
+from django.conf import settings
 from django.utils import timezone
 
 from adc_core.rules import RuleError
@@ -8,10 +9,10 @@ from supplies.models import StockItem, StockLot, StockMovement
 from supplies.stock import lot_choices, require_available
 
 
-def choices(lines):
-    if not enabled():
+def choices(clinic_id, lines):
+    if not enabled(clinic_id):
         return StockLot.objects.none()
-    items=StockItem.objects.filter(prescription_item_id__in=[line.item_id for line in lines])
+    items=StockItem.objects.filter(clinic_id=clinic_id, prescription_item_id__in=[line.item_id for line in lines])
     return lot_choices(items).filter(expires_on__gte=timezone.localdate(),recall__isnull=True,available__gt=0)
 
 
@@ -24,8 +25,10 @@ def lot_for(visit, line, kind, quantity, *, lot_id=None, issue=None, lock=False)
         existing=StockMovement.objects.filter(dispense=issue,kind='ISSUE').first()
         if existing is None:
             return None  # Historical untracked issue remains untracked.
+        if not settings.ADC_CLINICAL_SYNTHETIC and not enabled(visit.clinic_id):
+            raise RuleError('本店批次管理已停用，请先核对原批次再办理退药。')
         lots=StockLot.objects.filter(pk=existing.lot_id)
-    elif not enabled():
+    elif not enabled(visit.clinic_id):
         if lot_id:
             raise RuleError('当前门店环境未启用批次管理，请重新核对发药。')
         return None

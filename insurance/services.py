@@ -13,7 +13,7 @@ from care.audit import emit
 from insurance.catalogue_source import load_source, SOURCE_KEY
 from insurance.models import (PolicyCatalogue, PolicyItem, ClinicArrangement, FeeMapping,
                               EligibilityFact, InsuranceEvent, SCHEMES, ELIGIBILITY_STATES)
-from insurance.policies import scope, preparer_active
+from insurance.policies import operational_rows, scope, preparer_active
 from patients.models import Patient
 from patients.selectors import visible_patients
 from registry.models import Clinic, TreatmentType
@@ -243,8 +243,10 @@ def reviewed_subject(actor, kind, pk, *, lock=False):
     if kind == 'catalogue' and b['role'] != 'FINANCE':
         raise PermissionDenied('目录发布由财务独立核对。')
     qs = MODELS[kind].objects
-    if kind != 'catalogue' and b['role'] == 'MANAGER':
-        qs = qs.filter(clinic_id=b['clinic'])
+    if kind != 'catalogue':
+        qs = operational_rows(qs, 'clinic_id')
+        if b['role'] == 'MANAGER':
+            qs = qs.filter(clinic_id=b['clinic'])
     if lock:
         qs = qs.select_for_update()
     return qs.get(pk=pk)

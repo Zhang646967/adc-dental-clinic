@@ -9,8 +9,8 @@ from accounts.models import RoleAssignment, UserAccount
 from accounts.policies import require_writable
 from care.audit import emit
 from clinical.prescription_models import PrescriptionCatalogueItem
+from registry.module_activation import legacy_module_enabled, rehearsal_seed_allowed
 from registry.models import Clinic
-from supplies.access import enabled
 from supplies.models import NursingDuty, StockItem
 
 
@@ -36,7 +36,7 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self,*args,**options):
-        if not enabled():
+        if not legacy_module_enabled('SUPPLIES_NURSING'):
             raise CommandError('须在明确启用批次与护理演练的合成实例操作。')
         clinic=Clinic.objects.filter(clinic_code=options['clinic'],is_active=True).first()
         if clinic is None:
@@ -55,6 +55,8 @@ class Command(BaseCommand):
         require_writable(actor)
         if not RoleAssignment.objects.filter(user=actor,role='SYSADMIN',scope_kind='TECHNICAL',is_active=True).exists():
             raise CommandError('需要有效技术管理授权。')
+        if not rehearsal_seed_allowed(clinic.pk, 'SUPPLIES_NURSING', lock=True):
+            raise CommandError('本店当前运行范围不允许写入合成库存或护理数据。')
         if options['action']=='nurse':
             self._duty(actor,users[options['user']],clinic,options)
             return
@@ -72,7 +74,6 @@ class Command(BaseCommand):
                 if not 1<=len(value)<=limit:
                     raise CommandError(f'{field} 须填写 1 至 {limit} 字。')
                 fields[field]=value
-        Clinic.objects.select_for_update().get(pk=clinic.pk)
         item,created=StockItem.objects.get_or_create(clinic=clinic,code=fields['code'],defaults=fields)
         if any(getattr(item,k)!=v for k,v in fields.items()):
             raise CommandError('本店已有同编号的库存条目，请先核对原记录。')

@@ -18,7 +18,7 @@ def available_roles(user):
     if not user.is_authenticated or not UserAccount.objects.filter(pk=user.pk,is_active=True).exists():
         return []
     roles=set(raw_bindings(user).values_list('role',flat=True))
-    for clinic_role in CLINIC_ROLES:
+    for clinic_role in CLINIC_ROLES.intersection(roles):
         if not authorized_clinics(user, clinic_role).exists():
             roles.discard(clinic_role)
     if not UserAccount.objects.filter(pk=user.pk,dentist__is_active=True).exists():
@@ -35,18 +35,15 @@ def authorized_clinics(user, role):
     clinics = Clinic.objects.filter(is_active=True,pk__in=raw_bindings(user).filter(
         role=role,scope_kind='CLINIC').values('clinic_id')).order_by('clinic_code')
     if role == 'PHARMACIST':
-        from clinical.prescription_access import rehearsal_enabled, active_duties
-        if not rehearsal_enabled():
-            return clinics.none()
-        from clinical.dispensing import enabled
-        duties = active_duties(user.pk, 'REVIEW')
-        if enabled():
-            duties = duties | active_duties(user.pk, 'DISPENSE')
-        clinics = clinics.filter(pk__in=duties.values('clinic_id'))
+        from clinical.prescription_access import active_duties
+        from registry.module_activation import module_enabled_clinic_ids
+        reviews = active_duties(user.pk, 'REVIEW').filter(clinic_id__in=module_enabled_clinic_ids('PRESCRIPTION'))
+        dispensing = active_duties(user.pk, 'DISPENSE').filter(clinic_id__in=module_enabled_clinic_ids('DISPENSING'))
+        clinics = clinics.filter(pk__in=(reviews | dispensing).values('clinic_id'))
     if role == 'NURSE':
-        from supplies.access import duties as nursing_duties, enabled
-        if not enabled():
-            return clinics.none()
+        from registry.module_activation import module_enabled_clinic_ids
+        from supplies.access import duties as nursing_duties
+        clinics = clinics.filter(pk__in=module_enabled_clinic_ids('SUPPLIES_NURSING'))
         clinics = clinics.filter(pk__in=nursing_duties(user.pk).values('clinic_id'))
     return clinics
 

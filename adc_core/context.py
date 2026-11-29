@@ -76,11 +76,15 @@ def navigation(request):
     role=ctx.role if ctx else '';clinic=ctx.clinic if ctx and ctx.clinic_id else None
     choose_clinic=role in CLINIC_ROLES and clinic is None
     items=[] if choose_clinic else NAV.get(role,[])
+    if role in ('FRONT_DESK', 'MANAGER', 'FINANCE', 'HQ') and not choose_clinic:
+        from insurance.policies import estimation_enabled
+        if not estimation_enabled(ctx.clinic_id):
+            items = [(route, label) for route, label in items if route != 'insurance_home']
     if clinic and role in ('MANAGER','PHARMACIST'):
         from supplies.access import enabled as stock_enabled
         from clinical.dispensing import enabled as dispensing_enabled
         from clinical.prescription_access import active_duties
-        if stock_enabled() and (role=='MANAGER' or dispensing_enabled() and
+        if stock_enabled(clinic.pk) and (role=='MANAGER' or dispensing_enabled(clinic.pk) and
                 active_duties(user.pk,'DISPENSE').filter(clinic=clinic).exists()):
             items=items+[('stock_queue','本店库存批次')]
     data={'can_front':has_role(user,'FRONT_DESK'),'can_manage':has_role(user,'MANAGER'),

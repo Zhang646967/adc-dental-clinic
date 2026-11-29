@@ -4,7 +4,7 @@ from django.db.models import Count, Q
 from django.utils import timezone
 from adc_core.rules import RuleError
 from insurance.models import PolicyCatalogue, ClinicArrangement, FeeMapping, EligibilityFact
-from insurance.policies import scope
+from insurance.policies import operational_rows, scope
 from insurance.services import latest_eligibility, _fee_facts
 
 
@@ -48,9 +48,9 @@ def mapping_blocker(row):
 
 def dashboard(actor, *, arrangements_page=1, mappings_page=1):
     b = scope(actor)
-    arrangements = ClinicArrangement.objects.select_related('clinic', 'catalogue').order_by('-pk')
-    mappings = FeeMapping.objects.select_related('clinic', 'treatment_type', 'policy_item__catalogue').order_by('-pk')
-    eligibilities = EligibilityFact.objects.all()
+    arrangements = operational_rows(ClinicArrangement.objects, 'clinic_id').select_related('clinic', 'catalogue').order_by('-pk')
+    mappings = operational_rows(FeeMapping.objects, 'clinic_id').select_related('clinic', 'treatment_type', 'policy_item__catalogue').order_by('-pk')
+    eligibilities = operational_rows(EligibilityFact.objects, 'clinic_id')
     if b['role'] in ('FRONT_DESK', 'MANAGER'):
         arrangements = arrangements.filter(clinic_id=b['clinic'])
         mappings = mappings.filter(clinic_id=b['clinic'])

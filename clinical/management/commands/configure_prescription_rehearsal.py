@@ -8,8 +8,8 @@ from django.utils import timezone
 from accounts.models import RoleAssignment, UserAccount
 from accounts.policies import require_writable
 from care.audit import emit
-from clinical.prescription_access import rehearsal_enabled
 from clinical.prescription_models import PrescriptionCatalogueItem, PrescriptionDuty
+from registry.module_activation import legacy_module_enabled, rehearsal_seed_allowed
 from registry.models import Clinic
 
 
@@ -33,7 +33,7 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, **options):
-        if not rehearsal_enabled():
+        if not legacy_module_enabled('PRESCRIPTION'):
             raise CommandError('须在明确启用处方演练的合成实例操作。')
         clinic = Clinic.objects.filter(clinic_code=options['clinic'], is_active=True).first()
         if clinic is None:
@@ -57,6 +57,8 @@ class Command(BaseCommand):
         if not RoleAssignment.objects.filter(user=operator, role='SYSADMIN', scope_kind='TECHNICAL', is_active=True).exists():
             raise CommandError('操作员需要有效技术管理权限。')
         require_writable(operator)
+        if not rehearsal_seed_allowed(clinic.pk, 'PRESCRIPTION', lock=True):
+            raise CommandError('本店当前运行范围不允许写入处方演练数据。')
         now = timezone.now()
         if options['action']=='dispensing':
             self._configure_dispensing(operator, accounts[options['pharmacist']], clinic, now, options['price'])
@@ -106,8 +108,7 @@ class Command(BaseCommand):
 
 
     def _configure_dispensing(self, operator, user, clinic, now, prices):
-        from clinical.dispensing import enabled
-        if not enabled():
+        if not rehearsal_seed_allowed(clinic.pk, 'DISPENSING', lock=True):
             raise CommandError('须明确启用合成发药演练。')
         if not RoleAssignment.objects.filter(
             user=user, clinic=clinic, role='PHARMACIST', scope_kind='CLINIC', is_active=True,

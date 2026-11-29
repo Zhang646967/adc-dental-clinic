@@ -16,10 +16,11 @@ from adc_core.proposals import proposal, read_proposal
 from adc_core.rules import RuleError
 from care.audit import emit
 from clinical.pharmacy_models import DispenseMovement, PharmacyQuote, PharmacyQuoteLine, PharmacyStop
-from clinical.prescription_access import active_duties, pharmacist, rehearsal_enabled
+from clinical.prescription_access import REHEARSAL_REFERENCES, active_duties, enabled as prescription_enabled, pharmacist
 from clinical.prescription_models import Prescription, PrescriptionDuty
 from clinical.prescription_payload import catalogue_for, required_text
 from clinical.prescriptions import _approval_basis, current_version
+from registry.module_activation import any_clinic_module_enabled, has_production_approval, module_enabled
 from scheduling.coordination import lock_slots
 from scheduling.models import Visit
 
@@ -29,12 +30,14 @@ ISSUE, RETURN = DispenseMovement.Kind
 APPROVAL_LIFETIME = timedelta(hours=24)
 
 
-def enabled():
-    return rehearsal_enabled() and settings.ADC_DISPENSING_REHEARSAL
+def enabled(clinic_id=None):
+    if clinic_id is None:
+        return any_clinic_module_enabled('DISPENSING')
+    return module_enabled(clinic_id, 'DISPENSING')
 
 
 def dispenser(actor, clinic_id, *, lock=False):
-    if not enabled():
+    if not module_enabled(clinic_id, 'DISPENSING'):
         raise Http404('当前门诊环境未开通调配与发药。')
     return pharmacist(actor, clinic_id, kind=PrescriptionDuty.Kind.DISPENSE, lock=lock)
 
@@ -215,13 +218,21 @@ def completion_blocker(visit):
     version = current_version(case) if case else None
     if not version:
         return ''
-    if version.state == 'PENDING' and (rehearsal_enabled() or enabled()):
-        return '处方仍待审方或撤回，请先处理处方。'
+    if version.state == 'PENDING':
+        active = prescription_enabled(visit.clinic_id) or enabled(visit.clinic_id)
+        # Stopping access does not settle an already submitted formal prescription.
+        if active or (
+            not settings.ADC_CLINICAL_SYNTHETIC
+            and has_production_approval(visit.clinic_id, 'PRESCRIPTION')
+            and version.prescriber_duty.reference not in REHEARSAL_REFERENCES
+            and version.clinical_scope.source_kind != 'SYNTHETIC'
+        ):
+            return '处方仍待审方或撤回，请先处理处方。'
     if version.state != 'APPROVED':
         return ''
     approval = version.decision
     quote = PharmacyQuote.objects.filter(approval=approval).first()
-    if not enabled() and not quote:
+    if not enabled(visit.clinic_id) and not quote:
         return ''
     if PharmacyStop.objects.filter(approval=approval).exists():
         return ''
