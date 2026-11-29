@@ -22,6 +22,7 @@ MINI_SECRET_FILE = 'private/wechat-mini-app-secret'
 MINI_SECRET_TARGET = '/run/adc-wechat/mini-app-secret'
 MINI_SECRET_ENV = 'ADC_WECHAT_MINI_APP_SECRET_FILE'
 MINI_ID_ENV = 'ADC_WECHAT_MINI_APP_ID'
+PRIVATE_LOG_RELAY = 'private-service-logs.sh'
 
 
 def read_mini_secret(path, *, mounted=False):
@@ -168,8 +169,12 @@ def prepare(output, *, host, source_commit, app_image, db_image, nginx_image,
         'G4_BIND_IP': bind_ip, 'G4_HTTP_PORT': http_port, 'G4_HTTPS_PORT': https_port,
     })
     templates = ROOT / 'deployment/g4'
-    compose_template = 'compose.mac-tunnel.template.yaml' if mode in ('mac_tunnel','teacher_tunnel') else 'compose.template.yaml'
-    for source, target in [(compose_template, 'compose.yaml'), ('init-db.sh', 'init-db.sh')]:
+    tunnel = mode in ('mac_tunnel', 'teacher_tunnel')
+    compose_template = 'compose.mac-tunnel.template.yaml' if tunnel else 'compose.template.yaml'
+    bundle_files = {compose_template: 'compose.yaml', 'init-db.sh': 'init-db.sh'}
+    if not tunnel:
+        bundle_files[PRIVATE_LOG_RELAY] = PRIVATE_LOG_RELAY
+    for source, target in bundle_files.items():
         (output / target).write_bytes((templates / source).read_bytes())
     if writable:
         compose = (output / 'compose.yaml').read_text()
@@ -184,7 +189,8 @@ def prepare(output, *, host, source_commit, app_image, db_image, nginx_image,
         for service in ('db', 'gateway'):
             compose = compose.replace('  ' + service + ':\n', '  ' + service + ':\n    platform: ' + platform + '\n')
         compose = compose.replace('    profiles: [writer]\n', '')
-        compose = compose.replace('restart: "on-failure:5"', 'restart: unless-stopped')
+        if tunnel:
+            compose = compose.replace('restart: "on-failure:5"', 'restart: unless-stopped')
         if dataset == 'course-20':
             compose = compose.replace('command: [python, manage.py, bootstrap_release_demo]',
                                       'command: [python, manage.py, bootstrap_course_release]')
@@ -208,7 +214,7 @@ def prepare(output, *, host, source_commit, app_image, db_image, nginx_image,
                 f'"./{MINI_SECRET_FILE}:{MINI_SECRET_TARGET}:ro"]', 1)
         (output / 'compose.yaml').write_text(compose)
     os.chmod(output / 'init-db.sh', 0o555)
-    nginx_template = 'nginx.mac-tunnel.template.conf' if mode in ('mac_tunnel','teacher_tunnel') else 'nginx.template.conf'
+    nginx_template = 'nginx.mac-tunnel.template.conf' if tunnel else 'nginx.template.conf'
     nginx = (templates / nginx_template).read_text().replace('__ADC_HOST__', checked.host)
     (output / 'nginx.conf').write_text(nginx)
     plan = {
@@ -226,11 +232,11 @@ def prepare(output, *, host, source_commit, app_image, db_image, nginx_image,
                     'Image revision/architecture inspection', 'Target backup/restore and monitoring',
                     'Target HTTPS/browser/restart/capacity checks'],
         'file_sha256': {name: hashlib.sha256((output / name).read_bytes()).hexdigest()
-                        for name in ('compose.yaml', 'init-db.sh', 'nginx.conf')},
+                        for name in (*bundle_files.values(), 'nginx.conf')},
     }
     if mini_secret is not None:
         plan['wechat_mini_app_id'] = wechat_mini_app_id
-    if mode in ('mac_tunnel','teacher_tunnel'):
+    if tunnel:
         plan['pending'] = ['Live free tunnel and public certificate verification',
                            'Public browser permissions/read-only/CSRF checks',
                            'Private backup/independent restore and service restart checks']
@@ -355,8 +361,9 @@ def inspect_bundle(output, rendered=None, *, resume_source=None):
                        or services['bootstrap']['environment'] != maintenance):
             raise ValueError('Clinic initialization must use its reviewed maintenance environment.')
         worker = services['notification-worker']
-        if writable and (worker.get('profiles') or worker.get('restart') != 'unless-stopped'):
-            raise ValueError('The course writer must start automatically and recover after reboot.')
+        expected_restart = 'on-failure' if PRIVATE_LOG_RELAY in plan['file_sha256'] else 'unless-stopped'
+        if writable and (worker.get('profiles') or worker.get('restart') != expected_restart):
+            raise ValueError('The writer must start with the bundle and match its reviewed restart policy.')
         if writable and any(service.get('platform') != 'linux/' + plan['architecture'] for service in services.values()):
             raise ValueError('All course services must use the reviewed image architecture.')
         ports = services['gateway'].get('ports', [])

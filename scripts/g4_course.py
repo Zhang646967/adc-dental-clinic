@@ -27,7 +27,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from scripts.g4_prepare import inspect_bundle, read_env
+from scripts.g4_prepare import PRIVATE_LOG_RELAY, inspect_bundle, read_env
 from scripts.g4_mac_demo import atomic_text
 from scripts.g4_manifest import source_inventory
 from scripts.recovery_receipts import ReceiptBook, artifact, file_digest, validate_target, validate_restore
@@ -431,6 +431,8 @@ class Course:
                      'database.env': self.bundle / 'private/database.env',
                      'compose.yaml': self.bundle / 'compose.yaml', 'compose.env': self.bundle / 'compose.env',
                      'nginx.conf': self.bundle / 'nginx.conf', 'init-db.sh': self.bundle / 'init-db.sh'}
+            if PRIVATE_LOG_RELAY in self.plan['file_sha256']:
+                files[PRIVATE_LOG_RELAY] = self.bundle / PRIVATE_LOG_RELAY
             for private_name in ('demo-credentials.txt', 'COURSE_ACCESS.md', 'offsite.json'):
                 path = self.bundle / 'private' / private_name
                 if path.exists():
@@ -785,15 +787,17 @@ def decrypt_backup(encrypted, identity, target, log, age='age'):
     # at the bound, instead of allocating an unbounded getmembers() list first.
     with tarfile.open(archive_path, mode='r:') as archive:
         members = []
-        for _ in range(MAX_BACKUP_MEMBERS + 1):
+        has_relay = False
+        while True:
             member = archive.next()
             if member is None:
                 break
             members.append(member)
-        if len(members) > MAX_BACKUP_MEMBERS:
-            raise ValueError('Backup member count exceeds its bound.')
+            has_relay |= member.name == PRIVATE_LOG_RELAY
+            if len(members) > MAX_BACKUP_MEMBERS + has_relay:
+                raise ValueError('Backup member count exceeds its bound.')
         names = [m.name for m in members]
-        if (len(names) != len(set(names)) or len(names) > MAX_BACKUP_MEMBERS or
+        if (len(names) != len(set(names)) or
                 sum(m.size for m in members) > MAX_BACKUP_BYTES + 8 * 1024 * 1024 or
                 any(not m.isfile() or m.size < 0 or m.name != PurePosixPath(m.name).name for m in members) or
                 'archive.json' not in names):
@@ -818,7 +822,7 @@ def decrypt_backup(encrypted, identity, target, log, age='age'):
             raise ValueError('Backup format or provenance differs.')
         if meta['format'] == 2 and not {'facts.json', 'observations.json'} <= set(names):
             raise ValueError('New backups require snapshot facts and operational history.')
-        limits = {'facts.json': 1024 * 1024, 'observations.json': MAX_OBSERVATIONS}
+        limits = {'facts.json': 1024 * 1024, 'observations.json': MAX_OBSERVATIONS, PRIVATE_LOG_RELAY: 32 * 1024}
         if any(m.size > limits[m.name] for m in members if m.name in limits):
             raise ValueError('Recovery comparison material exceeds its bound.')
         for member in members:

@@ -25,7 +25,7 @@ sys.path.insert(0, str(ROOT))
 from scripts.g4_course import (BACKUP_NAME, MAX_BACKUP_BYTES, RECIPIENT, backup_inventory,
                               decrypt_backup, digest, exclusive, private_directory,
                               private_file, prune_backups, run, verify_public_dns)
-from scripts.g4_prepare import MINI_SECRET_FILE, inspect_bundle
+from scripts.g4_prepare import MINI_SECRET_FILE, PRIVATE_LOG_RELAY, inspect_bundle
 from scripts.g4_mac_demo import atomic_text
 from scripts.recovery_receipts import ReceiptBook, artifact, file_digest, instant, age as recovery_age, utc_now, validate_restore, MAX_ARCHIVE
 
@@ -168,7 +168,12 @@ class Remote:
         return artifacts, metadata, recipient
 
     def _publish_files(self):
-        return PUBLISH_FILES + ((MINI_SECRET_FILE,) if self.plan.get('wechat_mini_app_id') else ())
+        files = PUBLISH_FILES
+        if PRIVATE_LOG_RELAY in self.plan.get('file_sha256', {}):
+            files += (PRIVATE_LOG_RELAY,)
+        if self.plan.get('wechat_mini_app_id'):
+            files += (MINI_SECRET_FILE,)
+        return files
 
     def _publish_intent(self, mode):
         return json.dumps({'mode': mode, 'project': self.plan['project'],

@@ -8,17 +8,51 @@ x-app: &app
   security_opt: [no-new-privileges:true]
   cap_drop: [ALL]
   logging: &logs
-    driver: local
+    driver: json-file
     options: {max-size: "10m", max-file: "3"}
 services:
   db:
     image: ${G4_DB_IMAGE:?Pinned PostgreSQL 17 image required}
+    entrypoint: [/bin/sh, /usr/local/bin/adc-private-logs, database]
     env_file: ./private/database.env
     networks: [private]
     volumes:
       - data:/var/lib/postgresql/data
       - ./init-db.sh:/docker-entrypoint-initdb.d/10-adc-g4.sh:ro
-    command: [postgres, -c, log_min_error_statement=panic, -c, log_error_verbosity=terse, -c, log_min_messages=panic]
+      - ./private-service-logs.sh:/usr/local/bin/adc-private-logs:ro
+    command:
+      - docker-entrypoint.sh
+      - postgres
+      - -c
+      - log_min_messages=error
+      - -c
+      - log_min_error_statement=panic
+      - -c
+      - log_error_verbosity=terse
+      - -c
+      - log_lock_waits=on
+      - -c
+      - deadlock_timeout=1s
+      - -c
+      - log_min_duration_statement=-1
+      - -c
+      - log_min_duration_sample=-1
+      - -c
+      - log_statement_sample_rate=0
+      - -c
+      - log_transaction_sample_rate=0
+      - -c
+      - log_parameter_max_length_on_error=0
+      - -c
+      - log_parameter_max_length=0
+      - -c
+      - log_statement=none
+      - -c
+      - log_duration=off
+      - -c
+      - log_destination=stderr
+      - -c
+      - logging_collector=off
     healthcheck:
       test: [CMD-SHELL, "pg_isready -U adc_g4_admin -d adc_rc_demo"]
       interval: 5s
@@ -26,7 +60,7 @@ services:
       retries: 30
     restart: unless-stopped
     stop_grace_period: 30s
-    logging: {driver: none}
+    logging: *logs
   schema:
     <<: *app
     profiles: [maintenance]
@@ -77,8 +111,8 @@ services:
     restart: unless-stopped
     stop_grace_period: 20s
   gateway:
-    entrypoint: [nginx]
-    command: [-g, "daemon off;", -e, /dev/null]
+    entrypoint: [/bin/sh, /usr/local/bin/adc-private-logs, gateway]
+    command: [nginx, -g, "daemon off;", -e, /dev/stderr]
     image: ${G4_NGINX_IMAGE:?Pinned Nginx image required}
     healthcheck:
       test: [CMD, nginx, -t]
@@ -93,6 +127,7 @@ services:
       - "${G4_BIND_IP:?Explicit bind IP}:${G4_HTTPS_PORT:-443}:443"
     volumes:
       - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./private-service-logs.sh:/usr/local/bin/adc-private-logs:ro
       - ./tls:/etc/adc/tls:ro
       - ./acme:/srv/acme:ro
       - static:/srv/adc/static:ro

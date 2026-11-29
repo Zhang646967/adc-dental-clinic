@@ -6,7 +6,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from scripts.g4_prepare import prepare, inspect_bundle, read_env
+from scripts.g4_prepare import PRIVATE_LOG_RELAY, prepare, inspect_bundle, read_env
 
 
 class G4PreparationTests(unittest.TestCase):
@@ -49,7 +49,22 @@ class G4PreparationTests(unittest.TestCase):
         self.assertNotIn('profiles: [writer]', compose)
         self.assertIn('notification-worker:', compose)
         self.assertNotIn('on-failure:5', compose)
+        self.assertIn('restart: on-failure\n', compose)
         self.assertFalse(plan['public_acceptance_executed'])
+
+    def test_direct_logging_relay_is_transferred_and_checksummed(self):
+        from scripts.g4_remote import Remote
+
+        plan = prepare(self.folder, **self.inputs, access_mode='course-writable')
+        relay = self.folder / PRIVATE_LOG_RELAY
+        self.assertIn(PRIVATE_LOG_RELAY, plan['file_sha256'])
+        self.assertTrue(relay.is_file())
+        remote = object.__new__(Remote)
+        remote.plan = plan
+        self.assertIn(PRIVATE_LOG_RELAY, remote._publish_files())
+        relay.write_text(relay.read_text() + '\n# unreviewed change\n')
+        with self.assertRaisesRegex(ValueError, 'Prepared public configuration differs'):
+            inspect_bundle(self.folder)
 
     def test_worker_restart_and_observation_contract(self):
         template = Path(__file__).resolve().parents[1] / 'deployment/g4/compose.template.yaml'
@@ -101,6 +116,8 @@ class G4PreparationTests(unittest.TestCase):
         self.assertEqual(runtime['ADC_RC_SYNTHETIC'],'1');self.assertEqual(runtime['ADC_TEACHER_TEST_MODE'],'1')
         self.assertEqual(runtime['ADC_SMS_PROVIDER'],'demo');self.assertFalse(inspect_bundle(self.folder)['read_only'])
         self.assertEqual(plan['ports'],[18191]);self.assertIn('operations:',(self.folder/'compose.yaml').read_text())
+        self.assertNotIn(PRIVATE_LOG_RELAY, plan['file_sha256'])
+        self.assertFalse((self.folder / PRIVATE_LOG_RELAY).exists())
 
     def test_teacher_trial_cannot_publish_original_local_port(self):
         with self.assertRaises(ValueError):prepare(self.folder,**(self.inputs|dict(host='teacher-course.trycloudflare.com',mode='teacher_tunnel',
