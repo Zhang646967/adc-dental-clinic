@@ -2,6 +2,7 @@ import os
 from pathlib import Path
 from django.core.exceptions import ImproperlyConfigured
 from config.env import load_env, read_secret
+from config.runtime_settings import env_flag, env_int, shared_caches
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 load_env(BASE_DIR / ".env")
@@ -31,9 +32,13 @@ AUTH_USER_MODEL = "accounts.UserAccount"
 DATABASES = {"default": {"ENGINE": "django.db.backends.postgresql", "NAME": os.environ.get("POSTGRES_DB", "adc_local"),
                          "USER": os.environ.get("POSTGRES_USER", "adc_local"), "PASSWORD": os.environ.get("POSTGRES_PASSWORD", ""),
                          "HOST": os.environ.get("DB_HOST", "127.0.0.1"), "PORT": os.environ.get("DB_PORT", "54329"),
-                         "CONN_MAX_AGE": 0, "OPTIONS": {"connect_timeout": 8}}}
+                         "CONN_MAX_AGE": env_int(os.environ, 'ADC_DB_CONN_MAX_AGE', 0),
+                         "CONN_HEALTH_CHECKS": True,
+                         "DISABLE_SERVER_SIDE_CURSORS": env_flag(os.environ, 'ADC_DB_DISABLE_SERVER_SIDE_CURSORS'),
+                         "OPTIONS": {"connect_timeout": 8}}}
 if not DATABASES["default"]["PASSWORD"]:
     raise ImproperlyConfigured("POSTGRES_PASSWORD must be set; there is no SQLite fallback.")
+CACHES = shared_caches(os.environ.get('ADC_CACHE_URL', ''))
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 12}},

@@ -25,6 +25,10 @@ MINI_ID_ENV = 'ADC_WECHAT_MINI_APP_ID'
 PRIVATE_LOG_RELAY = 'private-service-logs.sh'
 
 
+def worker_services(plan):
+    return ('notification-worker', 'pdf-worker') if plan.get('split_pdf_worker') is True else ('notification-worker',)
+
+
 def read_mini_secret(path, *, mounted=False):
     info = path.lstat()
     permissions = stat.S_IMODE(info.st_mode)
@@ -195,7 +199,7 @@ def prepare(output, *, host, source_commit, app_image, db_image, nginx_image,
             compose = compose.replace('command: [python, manage.py, bootstrap_release_demo]',
                                       'command: [python, manage.py, bootstrap_course_release]')
             for service, memory in {'db': '768m', 'schema': '768m', 'bootstrap': '1536m',
-                                    'web': '1536m', 'notification-worker': '256m',
+                                    'web': '1536m', 'notification-worker': '256m', 'pdf-worker': '768m',
                                     'operations': '128m', 'gateway': '128m'}.items():
                 compose = compose.replace('  ' + service + ':\n',
                                           '  ' + service + ':\n    mem_limit: ' + memory + '\n')
@@ -220,6 +224,7 @@ def prepare(output, *, host, source_commit, app_image, db_image, nginx_image,
     plan = {
         'status': 'PREPARED_NOT_DEPLOYED', 'project': project, 'host': checked.host,
         'operations_schema': 1,
+        'split_pdf_worker': not tunnel,
         'mode': mode,
         'requested_source_commit': source_commit, 'read_only': not writable,
         'access_mode': access_mode,
@@ -309,6 +314,8 @@ def inspect_bundle(output, rendered=None, *, resume_source=None):
         raise ValueError('Teacher writes are limited to the separate synthetic trial.')
     if runtime['AI_MODE'] != 'disabled' or runtime.get('ADC_MIGRATION_PASSWORD') or runtime.get('ADC_G4_MAINTENANCE'):
         raise ValueError('Runtime must not receive maintenance credentials/flags or external AI.')
+    if (plan.get('split_pdf_worker') is True and plan.get('mode') != 'direct_tls') or 'ADC_WORKER_ROLE' in runtime:
+        raise ValueError('Worker roles must be scoped to the reviewed direct services.')
     if plan.get('dataset') == 'course-20' and (not writable or runtime.get('ADC_RC_SYNTHETIC') != '1'
             or runtime.get('ADC_PATIENT_AUTH_MODE') != 'live'):
         raise ValueError('Course business data and live authentication must remain separately identified.')
@@ -324,7 +331,8 @@ def inspect_bundle(output, rendered=None, *, resume_source=None):
     if rendered:
         doc = json.loads(Path(rendered).read_text())
         services = doc['services']
-        expected_services = {'db', 'schema', 'bootstrap', 'web', 'notification-worker', 'gateway'}
+        workers = worker_services(plan)
+        expected_services = {'db', 'schema', 'bootstrap', 'web', 'gateway', *workers}
         if plan.get('operations_schema') == 1:
             expected_services.add('operations')
         if set(services) != expected_services:
@@ -336,10 +344,13 @@ def inspect_bundle(output, rendered=None, *, resume_source=None):
                 raise ValueError('Unsafe deployment service option.')
             if name != 'gateway' and service.get('ports'):
                 raise ValueError('Only the HTTPS gateway may publish ports.')
-        for name in (('web', 'notification-worker', 'operations') if plan.get('operations_schema') == 1 else ('web', 'notification-worker')):
+        apps = ('web', *workers, *(['operations'] if plan.get('operations_schema') == 1 else []))
+        for name in apps:
             expected_env = runtime
             if name == 'web' and mini_id is not None:
                 expected_env = runtime | {MINI_ID_ENV: mini_id, MINI_SECRET_ENV: MINI_SECRET_TARGET}
+            if len(workers) == 2 and name in workers:
+                expected_env = runtime | {'ADC_WORKER_ROLE': 'pdf' if name == 'pdf-worker' else 'notifications'}
             if services[name]['environment'] != expected_env or services[name]['image'] != plan['images']['app']:
                 raise ValueError('Runtime service configuration does not match the reviewed bundle.')
         if mini_id is not None:
@@ -360,10 +371,11 @@ def inspect_bundle(output, rendered=None, *, resume_source=None):
         if clinic and (services['bootstrap']['command'] != ['python', 'manage.py', 'initialize_clinic']
                        or services['bootstrap']['environment'] != maintenance):
             raise ValueError('Clinic initialization must use its reviewed maintenance environment.')
-        worker = services['notification-worker']
         expected_restart = 'on-failure' if PRIVATE_LOG_RELAY in plan['file_sha256'] else 'unless-stopped'
-        if writable and (worker.get('profiles') or worker.get('restart') != expected_restart):
-            raise ValueError('The writer must start with the bundle and match its reviewed restart policy.')
+        for name in workers:
+            worker = services[name]
+            if writable and (worker.get('profiles') or worker.get('restart') != expected_restart):
+                raise ValueError('The writer must start with the bundle and match its reviewed restart policy.')
         if writable and any(service.get('platform') != 'linux/' + plan['architecture'] for service in services.values()):
             raise ValueError('All course services must use the reviewed image architecture.')
         ports = services['gateway'].get('ports', [])

@@ -7,17 +7,22 @@ from clinical.archive_models import ClinicalArchive,ArchiveSubmission,ArchivePac
 from clinical.archive_sources import capture,digest,plain
 from clinical import archives,archive_policies as policy
 from clinical.archive_pdf import render,RENDERER
+from clinical.pdf_jobs import claim, owned_lease, run_batch
 from adc_core.operational_logging import emit_event
 
 
-def _finish(submission_id,pdf,render_info,error=''):
-    peek=ArchiveSubmission.objects.select_related('archive__encounter__visit').get(pk=submission_id)
+def _finish(peek, token, pdf, render_info, error=''):
     with transaction.atomic():
         list(UserAccount.objects.select_for_update().filter(pk__in=[peek.submitted_by_id,peek.reviewed_by_id]).order_by('pk'))
         visit,_=archives.lock_source(peek.archive.encounter.visit_id)
         head=ClinicalArchive.objects.select_for_update().get(pk=peek.archive_id)
         row=ArchiveSubmission.objects.select_for_update().get(pk=peek.pk)
-        if row.state!='APPROVED':return dict(id=row.pk,state=row.state,published=False)
+        lease = owned_lease(row, token)
+        if lease is None:
+            return dict(id=row.pk,state=row.state,published=False)
+        if row.state != 'APPROVED' or row.revision != peek.revision:
+            lease.delete()
+            return dict(id=row.pk,state=row.state,published=False)
         if error:
             row.state='FAILED';row.generation_error=error
         else:
@@ -41,24 +46,34 @@ def _finish(submission_id,pdf,render_info,error=''):
         archives.event(None,head,'GENERATION_'+row.state,uuid.uuid5(uuid.NAMESPACE_OID,'archive:'+str(row.pk)+':'+str(row.attempts)),
             submission=row,package=package if row.state=='PUBLISHED' else None,
             snapshot={'state':row.state,'attempt':row.attempts,'error':row.generation_error})
+        lease.delete()
         return dict(id=row.pk,state=row.state,published=row.state=='PUBLISHED')
 
 
-def generate(submission_id):
-    if settings.ADC_READ_ONLY:return dict(id=submission_id,state='READ_ONLY',published=False)
-    row=ArchiveSubmission.objects.select_related('previous_package').get(pk=submission_id)
-    if row.state!='APPROVED':return dict(id=row.pk,state=row.state,published=False)
+def _generate_claimed(row, token):
     try:
         pdf,info=render(row.snapshot,number=row.previous_package.number+1 if row.previous_package_id else 1,
             kind=row.kind,review=row.approval_scope)
     except Exception:
         # PDF exceptions may include clinical text. Retain only a bounded category in operational logs.
         emit_event('command.failed')
-        return _finish(row.pk,None,{},error='PDF_RENDER_FAILED')
-    return _finish(row.pk,pdf,info)
+        return _finish(row, token, None, {}, error='PDF_RENDER_FAILED')
+    return _finish(row, token, pdf, info)
 
 
-def generate_batch(limit=1):
-    if settings.ADC_READ_ONLY:return []
-    ids=list(ArchiveSubmission.objects.filter(state='APPROVED').order_by('reviewed_at','pk').values_list('pk',flat=True)[:limit])
-    return [generate(pk) for pk in ids]
+def _jobs():
+    return ArchiveSubmission.objects.select_related('previous_package', 'archive__encounter')
+
+
+def generate(submission_id):
+    if settings.ADC_READ_ONLY:
+        return dict(id=submission_id, state='READ_ONLY', published=False)
+    claimed = claim(_jobs().filter(pk=submission_id))
+    if claimed is not None:
+        return _generate_claimed(*claimed)
+    state = ArchiveSubmission.objects.values_list('state', flat=True).get(pk=submission_id)
+    return dict(id=submission_id, state=state, published=False)
+
+
+def generate_batch(limit=1, should_stop=None):
+    return run_batch(_jobs(), _generate_claimed, limit=limit, should_stop=should_stop)

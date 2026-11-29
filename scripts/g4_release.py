@@ -11,7 +11,7 @@ import time
 
 from scripts.g4_course import digest, exclusive, private_directory, private_file, run
 from scripts.g4_mac_demo import atomic_text
-from scripts.g4_prepare import pinned_image, read_env
+from scripts.g4_prepare import pinned_image, read_env, worker_services
 
 SHA = re.compile('[0-9a-f]{40}')
 MIGRATIONS = (
@@ -115,7 +115,7 @@ def start_candidate(course):
               'operations_reset', '--confirm-reset-observations', timeout=30)
     course.dc('--profile', 'maintenance', 'run', '--rm', '--no-deps', 'schema',
               'python', 'manage.py', 'collectstatic', '--noinput', timeout=180)
-    course.dc('up', '-d', '--wait', '--wait-timeout', '120', 'web', 'notification-worker', 'operations', timeout=150)
+    course.dc('up', '-d', '--wait', '--wait-timeout', '120', 'web', *worker_services(course.plan), 'operations', timeout=150)
     course.dc('exec', '-T', 'web', 'python', 'manage.py', 'check_runtime_role')
     wait_candidate(course)
     course.dc('up', '-d', '--wait', '--wait-timeout', '30', 'gateway', timeout=45)
@@ -221,7 +221,7 @@ def additive_release(course, *, source, image, old_source, old_image, current, t
     schema_step(course, image, source, new)
     record('MAINTENANCE')
     course.dc('stop', '--timeout', '30', 'gateway', timeout=45)
-    course.dc('stop', '--timeout', '30', 'web', 'notification-worker', 'operations', timeout=90)
+    course.dc('stop', '--timeout', '30', 'web', *worker_services(course.plan), 'operations', timeout=90)
     try:
         if not state.get('backup_sha256'):
             backup = course.backup(recipient_file, age)
@@ -239,7 +239,7 @@ def additive_release(course, *, source, image, old_source, old_image, current, t
         course.plan = update_plan(course.bundle, source, image, controller=source)
         result = start_candidate(course)
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
-        course.dc('stop', '--timeout', '30', 'gateway', 'web', 'notification-worker', 'operations', timeout=90)
+        course.dc('stop', '--timeout', '30', 'gateway', 'web', *worker_services(course.plan), 'operations', timeout=90)
         if state.get('migration_started'):
             record('FAILED_MAINTENANCE_REQUIRED')
         else:
@@ -301,7 +301,7 @@ def change_release(course, *, recipient_file, expected_current, artifacts=None, 
                  'started_at': datetime.now(timezone.utc).isoformat(), 'status': 'MAINTENANCE'}
         atomic_text(state_path, json.dumps(state, indent=2) + '\n')
         course.dc('stop', '--timeout', '30', 'gateway', timeout=45)
-        course.dc('stop', '--timeout', '30', 'web', 'notification-worker', 'operations', timeout=60)
+        course.dc('stop', '--timeout', '30', 'web', *worker_services(course.plan), 'operations', timeout=60)
         try:
             backup = course.backup(recipient_file, age)
             state['backup'] = backup['name']
@@ -321,7 +321,7 @@ def change_release(course, *, recipient_file, expected_current, artifacts=None, 
         except Exception:
             # Revert only image/config identity. Never restore or remove data,
             # even if a request reached the new gateway before a failed check.
-            course.dc('stop', '--timeout', '30', 'gateway', 'web', 'notification-worker', 'operations', timeout=90)
+            course.dc('stop', '--timeout', '30', 'gateway', 'web', *worker_services(course.plan), 'operations', timeout=90)
             course.plan = update_plan(course.bundle, old_source, old_image, history=old_versions)
             try:
                 start_candidate(course)

@@ -168,7 +168,6 @@ def confirm_sms(*,request,challenge,phone,code,purpose,confirmed):
 
 
 @business_errors
-@transaction.atomic
 @sensitive_variables()
 def bind_wechat_phone(*,actor,code,confirmed):
     writable();_account_actor(actor)
@@ -176,5 +175,11 @@ def bind_wechat_phone(*,actor,code,confirmed):
     if not ExternalIdentity.objects.filter(user=actor,provider='WECHAT_MINI',app_id=settings.ADC_WECHAT_MINI_APP_ID).exists():
         raise RuleError('请先登录并绑定当前小程序微信身份，再授权手机号。')
     phone=auth_providers.wechat_phone(code)
-    user=exchange_identity(provider='SMS',app_id=SMS_APP,subject=phone,binding_actor=actor)
-    return _phone_record(user,phone,'WECHAT_PHONE')
+    with transaction.atomic():
+        # Exchange holds the user in its existing identity→account lock order.
+        # The final source/context check therefore also covers a concurrent unlink.
+        user=exchange_identity(provider='SMS',app_id=SMS_APP,subject=phone,binding_actor=actor)
+        _account_actor(actor)
+        if not ExternalIdentity.objects.filter(user=actor,provider='WECHAT_MINI',app_id=settings.ADC_WECHAT_MINI_APP_ID).exists():
+            raise RuleError('小程序微信绑定已变化，请重新登录。')
+        return _phone_record(user,phone,'WECHAT_PHONE')

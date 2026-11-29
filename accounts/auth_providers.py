@@ -11,6 +11,7 @@ from urllib.request import Request,build_opener,HTTPRedirectHandler
 from django.conf import settings
 from django.core.cache import cache
 from django.views.decorators.debug import sensitive_variables
+from adc_core.cache_leases import current_lease, refresh_lease
 from adc_core.rules import RuleError
 
 
@@ -52,16 +53,34 @@ def _request(url,*,data=None,headers=None,error_payload=False):
 
 
 @sensitive_variables()
-def mini_access_token():
-    if not capabilities()['wechat_mini']:raise RuleError('微信小程序登录尚未配置。')
-    key='adc-wechat-token:'+hashlib.sha256((settings.ADC_WECHAT_MINI_APP_ID+settings.ADC_WECHAT_MINI_APP_SECRET).encode()).hexdigest()
-    cached=cache.get(key)
-    if cached:return cached
-    value=_request('https://api.weixin.qq.com/cgi-bin/stable_token',data={'grant_type':'client_credential','appid':settings.ADC_WECHAT_MINI_APP_ID,'secret':settings.ADC_WECHAT_MINI_APP_SECRET,'force_refresh':False})
-    token=value.get('access_token')
-    if value.get('errcode',0)!=0 or not isinstance(token,str) or not token:raise RuleError('微信服务暂不可用，请稍后重试。')
-    cache.set(key,token,max(1,min(int(value.get('expires_in',7200)),7200)-120))
-    return token
+def mini_access_token(*, rejected_token=None):
+    if not capabilities()['wechat_mini']:
+        raise RuleError('微信小程序登录尚未配置。')
+    app_id, app_secret = settings.ADC_WECHAT_MINI_APP_ID, settings.ADC_WECHAT_MINI_APP_SECRET
+    app_scope = hashlib.sha256(app_id.encode()).hexdigest()
+    credential_scope = hashlib.sha256(app_secret.encode()).hexdigest()
+    key = f'adc-wechat-token:{app_scope}:{credential_scope}'
+    cached = cache.get(key)
+    if cached and cached != rejected_token:
+        return cached
+    with refresh_lease(app_scope) as owner:
+        cached = cache.get(key)
+        if cached and cached != rejected_token:
+            return cached
+        if cached:
+            with current_lease(app_scope, owner):
+                cache.delete(key)
+        value = _request('https://api.weixin.qq.com/cgi-bin/stable_token', data={
+            'grant_type': 'client_credential', 'appid': app_id,
+            'secret': app_secret, 'force_refresh': rejected_token is not None,
+        })
+        token, expires_in = value.get('access_token'), value.get('expires_in')
+        if (value.get('errcode', 0) != 0 or not isinstance(token, str) or not 1 <= len(token) <= 4096
+                or type(expires_in) is not int or not 300 < expires_in <= 86400):
+            raise RuleError('微信服务暂不可用，请稍后重试。')
+        with current_lease(app_scope, owner):
+            cache.set(key, token, expires_in - 300)
+        return token
 
 
 @sensitive_variables()
@@ -157,12 +176,15 @@ def wechat_subject(code,kind):
 def wechat_phone(code):
     code=_code(code)
     if not capabilities()['wechat_phone']:raise RuleError('微信手机号授权尚未开通，请使用短信验证绑定。')
-    token=_request('https://api.weixin.qq.com/cgi-bin/stable_token',data={'grant_type':'client_credential','appid':settings.ADC_WECHAT_MINI_APP_ID,'secret':settings.ADC_WECHAT_MINI_APP_SECRET,'force_refresh':False})
-    access=token.get('access_token')
-    if token.get('errcode',0)!=0 or not isinstance(access,str) or not access:
-        raise RuleError('微信手机号服务暂不可用，请稍后重试。')
-    payload=_request('https://api.weixin.qq.com/wxa/business/getuserphonenumber?'+urlencode({'access_token':access}),data={'code':code})
-    info=payload.get('phone_info',{});phone=info.get('purePhoneNumber')
+    token = mini_access_token()
+    endpoint = 'https://api.weixin.qq.com/wxa/business/getuserphonenumber?'
+    payload = _request(endpoint + urlencode({'access_token': token}), data={'code': code}, error_payload=True)
+    if payload.get('errcode') in (40001, 42001):
+        token = mini_access_token(rejected_token=token)
+        payload = _request(endpoint + urlencode({'access_token': token}), data={'code': code}, error_payload=True)
+    info = payload.get('phone_info')
+    info = info if isinstance(info, dict) else {}
+    phone = info.get('purePhoneNumber')
     if payload.get('errcode',0)!=0 or str(info.get('countryCode'))!='86' or not isinstance(phone,str) or not re.fullmatch(r'1[3-9][0-9]{9}',phone):
         raise RuleError('未取得中国大陆手机授权，请重新授权或使用短信验证。')
     return phone

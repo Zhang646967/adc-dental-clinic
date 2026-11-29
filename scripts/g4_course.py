@@ -27,7 +27,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from scripts.g4_prepare import PRIVATE_LOG_RELAY, inspect_bundle, read_env
+from scripts.g4_prepare import PRIVATE_LOG_RELAY, inspect_bundle, read_env, worker_services
 from scripts.g4_mac_demo import atomic_text
 from scripts.g4_manifest import source_inventory
 from scripts.recovery_receipts import ReceiptBook, artifact, file_digest, validate_target, validate_restore
@@ -273,7 +273,8 @@ class Course:
 
     def start_runtime(self):
         self.dc('up', '-d', '--wait', '--wait-timeout', '120',
-                'web', 'notification-worker', 'gateway', *(['operations'] if self.plan.get('operations_schema') == 1 else []), timeout=180)
+                'web', *worker_services(self.plan), 'gateway',
+                *(['operations'] if self.plan.get('operations_schema') == 1 else []), timeout=180)
         if self.dc('exec', '-T', 'web', 'id', '-u').strip() != b'10001':
             raise ValueError('Runtime application must use UID 10001.')
         self.dc('exec', '-T', 'web', 'python', 'manage.py', 'check_runtime_role')
@@ -297,10 +298,10 @@ class Course:
             rows = [json.loads(line) for line in raw.splitlines() if line.strip()]
         if isinstance(rows, dict):
             rows = [rows]
+        runtime = ('db', 'web', *worker_services(self.plan), 'gateway')
         states = {r['Service']: {'state': r.get('State'), 'health': r.get('Health')}
-                  for r in rows if r['Service'] in ('db', 'web', 'notification-worker', 'gateway')}
-        ready = all(states.get(s, {}).get('state') == 'running'
-                    for s in ('db', 'web', 'notification-worker', 'gateway'))
+                  for r in rows if r['Service'] in runtime}
+        ready = all(states.get(s, {}).get('state') == 'running' for s in runtime)
         ready = ready and all(states.get(s, {}).get('health') == 'healthy'
                               for s in ('db', 'web', 'gateway'))
         tls = False

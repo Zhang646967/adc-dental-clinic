@@ -55,7 +55,7 @@ class G4PrivateLoggingTests(unittest.TestCase):
             self.assertIn('./private-service-logs.sh:/usr/local/bin/adc-private-logs:ro', section)
             self.assertIn('logging: *logs', section)
         self.assertRegex(shared, r'logging: &logs\n    driver: json-file\n    options: \{max-size: "10m", max-file: "3"\}')
-        for name in ('web', 'notification-worker', 'operations'):
+        for name in ('web', 'notification-worker', 'pdf-worker', 'operations'):
             self.assertIn('<<: *app', services[name])
             self.assertNotIn('logging:', services[name])
         self.assertIn('logging: {driver: none}', services['bootstrap'])
@@ -63,6 +63,7 @@ class G4PrivateLoggingTests(unittest.TestCase):
         self.assertIn('cap_drop: [ALL]', shared)
         self.assertIn('private: {internal: true}', config)
         self.assertIn('restart: on-failure', services['notification-worker'])
+        self.assertIn('restart: on-failure', services['pdf-worker'])
 
     def test_relay_forwards_only_constant_categories_and_keeps_exit_status(self):
         marker = 'isolated-private-marker'

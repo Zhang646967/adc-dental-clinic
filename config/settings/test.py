@@ -8,6 +8,9 @@ ADC_READ_ONLY = False
 # Non-synthetic settings enforce professional authority even for a new clinic.
 ADC_CLINICAL_SYNTHETIC = True
 ADC_REQUIRE_HIGH_PRIVILEGE_MFA = False
+DATABASES['default']['CONN_MAX_AGE'] = 0
+from config.runtime_settings import postgres_cache
+CACHES = postgres_cache()
 
 # Tests never invoke or spend on a configured external AI provider.
 AI_MODE = "demo"

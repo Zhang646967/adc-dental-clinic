@@ -95,6 +95,16 @@ services:
     stop_grace_period: 30s
   notification-worker:
     <<: *app
+    environment: {ADC_WORKER_ROLE: notifications}
+    volumes: ["worker_observation:/app/operations/worker"]
+    profiles: [writer]
+    depends_on: {web: {condition: service_healthy}}
+    command: [python, scripts/g4_worker.py]
+    restart: on-failure
+    stop_grace_period: 30s
+  pdf-worker:
+    <<: *app
+    environment: {ADC_WORKER_ROLE: pdf}
     volumes: ["worker_observation:/app/operations/worker"]
     profiles: [writer]
     depends_on: {web: {condition: service_healthy}}

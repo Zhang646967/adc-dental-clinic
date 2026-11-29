@@ -92,7 +92,7 @@ class CourseSafetyTests(unittest.TestCase):
         connection.getresponse.return_value.status = 200
         connection.getresponse.return_value.read.return_value = b'{"status":"ok"}'
         running = [{'Service': n, 'State': 'running', 'Health': 'healthy'}
-                   for n in ('db', 'web', 'notification-worker', 'gateway')]
+                   for n in ('db', 'web', 'notification-worker', 'gateway', 'pdf-worker')]
         release = exact
         def dc(*args, **kwargs):
             if args[:2] == ('ps', '--all'):
@@ -119,6 +119,9 @@ class CourseSafetyTests(unittest.TestCase):
                     self.assertEqual(result['status'], 'ORIGIN_READY' if ready else 'DEGRADED')
                     self.assertEqual(result['database_matches_release'], ready)
                     self.assertFalse(result['public_acceptance_executed'])
+            release = exact
+            running.pop()
+            self.assertEqual(course.status()['status'], 'DEGRADED')
 
     def private(self, name, contents=b'synthetic'):
         path = self.root / name

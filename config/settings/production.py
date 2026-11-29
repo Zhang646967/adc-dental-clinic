@@ -34,3 +34,5 @@ SECURE_HSTS_PRELOAD = False
 SECURE_REFERRER_POLICY = 'same-origin'
 DATABASES['default']['OPTIONS']['sslmode'] = _deployment.sslmode
 DATABASES['default']['OPTIONS']['options'] = '-c statement_timeout=15000 -c lock_timeout=5000'
+DATABASES['default']['CONN_MAX_AGE'] = env_int(os.environ, 'ADC_DB_CONN_MAX_AGE', 60)
+# Keep the same validated shared cache selected by base for all Gunicorn workers.

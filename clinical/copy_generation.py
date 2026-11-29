@@ -9,6 +9,7 @@ from clinical.copy_models import RecordCopyRequest,RecordCopyFile
 from clinical import record_copies as commands
 from clinical.copy_projection import packet
 from clinical.archive_pdf import FONT,_lock
+from clinical.pdf_jobs import claim, owned_lease, run_batch
 from adc_core.operational_logging import emit_event
 
 RENDERER='adc.patient-copy.c33b.v1.reportlab4.4.9'
@@ -46,10 +47,8 @@ def render(content):
     return out.getvalue()
 
 
-def generate(pk):
-    if settings.ADC_READ_ONLY:return dict(id=pk,state='READ_ONLY',published=False)
-    row=RecordCopyRequest.objects.select_related('patient','clinic').get(pk=pk)
-    if row.state!='APPROVED':return dict(id=pk,state=row.state,published=False)
+def _generate_claimed(row, token):
+    pk = row.pk
     revision=row.revision;content=packet(row);error=''
     try:
         pdf=render(content)
@@ -59,7 +58,12 @@ def generate(pk):
     with transaction.atomic():
         list(UserAccount.objects.select_for_update().filter(pk__in=sorted({row.recipient_id,row.reviewed_by_id})).order_by('pk'))
         current=RecordCopyRequest.objects.select_for_update(of=('self',)).select_related('patient','clinic').get(pk=pk)
-        if current.state!='APPROVED' or current.revision!=revision:return dict(id=pk,state=current.state,published=False)
+        lease = owned_lease(current, token)
+        if lease is None:
+            return dict(id=pk,state=current.state,published=False)
+        if current.state != 'APPROVED' or current.revision != revision:
+            lease.delete()
+            return dict(id=pk,state=current.state,published=False)
         if not commands.review_valid(current) or commands.identity(current)!=current.identity_snapshot or current.pickup_until<=timezone.now() or commands.source_stamp(current)!=current.approval['sources']:
             error='IDENTITY_SCOPE_OR_REVIEW_CHANGED'
         if error:current.state='FAILED';current.generation_error=error
@@ -70,9 +74,23 @@ def generate(pk):
             current.state='READY';current.generation_error=''
         current.attempts+=1;current.revision+=1;current.save()
         commands.record(None,current,'GENERATION_'+current.state,uuid.uuid4(),dict(error=error,attempt=current.attempts))
+        lease.delete()
         return dict(id=pk,state=current.state,published=current.state=='READY')
 
 
-def generate_batch(limit=1):
-    ids=list(RecordCopyRequest.objects.filter(state='APPROVED').order_by('reviewed_at','pk').values_list('pk',flat=True)[:limit])
-    return [generate(pk) for pk in ids]
+def _jobs():
+    return RecordCopyRequest.objects.select_related('patient', 'clinic')
+
+
+def generate(pk):
+    if settings.ADC_READ_ONLY:
+        return dict(id=pk, state='READ_ONLY', published=False)
+    claimed = claim(_jobs().filter(pk=pk))
+    if claimed is not None:
+        return _generate_claimed(*claimed)
+    state = RecordCopyRequest.objects.values_list('state', flat=True).get(pk=pk)
+    return dict(id=pk, state=state, published=False)
+
+
+def generate_batch(limit=1, should_stop=None):
+    return run_batch(_jobs(), _generate_claimed, limit=limit, should_stop=should_stop)

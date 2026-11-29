@@ -48,6 +48,8 @@ class G4PreparationTests(unittest.TestCase):
         compose = (self.folder / 'compose.yaml').read_text()
         self.assertNotIn('profiles: [writer]', compose)
         self.assertIn('notification-worker:', compose)
+        self.assertIn('pdf-worker:', compose)
+        self.assertTrue(plan['split_pdf_worker'])
         self.assertNotIn('on-failure:5', compose)
         self.assertIn('restart: on-failure\n', compose)
         self.assertFalse(plan['public_acceptance_executed'])
@@ -69,12 +71,16 @@ class G4PreparationTests(unittest.TestCase):
     def test_worker_restart_and_observation_contract(self):
         template = Path(__file__).resolve().parents[1] / 'deployment/g4/compose.template.yaml'
         app, services = template.read_text(encoding='utf-8').split('\nservices:\n', 1)
-        worker, observer = services.split('\n  notification-worker:\n', 1)[1].split('\n  operations:\n', 1)
-        self.assertRegex(worker, r'(?m)^    restart: on-failure$')
-        self.assertNotIn('on-failure:5', worker)
-        for item in ('<<: *app', 'profiles: [writer]', 'stop_grace_period: 30s',
-                     'worker_observation:/app/operations/worker"]', 'command: [python, scripts/g4_worker.py]'):
-            self.assertIn(item, worker)
+        workers, observer = services.split('\n  notification-worker:\n', 1)[1].split('\n  operations:\n', 1)
+        notification, pdf = workers.split('\n  pdf-worker:\n', 1)
+        for section, role in ((notification, 'notifications'), (pdf, 'pdf')):
+            with self.subTest(role=role):
+                self.assertRegex(section, r'(?m)^    restart: on-failure$')
+                self.assertNotIn('on-failure:5', section)
+                for item in ('<<: *app', 'profiles: [writer]', 'stop_grace_period: 30s',
+                             'worker_observation:/app/operations/worker"]', 'command: [python, scripts/g4_worker.py]',
+                             'environment: {ADC_WORKER_ROLE: ' + role + '}'):
+                    self.assertIn(item, section)
         self.assertIn('cap_drop: [ALL]', app)
         self.assertIn('security_opt: [no-new-privileges:true]', app)
         self.assertIn('worker_observation:/app/operations/worker:ro', observer)
@@ -186,15 +192,22 @@ class G4PreparationTests(unittest.TestCase):
     def test_rendered_public_database_port_refused(self):
         plan = prepare(self.folder, **self.inputs)
         runtime = read_env(self.folder / 'private/runtime.env')
-        doc = {'services': {name: {} for name in ('db', 'schema', 'bootstrap', 'web', 'notification-worker', 'gateway', 'operations')},
+        doc = {'services': {name: {} for name in ('db', 'schema', 'bootstrap', 'web', 'notification-worker', 'pdf-worker', 'gateway', 'operations')},
                'networks': {'private': {'internal': True}, 'edge': {}}}
-        for name in ('web', 'notification-worker', 'operations'):
+        for name in ('web', 'notification-worker', 'pdf-worker', 'operations'):
             doc['services'][name] = {'environment': runtime, 'image': plan['images']['app']}
+        doc['services']['notification-worker']['environment'] = runtime | {'ADC_WORKER_ROLE': 'notifications'}
+        doc['services']['pdf-worker']['environment'] = runtime | {'ADC_WORKER_ROLE': 'pdf'}
         doc['services']['gateway']['ports'] = [{'target': 80, 'published': '80', 'host_ip': '127.0.0.1'},
                                                {'target': 443, 'published': '443', 'host_ip': '127.0.0.1'}]
         rendered = self.folder / 'private/rendered.json'
         rendered.write_text(json.dumps(doc))
         self.assertEqual(inspect_bundle(self.folder, rendered)['configuration_checks'], 'PASS')
+        bad = copy.deepcopy(doc)
+        bad['services']['pdf-worker']['environment']['ADC_WORKER_ROLE'] = 'notifications'
+        rendered.write_text(json.dumps(bad))
+        with self.assertRaisesRegex(ValueError, 'Runtime service'):
+            inspect_bundle(self.folder, rendered)
         bad = copy.deepcopy(doc)
         bad['services']['db']['ports'] = [{'target': 5432, 'published': '5432'}]
         rendered.write_text(json.dumps(bad))
@@ -208,7 +221,7 @@ class G4PreparationTests(unittest.TestCase):
     def test_rendered_external_network_refused(self):
         prepare(self.folder, **self.inputs)
         rendered = self.folder / 'private/rendered.json'
-        doc = {'services': {name: {} for name in ('db', 'schema', 'bootstrap', 'web', 'notification-worker', 'gateway', 'operations')},
+        doc = {'services': {name: {} for name in ('db', 'schema', 'bootstrap', 'web', 'notification-worker', 'pdf-worker', 'gateway', 'operations')},
                'networks': {'private': {'internal': True, 'external': True}}}
         rendered.write_text(json.dumps(doc))
         with self.assertRaises(ValueError):
@@ -220,6 +233,8 @@ class G4PreparationTests(unittest.TestCase):
         self.assertEqual(plan['ports'], [18020])
         compose = (self.folder / 'compose.yaml').read_text()
         self.assertIn('127.0.0.1:${G4_HTTP_PORT:', compose)
+        self.assertNotIn('pdf-worker:', compose)
+        self.assertFalse(plan['split_pdf_worker'])
         self.assertNotIn('./tls:', compose)
         self.assertNotIn('}:443', compose)
         nginx = (self.folder / 'nginx.conf').read_text()

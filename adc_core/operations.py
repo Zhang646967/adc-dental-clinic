@@ -68,9 +68,12 @@ def verify_record(value, expected, kind):
 
 
 class Heartbeat:
-    def __init__(self, directory, target):
+    def __init__(self, directory, target, *, role='all'):
+        if role not in ('all', 'notifications', 'pdf'):
+            raise ValueError('Invalid worker observation role.')
         self.store = PrivateStore(directory)
         self.target = target
+        self.role = role
         self.run = uuid4().hex
         self.sequence = 0
         self.last_success = None
@@ -85,9 +88,14 @@ class Heartbeat:
             if delivered:
                 self.last_delivery = now
         self.sequence += 1
-        self.store.write('heartbeat.json', {'v': 1, 'kind': 'worker', 'identity': self.target,
+        record = {'v': 1, 'kind': 'worker', 'identity': self.target,
             'at': now, 'run': self.run, 'sequence': self.sequence, 'phase': phase,
-            'last_success': self.last_success, 'last_delivery': self.last_delivery})
+            'last_success': self.last_success, 'last_delivery': self.last_delivery}
+        if self.role in ('all', 'notifications'):
+            # Preserve the schema and path consumed by the existing observer.
+            self.store.write('heartbeat.json', record)
+        if self.role != 'all':
+            self.store.write(f'heartbeat-{self.role}.json', {**record, 'role': self.role})
 
 
 def worker_condition(record, target, now):

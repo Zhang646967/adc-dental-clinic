@@ -1,7 +1,7 @@
 """Patient-copy scope, independent review, immutable files and PostgreSQL races."""
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
-from threading import Barrier
+from threading import Barrier, Event
 from unittest.mock import patch
 import hashlib,uuid
 from django.core.exceptions import PermissionDenied
@@ -181,17 +181,29 @@ class RecordCopyTests(CopyFixture,TransactionTestCase):
             with self.assertRaises(DatabaseError),transaction.atomic():action()
 
     def test_concurrent_generation_publishes_one_file(self):
-        row=self.approved();barrier=Barrier(2)
+        row = self.approved()
+        rendering, resume = Event(), Event()
         original=gen.render
         def render(content):
-            barrier.wait();return original(content)
+            rendering.set()
+            if not resume.wait(10):
+                raise TimeoutError('Concurrent generation did not return.')
+            return original(content)
         def worker():
             close_old_connections()
             try:return gen.generate(row.pk)
             finally:close_old_connections()
-        with patch('clinical.copy_generation.render',side_effect=render):
-            with ThreadPoolExecutor(max_workers=2) as pool:results=list(pool.map(lambda _:worker(),range(2)))
-        self.assertEqual(RecordCopyFile.objects.count(),1);self.assertEqual(sum(x['published'] for x in results),1)
+        with patch('clinical.copy_generation.render', side_effect=render) as renderer:
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                first = pool.submit(worker)
+                try:
+                    self.assertTrue(rendering.wait(10))
+                    self.assertFalse(pool.submit(worker).result(timeout=5)['published'])
+                finally:
+                    resume.set()
+                self.assertTrue(first.result(timeout=10)['published'])
+            renderer.assert_called_once()
+        self.assertEqual(RecordCopyFile.objects.count(), 1)
 
     def test_http_account_token_is_required_and_front_has_no_pdf_access(self):
         row=self.ready_copy();client=WorkspaceClient();client.force_login(self.patient_user)

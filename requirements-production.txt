@@ -1,3 +1,4 @@
 # Candidate dependency selection; not an installed lock or vulnerability attestation.
 -r requirements.txt
 gunicorn==26.2.0
+redis==8.2.0

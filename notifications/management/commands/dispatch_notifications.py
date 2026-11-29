@@ -1,4 +1,4 @@
-"""Local inbox-only worker. Log aggregate status, never raw DB errors or targets."""
+"""Process owned local queues and log only aggregate status."""
 import json
 import signal
 import threading
@@ -19,11 +19,12 @@ class StopWaiting(Exception):
 
 
 class Command(BaseCommand):
-    help='派发已经提交的任务站内通知；不发送外部消息，不处理预约。'
+    help='派发已提交的站内通知，或生成已审核的归档和副本 PDF。'
     def add_arguments(self, parser):
         parser.add_argument('--batch-size',type=int,default=25)
         parser.add_argument('--watch',action='store_true')
         parser.add_argument('--interval',type=int,default=5)
+        parser.add_argument('--role', choices=('notifications', 'pdf', 'all'), default='all')
     def handle(self,*args,**options):
         if settings.ADC_READ_ONLY:
             raise CommandError('只读模式拒绝后台通知写入。')
@@ -33,6 +34,7 @@ class Command(BaseCommand):
             raise CommandError('轮询间隔限定为2到300秒。')
         if options['watch'] and threading.current_thread() is not threading.main_thread():
             raise CommandError('持续通知处理必须在独立进程的主线程中运行。')
+        role = options['role']
         stopping = False
         waiting = False
         idle = threading.Event()
@@ -41,7 +43,8 @@ class Command(BaseCommand):
         heartbeat = None
         if os.environ.get('ADC_OPERATIONS_INSTANCE'):
             try:
-                heartbeat = Heartbeat(os.environ.get('ADC_WORKER_DIRECTORY', '/app/operations/worker'), identity())
+                heartbeat = Heartbeat(os.environ.get('ADC_WORKER_DIRECTORY', '/app/operations/worker'),
+                                      identity(), role=role)
             except (OSError, ValueError):
                 # Optional diagnostics must not alter notification transactions.
                 emit_event('operations.heartbeat_failed')
@@ -75,10 +78,10 @@ class Command(BaseCommand):
                 for signum in (signal.SIGTERM, signal.SIGINT):
                     previous_handlers[signum] = signal.getsignal(signum)
                     signal.signal(signum, request_stop)
-            # A configured instance has one heartbeat writer. Existing unconfigured
-            # workers retain their original SKIP LOCKED dispatch behavior.
+            # The legacy notification observation has one writer. PDF pulses
+            # publish atomically without excluding workers from the same queue.
             with ExitStack() as lease:
-                if heartbeat:
+                if heartbeat and role != 'pdf':
                     try:
                         lease.enter_context(heartbeat.store.lock('worker.lock'))
                     except BlockingIOError:
@@ -91,13 +94,23 @@ class Command(BaseCommand):
                     observed('polling')
                     try:
                         close_old_connections()
-                        results=dispatch_batch(options['batch_size'], should_stop=lambda: stopping)
-                        if options['watch'] and not stopping:
+                        results, pdf_results = [], []
+                        if role != 'pdf':
+                            results = dispatch_batch(options['batch_size'], should_stop=lambda: stopping)
+                        if role == 'pdf' and not stopping:
                             from clinical.archive_generation import generate_batch
-                            generate_batch(limit=1)
-                        if options['watch'] and not stopping:
                             from clinical.copy_generation import generate_batch as generate_copies
-                            generate_copies(limit=1)
+                            pdf_results.extend(generate_batch(limit=options['batch_size'], should_stop=lambda: stopping))
+                            if not stopping:
+                                pdf_results.extend(generate_copies(limit=options['batch_size'], should_stop=lambda: stopping))
+                        elif role == 'all':
+                            # Preserve the combined legacy watch and one-shot behavior.
+                            if options['watch'] and not stopping:
+                                from clinical.archive_generation import generate_batch
+                                generate_batch(limit=1)
+                            if options['watch'] and not stopping:
+                                from clinical.copy_generation import generate_batch as generate_copies
+                                generate_copies(limit=1)
                     except (DatabaseError, InterfaceError, PermissionDenied, RuntimeError) as error:
                         if options['watch'] and isinstance(error, (OperationalError, InterfaceError)):
                             close_old_connections()
@@ -115,22 +128,31 @@ class Command(BaseCommand):
                         observed('failed')
                         if isinstance(error, (InterfaceError, ProgrammingError, RuntimeError)):
                             raise
-                        raise CommandError('通知处理停止：数据库或运行策略不可用；没有宣称派发成功。') from None
+                        raise CommandError('队列处理停止：数据库或运行策略不可用；没有确认处理成功。') from None
                     failures = 0
                     observed('success', delivered=any(r['state']=='DELIVERED' and r['delivered'] for r in results))
-                    counts={s:sum(r['state']==s for r in results) for s in ('PENDING','DELIVERED','NO_RECIPIENTS','FAILED')}
-                    self.stdout.write(json.dumps({'processed':len(results),'outcomes':counts}))
+                    if role == 'pdf':
+                        failed = sum(row['state'] in ('FAILED', 'STALE') for row in pdf_results)
+                        self.stdout.write(json.dumps({
+                            'role': role, 'processed': len(pdf_results),
+                            'published': sum(row['published'] for row in pdf_results), 'failed': failed,
+                        }))
+                    else:
+                        counts = {s: sum(r['state']==s for r in results)
+                                  for s in ('PENDING','DELIVERED','NO_RECIPIENTS','FAILED')}
+                        self.stdout.write(json.dumps({'processed':len(results), 'outcomes':counts}))
+                        failed = counts['FAILED'] + counts['PENDING']
                     if not options['watch']:
-                        if counts['FAILED'] or counts['PENDING']:
-                            raise CommandError('本轮存在失败或重试项，请核对派发状态。')
+                        if failed:
+                            raise CommandError('本轮存在失败或重试项，请核对队列状态。')
                         return
                     wait(options['interval'])
                 observed('stopped')
-                self.stdout.write('通知处理已停止；已提交状态保留，未提交事务由数据库回滚。')
+                self.stdout.write('队列处理已停止。已提交状态保留，未提交事务由数据库回滚。')
         except BlockingIOError:
             raise CommandError('该实例已有通知心跳写入者；未启动第二个写入者。') from None
         except KeyboardInterrupt:
-            self.stdout.write('通知处理已停止；已提交状态保留，未提交事务由数据库回滚。')
+            self.stdout.write('队列处理已停止。已提交状态保留，未提交事务由数据库回滚。')
         finally:
             for signum, handler in previous_handlers.items():
                 signal.signal(signum, handler)

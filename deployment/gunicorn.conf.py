@@ -1,7 +1,12 @@
 """Candidate WSGI settings. Listener must remain on the private proxy network."""
+import os
+
+from config.runtime_settings import env_int
+
 bind='0.0.0.0:8000'
-workers=2
-worker_class='sync'
+workers=env_int(os.environ, 'GUNICORN_WORKERS', 4, minimum=1, maximum=32)
+worker_class='gthread'
+threads=env_int(os.environ, 'GUNICORN_THREADS', 4, minimum=1, maximum=32)
 timeout=30
 graceful_timeout=30
 keepalive=2

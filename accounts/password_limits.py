@@ -13,6 +13,9 @@ from django.utils.crypto import salted_hmac
 from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
 
+# Keep failure accounting in PostgreSQL under the existing transaction lock.
+# Shared cache eviction and expiry cannot reset a password-failure budget.
+
 # Wave 1 reuses this table without a migration. T4-02 moves it to shared cache.
 from assistants.models import UsageBucket
 
