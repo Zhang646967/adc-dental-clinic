@@ -158,7 +158,7 @@ ROUTES={
  'invoice_detail':{'FRONT_DESK','DENTIST','FINANCE'},'corrections':{'DENTIST','FINANCE'},
  'correction_create':{'DENTIST'},'correction_detail':{'DENTIST','FINANCE'},
  'finance_quarters':{'FINANCE','HQ'},'quarter_detail':{'FINANCE','HQ'},'quarter_cost':{'FINANCE'},'quarter_export':{'FINANCE','HQ'},
- 'operations_dashboard':{'MANAGER','HQ'},'staff_assistant':{'FRONT_DESK','DENTIST','MANAGER','HQ','FINANCE'},
+ 'operations_dashboard':{'MANAGER','HQ'},'staff_assistant':{'FRONT_DESK','DENTIST','MANAGER','HQ','FINANCE','PHARMACIST','NURSE'},
  'guide_index':ALL,'guide_task':ALL,
  'waitlist':{'PATIENT','FRONT_DESK','MANAGER'},'waitlist_join':{'PATIENT','FRONT_DESK'},
  'waitlist_withdraw':{'PATIENT','FRONT_DESK'},'wait_offer':{'PATIENT','FRONT_DESK'},
@@ -181,7 +181,7 @@ ROUTES.update({
 
 def route_roles(name,kwargs):
     if name=='assistant_api':
-        return {'PATIENT'} if kwargs.get('audience')=='patient' else {'FRONT_DESK','DENTIST','MANAGER','HQ','FINANCE'}
+        return {'PATIENT'} if kwargs.get('audience')=='patient' else {'FRONT_DESK','DENTIST','MANAGER','HQ','FINANCE','PHARMACIST','NURSE'}
     if name and name.startswith(('portal_', 'mini_')): return {'PATIENT'}
     return ROUTES.get(name,set())
 

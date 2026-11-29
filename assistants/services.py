@@ -20,10 +20,14 @@ from scheduling.selectors import visible_visits
 LABELS={"demo":"本地规则演示（未调用AI）","remote":"AI识别意图 · 系统生成事实回答",
         "fallback":"AI不可用 · 已切换本地规则","local_only":"未同意外发 · 仅本地规则",
         "safety":"医学问题转人工 · 未调用AI","disabled":"AI已关闭 · 本地帮助"}
+CLINIC_ASSISTANT_ROLES = {"PHARMACIST", "NURSE"}
 
 def authorize(user,audience):
     if audience=="patient": return patient_access(user)
-    if audience!="staff" or not bindings(user).filter(role__in=["FRONT_DESK","DENTIST","MANAGER","HQ","FINANCE"]).exists():
+    roles = {"FRONT_DESK", "DENTIST", "MANAGER", "HQ", "FINANCE"}
+    if getattr(user, '_adc_workspace', None) is not None:
+        roles |= CLINIC_ASSISTANT_ROLES
+    if audience!="staff" or not bindings(user).filter(role__in=roles).exists():
         raise PermissionDenied("当前账号没有员工助手权限。")
     return None
 
@@ -33,12 +37,17 @@ def _answer(user,audience,intent):
         return {"title":"这个问题需要由牙医判断","answer":"本助手只处理预约、就诊流程和账单说明，不提供诊断、用药或治疗安全判断。请联系诊所或实际接诊医生；紧急不适请联系当地急救服务，不要等待聊天答复。",
             "facts":[],"links":[],"source":"AI-SAFE-01 · 非诊疗助手边界"}
     if intent=="accessibility":
-        return {"title":"使用适合自己的显示方式","answer":"页面顶部可以切换“标准模式”和“大字简明模式”。主要操作有独立按钮；不必通过聊天完成预约。可用键盘操作，回答可在设备支持本地中文声音时朗读。",
+        return {"title":"使用适合自己的显示方式","answer":"可在浏览器中放大页面，或在微信中调整小程序字号。主要操作有独立按钮，网页可用键盘导航。设备支持本地中文语音时可朗读回答。办理业务无需使用聊天。",
             "facts":[],"links":[],"source":"UX-01 · 显示偏好与非聊天路径"}
+    ctx = getattr(user, '_adc_workspace', None)
+    if audience == "staff" and ctx and ctx.role in CLINIC_ASSISTANT_ROLES:
+        task = "本店的处方审核与药房任务" if ctx.role == "PHARMACIST" else "本店的护理执行任务"
+        return {"title":"当前岗位的业务帮助","answer":f"请从工作台查看{task}。助手不展示全院预约或患者资料。",
+            "facts":[],"links":[{"label":"返回本店工作台","url":reverse("dashboard")}],"source":"AI-02 · 员工助手边界"}
     if audience=="patient":
         access=patient_access(user)
         entries={
-            "book":("选择预约时间","先选择诊所与日期，再打开一个可用时段。下一页会列出诊所、牙医和北京时间；只有你点击确认，系统才写入预约。30分钟是课程演示的预约单位，不表示实际治疗所需时间。","portal_slots","去选择时间","PORTAL-01 · 人工确认预约"),
+            "book":("选择预约时间","先选择诊所与日期，再打开一个可用时段。下一页会列出诊所、牙医和北京时间；只有你点击确认，系统才写入预约。预约时段用于安排到店时间，实际诊疗时长由接诊医师根据需要确认。","portal_slots","去选择时间","PORTAL-01 · 人工确认预约"),
             "appointments":("你的预约概览","下面是当前账号未来的有效预约。更完整的记录在“我的预约”中；这里没有自动按聊天中的相对日期筛选。","portal_appointments","查看我的预约","PORTAL-02 · 本人数据范围"),
             "cancel":("取消前再核对一次","进入“我的预约”，打开尚未开始的预约，选择取消并填写原因，再确认。已到诊或已经开始的预约请联系前台。本次对话没有取消任何记录。","portal_appointments","打开我的预约","PORTAL-03 · 取消与历史保留"),
             "bill":("账单中的金额是什么","账单逐行显示已经确认的治疗、单位数量、单价和小计。总价由系统精确计算；它是开单金额，不代表已经付款。请在对应就诊详情中打开账单。","portal_appointments","查找就诊账单","BR-09/12/13 · 账单与实收款区分"),
@@ -94,7 +103,9 @@ def respond(*,user,audience,message,consent=False):
         if latest.revision!=ctx.revision or latest.role!=ctx.role or latest.clinic_id!=ctx.clinic_id or not valid_context(user,latest):
             raise PermissionDenied('工作台已切换，请在当前页面重新发问。')
     from guidance.answers import navigation_answer
-    result=navigation_answer(user,intent,text) or _answer(user,audience,intent)
+    scoped_staff = audience == 'staff' and ctx and ctx.role in CLINIC_ASSISTANT_ROLES
+    result = None if scoped_staff else navigation_answer(user,intent,text)
+    result = result or _answer(user,audience,intent)
     AssistantEvent.objects.create(request_id=request_id,user=user,audience=audience,intent=intent,mode=mode,
         result_code=code,input_chars=len(text),duration_ms=int((time.monotonic()-start)*1000))
     result.update({"request_id":str(request_id),"mode":mode,"mode_label":LABELS[mode],"intent":intent,

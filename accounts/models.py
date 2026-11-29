@@ -8,8 +8,8 @@ class UserAccount(AbstractUser):
     dentist = models.OneToOneField("registry.Dentist", on_delete=models.PROTECT, null=True, blank=True)
     class Meta:
         db_table = "adc_user"
-        verbose_name = "员工账号"
-        verbose_name_plural = "员工账号"
+        verbose_name = "系统账号"
+        verbose_name_plural = "系统账号"
 
 class RoleAssignment(models.Model):
     user = models.ForeignKey("accounts.UserAccount", on_delete=models.PROTECT, related_name="role_assignments")

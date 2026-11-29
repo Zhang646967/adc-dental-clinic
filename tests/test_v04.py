@@ -114,6 +114,14 @@ class PortalAcceptanceTests(V04Fixture,TransactionTestCase):
 
 class CareAcceptanceTests(V04Fixture,TransactionTestCase):
     def setUp(self): self.set_up_v04()
+    def test_treatment_limit_uses_clinic_copy(self):
+        visit = self.arrived()
+        for _ in range(40):
+            self.line(visit)
+        with self.assertRaisesMessage(RuleError, '单次接诊最多记录 40 行治疗明细。'):
+            self.line(visit)
+        self.assertEqual(TreatmentRecord.objects.filter(record_version__visit=visit).count(), 40)
+
     def test_front_desk_cannot_add_treatment(self):
         v=self.arrived()
         with self.assertRaises(PermissionDenied): add_treatment(actor=self.front,visit_id=v.pk,expected_version=v.lock_version,treatment_id=self.service.pk,quantity=1)
@@ -190,6 +198,11 @@ class CareAcceptanceTests(V04Fixture,TransactionTestCase):
 
 class AssistantAcceptanceTests(V04Fixture,TransactionTestCase):
     def setUp(self): self.set_up_v04()
+    def test_booking_copy_describes_arrival_slot_without_legacy_wording(self):
+        result = respond(user=self.pa, audience='patient', message='预约')
+        self.assertIn('预约时段用于安排到店时间', result['answer'])
+        self.assertNotIn('课程演示的预约单位', result['answer'])
+
     def api(self,user,audience="patient",**payload):
         self.client.force_login(user)
         return self.client.post(reverse("assistant_api",args=[audience]),data=json.dumps(payload),content_type="application/json")

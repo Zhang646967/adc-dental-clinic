@@ -88,7 +88,7 @@ def add_treatment(*,actor,visit_id,expected_version,treatment_id,quantity,price_
         raise RuleError("本次已有结构化检查，请从实际执行入口确认项目，保留唯一的诊疗收费来源。")
     draft=_draft(actor,v)
     treatment=TreatmentType.objects.select_for_update().get(pk=treatment_id,is_active=True)
-    if draft.treatment_lines.count()>=40: raise RuleError("单次演示接诊最多40行治疗明细。")
+    if draft.treatment_lines.count()>=40: raise RuleError("单次接诊最多记录 40 行治疗明细。")
     amount=line_amount(quantity,treatment.standard_unit_price,price_reason)
     from django.db.models import Max
     seq=(draft.treatment_lines.aggregate(n=Max("line_no"))["n"] or 0)+1
