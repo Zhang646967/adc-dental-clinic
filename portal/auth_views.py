@@ -31,6 +31,8 @@ def complete_login(request,user,service=None):
 
 def login_context(request,*,form=None,sms_form=None,sent=None,booking_service=None):
     """Both password and OTP errors stay on the same patient entry page."""
+    from portal.course_roles import picker_context
+
     if booking_service is None:
         from scheduling.service_content import positive_id
         from portal.service_catalogue import public_profiles
@@ -40,7 +42,7 @@ def login_context(request,*,form=None,sms_form=None,sent=None,booking_service=No
     caps=auth_providers.capabilities()
     from portal.profile_intent import capture
     booking_dentist=capture(request,booking_service.service_id if booking_service else None)
-    return dict(form=form if form is not None else AuthenticationForm(request),
+    return dict(picker_context(request, 'patient'), form=form if form is not None else AuthenticationForm(request),
         sms_form=sms_form if sms_form is not None else forms.SmsAuthForm(),sent=sent,auth=caps,
         booking_service=booking_service,
         booking_dentist=booking_dentist,

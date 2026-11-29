@@ -33,6 +33,8 @@ class ClinicProfileTests(unittest.TestCase):
         self.assertEqual(env['POSTGRES_DB'], 'adc_clinic')
         self.assertEqual(env['ADC_PATIENT_AUTH_MODE'], 'live')
         self.assertFalse(any('SYNTHETIC' in field for field in env))
+        self.assertNotIn('ADC_COURSE_ROLE_FILE', env)
+        self.assertNotIn('teacher_roles', (self.bundle / 'compose.yaml').read_text())
         self.assertNotIn('bootstrap_release_demo', (self.bundle / 'compose.yaml').read_text())
         with self.assertRaises(ValueError):
             Course(self.bundle, context='unit', rehearsal=True)

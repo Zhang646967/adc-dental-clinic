@@ -10,6 +10,9 @@ SAFE_METHODS = frozenset(("GET", "HEAD", "OPTIONS"))
 READ_ONLY_POST_CONTRACTS = MappingProxyType({
     "login": "authenticate_session",
     "portal_login": "authenticate_session",
+    "course_experience_login": "authenticate_isolated_course_session",
+    "staff_course_role": "read_configured_course_roster",
+    "mini_course_role": "read_configured_course_roster",
     "logout": "close_session",
     "mini_login": "authenticate_patient_session",
     "mini_logout": "close_patient_session",

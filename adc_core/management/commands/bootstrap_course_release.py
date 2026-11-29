@@ -105,13 +105,24 @@ class Command(BaseCommand):
         prepare_alignment(technical_actor=technical, operator_password=password, manager=manager, frontdesk=frontdesk)
         prepare_family_sample(technical_actor=technical, operator_password=password, frontdesk=frontdesk,
                               guardian_password=passwords['p15_guardian'])
+        experience = {}
+        if settings.ADC_COURSE_ROLE_FILE:
+            from scripts.course_experience_data import NURSE_NAME, PHARMACY_NAME, REVIEW_NAME, prepare_course_experience
+            role_passwords = credentials | passwords | {
+                name: secrets.token_urlsafe(24) for name in (NURSE_NAME, PHARMACY_NAME, REVIEW_NAME)
+            }
+            experience = prepare_course_experience(technical=technical, manager=manager, front=frontdesk,
+                clinic=Clinic.objects.get(pk=clinics[0]), credentials=role_passwords,
+                filename=settings.ADC_COURSE_ROLE_FILE)
         index = clinic_index()
         required = {'CHECKUP', 'PREVENTION', 'RESTORATION', 'FOLLOWUP'}
         if len(index['clinics']) != 20 or any(not required <= set(c['service_categories']) for c in index['clinics']):
             raise CommandError('The complete clinic/service matrix is not ready; preserve initialization progress.')
         summary = {'dataset': 'course-20-v1', 'clinics': 20, 'cities': 8,
                    'doctor_profiles': 60, 'base_service_combinations': 80,
-                   'history_imported': False, 'clinical_or_cash_created': False}
+                   'history_imported': False, 'clinical_or_cash_created': bool(experience)}
+        if experience:
+            summary['experience'] = experience
         with transaction.atomic():
             emit(technical, EVENT, technical, summary=summary)
         self.stdout.write(json.dumps({'status': 'COURSE_PREPARED', **summary}))

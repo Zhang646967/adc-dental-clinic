@@ -90,6 +90,7 @@ urlpatterns = [
     path("health/", views.health, name="health"),
     path("accounts/login/", WorkspaceLoginView.as_view(template_name="registration/login.html"), name="login"),
     path("accounts/course-role/", course_roles.prefill, {"channel": "staff"}, name="staff_course_role"),
+    path("accounts/course-experience/", course_roles.enter_experience, name="course_experience_login"),
     path("accounts/logout/", auth_views.LogoutView.as_view(), name="logout"),
     path('workspace/', views.dashboard, name='dashboard'),
     path('', service_views.landing, name='public_home'),

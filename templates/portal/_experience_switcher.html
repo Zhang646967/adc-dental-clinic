@@ -1,0 +1,21 @@
+<details class="course-switcher">
+  <summary>切换体验角色</summary>
+  <div class="course-switch-panel">
+    <p>切换后会结束当前登录和就诊人选择。</p>
+    {% regroup experience_roles by group as role_groups %}
+    {% for group in role_groups %}
+      <div class="course-switch-group">
+        <strong>{{ group.grouper }}</strong>
+        {% for item in group.list %}
+          <form class="course-switch-row" method="post" action="{% url 'course_experience_login' %}"{% if item.current %} aria-current="true"{% endif %}>
+            {% csrf_token %}
+            <input type="hidden" name="role_key" value="{{ item.key }}">
+            <span>{{ item.label }}{% if item.current %} <small>当前</small>{% endif %}</span>
+            <button class="button secondary" type="submit" aria-label="切换进入{{ item.label }}">切换进入</button>
+          </form>
+        {% endfor %}
+      </div>
+    {% endfor %}
+    <a class="course-switch-all" href="{% url 'system_entry' %}#course-experience">返回全部角色导览</a>
+  </div>
+</details>

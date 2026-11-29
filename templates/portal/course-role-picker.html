@@ -1,7 +1,9 @@
 {% load static %}
-<section data-course-role-picker data-endpoint="{{ course_role_endpoint }}"{% if public_role_trial %} data-public-trial{% endif %} aria-label="体验角色" hidden>
+{% if course_role_picker %}
+<section data-course-role-picker data-endpoint="{{ course_role_endpoint }}"{% if public_role_trial %} data-public-trial{% endif %}{% if course_role_choice %} data-course-role-choice="{{ course_role_choice }}"{% endif %} aria-label="体验角色" hidden>
   <p><strong>选择体验角色</strong></p>
   <div data-course-role-options></div>
   <p data-course-role-message class="muted" role="status"></p>
 </section>
 <script src="{% static 'course-role-picker.js' %}" defer></script>
+{% endif %}

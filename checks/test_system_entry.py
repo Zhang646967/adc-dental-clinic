@@ -76,7 +76,7 @@ class SystemEntryTests(unittest.TestCase):
         self.assertEqual(ast.literal_eval(node.value), {'system_entry','public_home','public_services',
             'public_service_detail','public_service_guide','public_clinics','login','portal_login','logout',
             'health','mini_session','mini_login','mini_logout','mini_public_discovery','mini_public_service',
-            'staff_course_role','mini_course_role'})
+            'staff_course_role','mini_course_role','course_experience_login'})
 
     def test_renderer_has_no_framework_or_business_service_imports(self):
         tree = ast.parse((ROOT / 'adc_core/entry_catalog.py').read_text())

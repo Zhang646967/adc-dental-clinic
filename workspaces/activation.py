@@ -6,8 +6,10 @@ from accounts.models import UserAccount
 from accounts.sessions import EPOCH_KEY, LOGIN_CHANNEL_KEY
 from workspaces.context import (SESSION_KEY, available_roles, channel_roles, ensure_context, attach, check_token)
 from workspaces.models import WorkspaceContext
-from workspaces.rules import ROLES
+from workspaces.rules import CLINIC_ROLES, ROLES
 from workspaces.selection import sole_role
+
+EXPERIENCE_CLINIC_KEY = 'adc_experience_clinic'
 
 
 def apply_role(request, ctx, role):
@@ -24,6 +26,23 @@ def apply_role(request, ctx, role):
     request.session.pop('adc_guide', None)
     attach(request, ctx)
     return ROLES[role][1]
+
+
+def apply_clinic(request, ctx, clinic_id):
+    """Caller must hold locks for the account and workspace."""
+    from registry.models import Clinic
+    from workspaces.context import authorized_clinics, valid_context
+
+    if ctx.role not in CLINIC_ROLES or not valid_context(request.user, ctx):
+        raise PermissionDenied('当前工作身份不能选择门店。')
+    try:
+        clinic = authorized_clinics(request.user, ctx.role).get(pk=int(clinic_id))
+    except (ValueError, TypeError, Clinic.DoesNotExist):
+        raise PermissionDenied('没有目标诊所授权。') from None
+    ctx.clinic = clinic
+    ctx.revision += 1
+    ctx.save(update_fields=['clinic', 'revision', 'updated_at'])
+    attach(request, ctx)
 
 
 def begin_login_workspace(request,channel='STAFF'):
@@ -60,9 +79,19 @@ def complete_login_workspace(request, channel='STAFF'):
     ctx.save(update_fields=['login_channel'])
     attach(request, ctx)
     role = sole_role(channel_roles(request.user,ctx))
+    clinic = request.session.pop(EXPERIENCE_CLINIC_KEY, None)
     if role is None:
         return 'select_role'
-    return apply_role(request, ctx, role)
+    route = apply_role(request, ctx, role)
+    if clinic and clinic['role'] == role and clinic['user'] == current.pk:
+        from portal.course_roles import experience_roster
+        if experience_roster().get(clinic['key'], {}).get('username') == current.username:
+            try:
+                apply_clinic(request, ctx, clinic['clinic'])
+            except PermissionDenied:
+                # A pending MFA session cannot keep a revoked clinic grant.
+                pass
+    return route
 
 
 @transaction.atomic

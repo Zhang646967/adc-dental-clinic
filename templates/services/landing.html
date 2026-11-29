@@ -8,6 +8,7 @@
     <a href="{% url 'public_service_guide' 'CHECKUP' %}">初次就诊指南</a>
   </div>
 </section>
+{% if experience_roles %}{% include 'portal/_experience_matrix.html' %}{% endif %}
 <div id="find-clinic">
   {% include 'services/directory.html' %}
 </div>

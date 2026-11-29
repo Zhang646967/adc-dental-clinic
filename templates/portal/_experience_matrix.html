@@ -1,0 +1,32 @@
+<section id="course-experience" class="course-experience" aria-labelledby="course-experience-title">
+  <header class="course-heading">
+    <h2 id="course-experience-title">全岗位体验中心</h2>
+    <p>选择一个岗位办理门诊任务。切换岗位时会结束当前登录。</p>
+  </header>
+  {% regroup experience_roles by group as role_groups %}
+  {% for group in role_groups %}
+    <section class="course-role-group" aria-labelledby="course-group-{{ forloop.counter }}">
+      <h3 id="course-group-{{ forloop.counter }}">{{ group.grouper }}</h3>
+      <div class="course-role-grid">
+        {% for item in group.list %}
+          <article class="course-role-card" data-experience-role="{{ item.role }}">
+            <div class="course-role-heading">
+              <h4>{{ item.label }}</h4>
+              <span>{{ item.scope }}</span>
+            </div>
+            <p>{{ item.purpose }}</p>
+            <p class="course-role-point"><strong>30 秒验收看点</strong> {{ item.highlight }}</p>
+            <div class="course-actions">
+              <form method="post" action="{% url 'course_experience_login' %}">
+                {% csrf_token %}
+                <input type="hidden" name="role_key" value="{{ item.key }}">
+                <button class="button primary" type="submit" aria-label="一键进入{{ item.label }}">一键直达工作台</button>
+              </form>
+              <a class="course-prefill" href="{{ item.login_url }}">到登录页填充账号</a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+  {% endfor %}
+</section>

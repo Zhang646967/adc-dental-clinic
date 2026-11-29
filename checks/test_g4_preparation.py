@@ -108,6 +108,19 @@ class G4PreparationTests(unittest.TestCase):
         with self.assertRaises(FileNotFoundError):
             inspect_bundle(self.folder)
 
+    def test_course_role_roster_mount_is_isolated_to_bootstrap_and_web(self):
+        from scripts.g4_prepare import COURSE_ROLE_TARGET
+
+        prepare(self.folder, **self.inputs, dataset='course-20', access_mode='course-writable')
+        inspect_bundle(self.folder)
+        for name in ('runtime.env', 'maintenance.env'):
+            values = read_env(self.folder / 'private' / name)
+            self.assertEqual(values['ADC_COURSE_ROLE_FILE'], COURSE_ROLE_TARGET + '/roles.json')
+        compose = (self.folder / 'compose.yaml').read_text()
+        self.assertEqual(compose.count('teacher_roles:'), 3)
+        self.assertIn(f'volumes: ["teacher_roles:{COURSE_ROLE_TARGET}"]\n    command: [python, manage.py, bootstrap_course_release]', compose)
+        self.assertRegex(compose, rf'(?s)\n  web:\n.*?\n    volumes: \[[^\n]*"teacher_roles:{COURSE_ROLE_TARGET}:ro"')
+
     def test_course_mode_cannot_enable_mac_tunnel_writes(self):
         with self.assertRaises(ValueError):
             prepare(self.folder, **(self.inputs | dict(

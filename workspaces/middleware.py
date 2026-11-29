@@ -1,7 +1,7 @@
 """HTTP workspace boundary: role, scope, stale tabs and typed route allowlists."""
 from django.db import transaction
 from django.core.exceptions import PermissionDenied
-from django.http import JsonResponse
+from django.http import HttpResponseNotFound, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import resolve, Resolver404
 from accounts.models import UserAccount
@@ -13,7 +13,7 @@ from workspaces.rules import CLINIC_ROLES, ROLES
 
 PUBLIC={'system_entry','public_home','public_services','public_service_detail','public_service_guide','public_clinics',
         'login','portal_login','logout','health','mini_session','mini_login','mini_logout','mini_public_discovery','mini_public_service',
-        'staff_course_role','mini_course_role'}
+        'staff_course_role','mini_course_role','course_experience_login'}
 ROLE_FREE={'select_role','activate_role','own_password_change'}
 # These account-bound views check their own channel and related-account scope.
 # Unsafe requests still pass workspace-token and command authorization below.
@@ -266,6 +266,13 @@ class WorkspaceMiddleware:
         except Resolver404:
             match = None
         name = match.url_name if match else None
+        if name == 'course_experience_login':
+            from portal.course_roles import experience_roster
+            if request.method == 'POST' and not experience_roster():
+                return HttpResponseNotFound()
+            # Re-entry closes the old session. Authentication, CSRF and MFA
+            # are checked for the target, including when the old session was pending.
+            return self.get_response(request)
         if stale and name != 'mini_session':
             return self.auth_failure(request, 'SESSION_EXPIRED', '会话已失效，请重新登录。', 'login')
         if request.user.is_authenticated:

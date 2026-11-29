@@ -54,9 +54,12 @@ def _canonical_ip(value):
 
 
 @sensitive_variables()
-def _scope(request):
-    username = request.POST.get('username', '').strip()
-    if not username or not request.POST.get('password'):
+def _scope(request, credentials=None):
+    username, password = credentials if credentials is not None else (
+        request.POST.get('username', ''), request.POST.get('password', ''),
+    )
+    username = username.strip()
+    if not username or not password:
         return None
     # Django's username field also avoids Unicode normalization on oversized inputs.
     if len(username) > 150:
@@ -117,10 +120,10 @@ def _too_many(request, retry_after):
 @sensitive_post_parameters()
 @csrf_protect
 @sensitive_variables()
-def guard_password_login(request, dispatch, *, route):
+def guard_password_login(request, dispatch, *, route, credentials=None):
     if route == 'portal_login' and request.POST.get('action') in ('send', 'confirm'):
         return dispatch(request)
-    scope = _scope(request)
+    scope = _scope(request, credentials)
     if scope is None:
         return dispatch(request)
     # Only this login path takes the namespaced advisory lock. Business account

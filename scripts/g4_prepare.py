@@ -24,6 +24,7 @@ MINI_SECRET_ENV = 'ADC_WECHAT_MINI_APP_SECRET_FILE'
 MINI_ID_ENV = 'ADC_WECHAT_MINI_APP_ID'
 PRIVATE_LOG_RELAY = 'private-service-logs.sh'
 OBJECT_STORE_TARGET = '/app/private-objects'
+COURSE_ROLE_TARGET = '/app/course-role-roster'
 
 
 def worker_services(plan):
@@ -139,7 +140,9 @@ def prepare(output, *, host, source_commit, app_image, db_image, nginx_image,
         runtime['ADC_COURSE_SYNTHETIC'] = '1'
     if dataset == 'course-20':
         runtime.update(ADC_RC_SYNTHETIC='1', ADC_PATIENT_AUTH_MODE='live',
-                       ADC_PATIENT_IDENTITY_PROVIDER='disabled', ADC_SOURCE_COMMIT=source_commit)
+                       ADC_PATIENT_IDENTITY_PROVIDER='disabled', ADC_SOURCE_COMMIT=source_commit,
+                       ADC_COURSE_ROLE_FILE=COURSE_ROLE_TARGET + '/roles.json',
+                       ADC_PRESCRIPTION_REHEARSAL='1', ADC_DISPENSING_REHEARSAL='1', ADC_STOCK_REHEARSAL='1')
     if mini_secret is not None:
         runtime['ADC_WECHAT_QR_ENABLED'] = '0'
     if mode == 'teacher_tunnel':
@@ -200,7 +203,11 @@ def prepare(output, *, host, source_commit, app_image, db_image, nginx_image,
             compose = compose.replace('restart: "on-failure:5"', 'restart: unless-stopped')
         if dataset == 'course-20':
             compose = compose.replace('command: [python, manage.py, bootstrap_release_demo]',
-                                      'command: [python, manage.py, bootstrap_course_release]')
+                                      f'volumes: ["teacher_roles:{COURSE_ROLE_TARGET}"]\n'
+                                      '    command: [python, manage.py, bootstrap_course_release]')
+            volume = '"monitor_observation:/app/operations/monitor:ro"'
+            compose = compose.replace(volume, volume + f', "teacher_roles:{COURSE_ROLE_TARGET}:ro"', 1)
+            compose = compose.replace('\nvolumes:\n', '\nvolumes:\n  teacher_roles: {}\n', 1)
             for service, memory in {'db': '768m', 'schema': '768m', 'bootstrap': '1536m',
                                     'web': '1536m', 'notification-worker': '256m', 'pdf-worker': '768m',
                                     'operations': '128m', 'gateway': '128m'}.items():
@@ -310,7 +317,8 @@ def inspect_bundle(output, rendered=None, *, resume_source=None):
                     or e.get('ADC_OPERATIONS_INSTANCE') != plan['project']
                     or e.get('ADC_PATIENT_AUTH_MODE') != 'live'
                     or any(k in e for k in ('ADC_COURSE_PROJECT', 'ADC_COURSE_SYNTHETIC',
-                             'ADC_RC_SYNTHETIC', 'ADC_CLINICAL_SYNTHETIC', 'ADC_TEACHER_TEST_MODE'))
+                             'ADC_RC_SYNTHETIC', 'ADC_CLINICAL_SYNTHETIC', 'ADC_TEACHER_TEST_MODE',
+                             'ADC_COURSE_ROLE_FILE', 'ADC_PUBLIC_TRIAL_ROLE_FILE'))
                     for e in (runtime, maintenance))):
             raise ValueError('Clinic installation contains foreign installation or training configuration.')
     if plan.get('mode') == 'teacher_tunnel' and (not writable or runtime.get('ADC_RC_SYNTHETIC')!='1' or runtime.get('ADC_TEACHER_TEST_MODE')!='1'):
@@ -335,6 +343,11 @@ def inspect_bundle(output, rendered=None, *, resume_source=None):
     passwords = [database['POSTGRES_PASSWORD'], database['G4_OWNER_DB_PASSWORD'], database['G4_RUNTIME_DB_PASSWORD']]
     if len(set(passwords)) != 3 or any(len(p) < 32 for p in passwords):
         raise ValueError('Admin, migration and runtime passwords must be separate strong values.')
+    roster_enabled = 'ADC_COURSE_ROLE_FILE' in runtime or 'ADC_COURSE_ROLE_FILE' in maintenance
+    if roster_enabled and (plan.get('dataset') != 'course-20' or any(
+            values.get('ADC_COURSE_ROLE_FILE') != COURSE_ROLE_TARGET + '/roles.json'
+            for values in (runtime, maintenance))):
+        raise ValueError('The course role roster must use its local private mount.')
     if rendered:
         doc = json.loads(Path(rendered).read_text())
         services = doc['services']
@@ -351,6 +364,20 @@ def inspect_bundle(output, rendered=None, *, resume_source=None):
                 raise ValueError('Unsafe deployment service option.')
             if name != 'gateway' and service.get('ports'):
                 raise ValueError('Only the HTTPS gateway may publish ports.')
+        if roster_enabled:
+            volume = doc.get('volumes', {}).get('teacher_roles', {})
+            if volume.get('name') != plan['project'] + '_teacher_roles' or volume.get('external'):
+                raise ValueError('Use the course role volume owned by this deployment.')
+        for name, service in services.items():
+            mounts = [mount for mount in service.get('volumes', []) if mount.get('source') == 'teacher_roles'
+                      or mount.get('target') == COURSE_ROLE_TARGET]
+            if roster_enabled and name in {'bootstrap', 'web'}:
+                expected = {'type': 'volume', 'source': 'teacher_roles', 'target': COURSE_ROLE_TARGET}
+                if (len(mounts) != 1 or any(mounts[0].get(key) != value for key, value in expected.items())
+                        or bool(mounts[0].get('read_only')) != (name == 'web')):
+                    raise ValueError('Course credentials require bootstrap-write and Web-read-only mounts.')
+            elif mounts:
+                raise ValueError('Only course bootstrap and Web may mount the course credentials.')
         if object_volume:
             volume = doc.get('volumes', {}).get('private_objects', {})
             if volume.get('name') != plan['project'] + '_private_objects' or volume.get('external'):

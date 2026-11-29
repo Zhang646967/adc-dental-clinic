@@ -2,6 +2,7 @@
 from django.conf import settings
 from django.http import Http404, HttpResponse
 from django.core.exceptions import PermissionDenied
+from django.middleware.csrf import get_token
 from django.template.loader import render_to_string
 from django.views.decorators.http import require_safe
 from scheduling.service_content import CATEGORY_CHOICES, GUIDES, GUIDE_BY_KEY, SOURCES, URGENT_NOTICE, positive_id
@@ -19,11 +20,15 @@ def public_page(request, template, **context):
 
 @require_safe
 def landing(request):
+    from portal.course_roles import experience_context
     from portal.discovery_queries import clinic_index
     profiles = public_profiles()
+    experience = experience_context(request)
+    if experience.get('experience_roles'):
+        experience['csrf_token'] = get_token(request)
     return public_page(request, 'services/landing.html', guides=GUIDES, featured=profiles[:4],
         service_count=len(profiles), clinic_count=len({p.service.department.clinic_id for p in profiles}),
-        discovery=clinic_index(),directory_limit=4)
+        discovery=clinic_index(), directory_limit=4, **experience)
 
 
 @require_safe

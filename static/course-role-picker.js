@@ -75,6 +75,7 @@
     const buttons = [...choices.querySelectorAll('button')];
     buttons.forEach(item => { item.disabled = true; item.setAttribute('aria-pressed', 'false'); });
     username.disabled = password.disabled = submit.disabled = true;
+    let ready = false;
     try {
       const fields = await request(role);
       username.value = fields.username;
@@ -83,17 +84,20 @@
       if (details) details.open = true;
       button.setAttribute('aria-pressed', 'true');
       message.textContent = '已填好账号和密码。请点击登录。';
+      ready = true;
     } catch (error) {
       message.textContent = error.message;
     } finally {
       filling = false;
       username.disabled = password.disabled = submit.disabled = false;
       buttons.forEach(item => { item.disabled = false; });
+      if (ready) submit.focus();
     }
   }
 
   form.addEventListener('submit', event => { if (filling) event.preventDefault(); });
   request().then(data => {
+    let initial;
     for (const choice of data.roles) {
       const button = document.createElement('button');
       button.type = 'button';
@@ -102,8 +106,10 @@
       button.setAttribute('aria-pressed', 'false');
       button.addEventListener('click', () => select(button, choice.id));
       choices.append(button);
+      if (choice.id === panel.dataset.courseRoleChoice) initial = [button, choice.id];
     }
     panel.hidden = data.roles.length === 0;
+    if (initial && !username.value && !password.value) select(...initial);
   }).catch(error => {
     // A regular visitor or expired link can still use the standard login form.
     panel.hidden = false;

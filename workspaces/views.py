@@ -8,7 +8,6 @@ from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
 from django.utils import timezone
 from accounts.models import UserAccount
-from registry.models import Clinic
 from accounts.policies import has_role
 from workspaces.worklists import workspace_worklist
 from workspaces.context import (ensure_context, available_roles, channel_roles, authorized_clinics,
@@ -19,9 +18,9 @@ from workspaces.rules import ROLES, CLINIC_ROLES
 class WorkspaceLoginView(LoginView):
     login_channel='STAFF'
     def get_context_data(self, **kwargs):
-        from portal.course_roles import public_trial_roles
+        from portal.course_roles import picker_context
         context = super().get_context_data(**kwargs)
-        context['public_role_trial'] = bool(public_trial_roles())
+        context.update(picker_context(self.request, 'staff'))
         return context
 
     def get_success_url(self):
@@ -73,13 +72,12 @@ def select_clinic(request):
 @require_POST
 @transaction.atomic
 def activate_clinic(request):
+    from workspaces.activation import apply_clinic
+
     UserAccount.objects.select_for_update().get(pk=request.user.pk)
     ctx=WorkspaceContext.objects.select_for_update().get(pk=request.workspace.pk,user=request.user)
     if not check_token(ctx,request.POST.get('workspace_token','')):raise PermissionDenied('诊所选择页已过期。')
-    if not valid_context(request.user,ctx) or ctx.role not in CLINIC_ROLES:raise PermissionDenied
-    try:clinic=authorized_clinics(request.user,ctx.role).get(pk=int(request.POST.get('clinic','0')))
-    except (ValueError,TypeError,Clinic.DoesNotExist):raise PermissionDenied('没有目标诊所授权。')
-    ctx.clinic=clinic;ctx.revision+=1;ctx.save();attach(request,ctx)
+    apply_clinic(request, ctx, request.POST.get('clinic', '0'))
     return redirect(ROLES[ctx.role][1])
 
 @login_required

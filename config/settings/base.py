@@ -26,7 +26,7 @@ MIDDLEWARE = [
 ]
 ROOT_URLCONF = "config.urls"
 TEMPLATES = [{"BACKEND": "django.template.backends.django.DjangoTemplates", "DIRS": [BASE_DIR / "templates"], "APP_DIRS": True,
-              "OPTIONS": {"context_processors": ["django.template.context_processors.request", "django.contrib.auth.context_processors.auth", "django.contrib.messages.context_processors.messages", "adc_core.context.navigation", "guidance.context.guide_context", "adc_core.request_trace.support_context"]}}]
+              "OPTIONS": {"context_processors": ["django.template.context_processors.request", "django.contrib.auth.context_processors.auth", "django.contrib.messages.context_processors.messages", "adc_core.context.navigation", "guidance.context.guide_context", "adc_core.request_trace.support_context", "portal.course_roles.experience_context"]}}]
 WSGI_APPLICATION = "config.wsgi.application"
 AUTH_USER_MODEL = "accounts.UserAccount"
 DATABASES = {"default": {"ENGINE": "django.db.backends.postgresql", "NAME": os.environ.get("POSTGRES_DB", "adc_local"),
@@ -85,6 +85,7 @@ SECURE_CONTENT_TYPE_NOSNIFF = True
 DATA_UPLOAD_MAX_MEMORY_SIZE = 1024 * 1024
 ADC_READ_ONLY = os.environ.get("ADC_READ_ONLY", "0") == "1"
 ADC_CLINICAL_SYNTHETIC = os.environ.get("ADC_RC_SYNTHETIC", "0") == "1"
+ADC_CLINIC_INSTALLATION = os.environ.get("ADC_CLINIC_INSTALLATION", "")
 ADC_REQUIRE_HIGH_PRIVILEGE_MFA = os.environ.get("ADC_REQUIRE_HIGH_PRIVILEGE_MFA", "0") == "1"
 ADC_PRESCRIPTION_REHEARSAL = os.environ.get("ADC_PRESCRIPTION_REHEARSAL", "0") == "1"
 ADC_DISPENSING_REHEARSAL = os.environ.get("ADC_DISPENSING_REHEARSAL", "0") == "1"
