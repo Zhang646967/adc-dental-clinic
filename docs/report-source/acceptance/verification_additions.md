@@ -46,21 +46,65 @@
 
 固定材料另行检视。依准确就诊和归档版本筛选请求，审核后核对固定文件与领取历史。申请未获授权、范围不符或领取条件失效时，应走拒绝或停止领取路径，已记载的交付仍须可追溯。临床补正和副本条件见第 4 章。上述流程按独立环境的实际依据说明，采用机构身份与签署方式需单独验收。
 
-## 5.16　结论与后续现场核对
+## 5.16　岗位验收的共同依据
 
 系统按患者、前台、医师和其他授权岗位交接可复查的业务事实。预约成立之后以明确时段和编号核对，临床以实际接诊和准确确认版本核对，结算按应收、实际收退款和分配分别核对。正文模型说明规则及设计，已执行场景的结果分别列在本章。
 
 机构启用时逐项核对启用范围及岗位职责，确认哪些检查项目、处方审核、药品目录和支付渠道可用。现场异常处置、签署规则与各项外部接入按实际条件继续核验。有效的历史记录与现有处理权限同时保留。
 
-### 资料依据
-[1] 潘加宇．软件方法·业务用例图．UMLChina．https://umlchina.com/book/softmeth_03.htm
-[2] 潘加宇．软件方法·系统用例图．UMLChina．https://umlchina.com/book/softmeth_05.htm
-[3] Object Management Group．Unified Modeling Language，Version 2.5.1．https://www.omg.org/spec/UML/2.5.1/
-[4] ADC 口腔．预约与排班、患者入口、临床记录、报告发布及结算业务规约。按本次交付版本查阅。
-[5] 潘加宇．软件方法·业务序列图．UMLChina．https://umlchina.com/book/softmeth_04.htm
-[6] 潘加宇．软件方法·系统用例规约．UMLChina．https://umlchina.com/book/softmeth_06.htm
-[7] 潘加宇．软件方法·分析类图．UMLChina．https://umlchina.com/book/softmeth_08.html
+---
 
-### 附录使用说明
+## 5.17　系统工程自动化与实测验证总表
 
-附录 A 至 C 按原编号收录 147 项系统用例及一项共享核验，保留办理前置条件、正常路径、例外和业务结果。本章记录已执行的案例。医保类用例涉及待遇与分担测算，联网受理与实际支付按机构配置启用。
+### 表 5-X　软件、数据与运行证据
+| 核对范围 | 基准与已执行结果 | 证据口径 |
+| 数据库与模型 | 112 份应用迁移，99 份历史文件未改、追加 13 份。PG 17.8 实库有 203 张表、578 条外键、185 个显式触发器、5 条排斥约束。 | 空库依序迁移后读取物理约束。另有事务冲突与历史保护专项回归。 |
+| 静态与治理 | 1,235 项静态检查通过，442 条路由均唯一归类，Ruff 零告警。 | 在同一冻结版执行，包含授权及发布入口门禁。 |
+| PostgreSQL 回归 | 123 个测试模块纳入四分片，静态估数为 2,612 项。冻结版专项实际运行 160 项。此前全量分片及专项补验去重 2,541 项。 | 估数、历史运行与冻结版专项分别记录。 |
+| 微信小程序 | 31 页对齐字号与登录栈，568 项校验通过，官方离线编译 31 个 WXML 和 11 个 WXSS。 | 受控字号及离线编译范围，实际微信真机另验。 |
+| 性能、运行与恢复 | 历史 20 店、9,000 次请求，p95 为 0.513 秒。构建上下文缩减 190.104 MiB。独立进程共享缓存，两文书进程领取并各发布一次；文书租约到期接管有实库测试。六处原二进制字段已转为私有对象引用。 | 直连 HTTPS 与脱敏日志已在隔离环境验证，35 次/秒为网关限流配置。PG 17.8 的 WAL 回放和 PG 17.11 配合 pgBackRest 加密恢复分别验证。 |
+| 临床界面与课程验收 | Chrome 1440、390 宽、原生 200% 缩放及无脚本实测；9 岗位、2 独立复核账号分别进入工作台。椅旁视图可退出并恢复焦点，处方及双端结算单共三份单页 A4。 | 打印零附加网络请求，保留纸面签字栏。本轮无正式门店启用。 |
+
+公网实机 TLS、微信真机读屏、外部支付、医保联网与 CA 电子签名需在机构和渠道条件具备后验证。历史实测对应版本及记录见附录 E。
+
+## 参考文献
+
+[1] 潘加宇．软件方法：第3章 业务用例图[EB/OL]．UMLChina[2026-11-29]．https://umlchina.com/book/softmeth_03.htm
+
+[2] 潘加宇．软件方法：第5章 系统用例图[EB/OL]．UMLChina[2026-11-29]．https://umlchina.com/book/softmeth_05.htm
+
+[3] Object Management Group．Unified Modeling Language，Version 2.5.1[S/OL]．2017[2026-11-29]．https://www.omg.org/spec/UML/2.5.1/
+
+[4] ADC 口腔门诊系统．业务规约与系统用例目录[Z]．随本报告交付。
+
+[5] 潘加宇．软件方法：第4章 业务序列图[EB/OL]．UMLChina[2026-11-29]．https://umlchina.com/book/softmeth_04.htm
+
+[6] 潘加宇．软件方法：第6章 系统用例规约[EB/OL]．UMLChina[2026-11-29]．https://umlchina.com/book/softmeth_06.htm
+
+[7] 潘加宇．软件方法（下）：第8章 分析类图[EB/OL]．UMLChina[2026-11-29]．https://umlchina.com/book/softmeth_08.html
+
+[8] 国家卫生计生委办公厅，国家中医药管理局办公室．电子病历应用管理规范（试行）[Z/OL]．国卫办医发〔2017〕8号，2017[2026-11-29]．https://www.beijing.gov.cn/zhengce/zhengcefagui/201905/t20190522_59868.html
+
+[9] 中华人民共和国卫生部．处方管理办法[Z/OL]．卫生部令第53号，2007[2026-11-29]．https://www.beijing.gov.cn/zhengce/zhengcefagui/qtwj/200810/t20081021_776786.html
+
+---
+
+### 参考文献（续）
+
+[10] 国家卫生计生委，国家中医药管理局．医疗机构病历管理规定（2013年版）[Z/OL]．国卫医发〔2013〕31号，2013[2026-11-29]．https://wsjkw.weihai.gov.cn/art/2013/12/27/art_29397_854765.html
+
+[11] 全国人民代表大会常务委员会．中华人民共和国个人信息保护法[Z/OL]．中华人民共和国主席令第九十一号，2021[2026-11-29]．https://wb.flk.npc.gov.cn/flfg/PDF/f67af9f12e1b4c83a998cf5a876ce0e4.pdf
+
+[12] PostgreSQL Global Development Group．PostgreSQL 17 Documentation[EB/OL]．[2026-11-29]．https://www.postgresql.org/docs/17/
+
+[13] Django Software Foundation．Django 5.2 Documentation[EB/OL]．[2026-11-29]．https://docs.djangoproject.com/en/5.2/
+
+[14] FOWLER M．Patterns of Enterprise Application Architecture[M]．Addison-Wesley，2002．https://martinfowler.com/books/eaa.html
+
+[15] EVANS E．Domain-Driven Design: Tackling Complexity in the Heart of Software[M]．Addison-Wesley，2003．https://www.informit.com/store/domain-driven-design-tackling-complexity-in-the-heart-9780321125217
+
+[16] M'RAIHI D，MACHANI S，PEI M，et al．TOTP: Time-Based One-Time Password Algorithm[Z/OL]．RFC 6238，2011[2026-11-29]．https://www.rfc-editor.org/info/rfc6238
+
+[17] pgBackRest Project．pgBackRest User Guide[EB/OL]．[2026-11-29]．https://pgbackrest.org/user-guide.html
+
+[18] World Wide Web Consortium．Web Content Accessibility Guidelines (WCAG) 2.2[S/OL]．[2026-11-29]．https://www.w3.org/TR/WCAG22/

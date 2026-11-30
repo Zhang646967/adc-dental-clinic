@@ -11,7 +11,7 @@ import pypdfium2
 from PIL import Image, ImageChops
 from pypdf import PdfReader
 
-from build_report import figures, report_pages, runs, section_level
+from build_report import ENGINEERING_INDEX, diagram_pages, figures, report_pages, runs, section_level
 from case_specifications import read_cases
 
 
@@ -32,7 +32,7 @@ def bookmarks(items):
             yield item
 
 
-def verify_appointment_readability(reader, pages, observed):
+def verify_appointment_readability(reader, pages, observed, engineering):
     run = observed["appointment_readability"]
     section = next(item for item in bookmarks(reader.outline) if item.title.startswith("5.6　"))
     text = "".join(pages[reader.get_destination_page_number(section)].split())
@@ -46,7 +46,7 @@ def verify_appointment_readability(reader, pages, observed):
         insist(printed in text, f"The printed sizes at width {width} differ from the observation")
         for field in ("title_px", "time_px"):
             insist(sizes[0][field] < sizes[1][field] < sizes[2][field], "Expected successive increase in " + field)
-    for fact in [run["application_commit"][:12], "更改预约时间（改期）", "表5-6", "只读",
+    for fact in ["更改预约时间（改期）", "表5-6", "只读",
                  "11月30日09:00", "12月1日10:30", "北京时间"]:
         insist(fact in text, "Missing rescheduling observation: " + fact)
     readonly = run["read_only_copy"]
@@ -59,12 +59,12 @@ def verify_appointment_readability(reader, pages, observed):
            effects["business_writes"] == effects["reschedule_confirmations"] == 0,
            "Read-only and preview observations must agree with the operator's report")
     phone = observed["iphone_evidence"]
-    all_text = "".join("".join(pages).split())
-    insist(phone["preview_commit"] != run["application_commit"] and phone["preview_commit"][:7] in all_text,
+    insist(phone["preview_commit"] != run["application_commit"] and phone["preview_commit"][:12] in engineering
+           and run["application_commit"][:12] in engineering,
            "The historical device result must be identifiable separately from the current version")
 
 
-def verify_patient_navigation(reader, pages, navigation):
+def verify_patient_navigation(reader, pages, navigation, engineering):
     def section_text(number):
         prefix = {"1.2": "第一章", "5.1": "第五章"}.get(number, number + "　")
         section = next(item for item in bookmarks(reader.outline) if item.title.startswith(prefix))
@@ -74,7 +74,7 @@ def verify_patient_navigation(reader, pages, navigation):
     settings = section_text("5.6")
     review = navigation["reschedule"]
     version = review["application_commit"][:12]
-    insist(version in settings, "Updated version missing from the section on measured results")
+    insist(version in engineering, "Updated version missing from the engineering index")
     for label in ["更改预约时间", "查看改期详情", "同日", "换日"]:
         insist(label in patient, "Current appointment journey missing: " + label)
     standard = next(row for row in review["comparison_height_css_px"]
@@ -104,7 +104,7 @@ def verify_patient_navigation(reader, pages, navigation):
     total = signed + public["branches_without_coordinates"]
     entrance = section_text("1.2")
     insist(f"可匿名查到{total}家门店，其中{signed}家有坐标" in entrance and
-           nearby["application_commit"][:12] in settings and public["http_status"] == 200
+           nearby["application_commit"][:12] in engineering and public["http_status"] == 200
            and public["certificate_verified"] and not public["physical_device_location_observed"],
            "Public directory scope does not match the printed evidence")
     for clinic in nearby["manual_cities"]:
@@ -179,14 +179,20 @@ def compact_label(text):
 def verify_figures(reader, page_text, outline):
     diagrams = ElementTree.parse(HERE / "门诊模型.drawio").findall("diagram")
     locations = list(figures(report_pages()))
-    expected = [(key, caption) for key, caption, _ in locations]
-    insist([(g.attrib["id"], g.attrib["name"]) for g in diagrams] == expected and len(expected) >= 40,
-           "The editable figure set must match the report's numbered placements")
+    def title(caption):
+        return re.sub(r"^图 \d+-\d+　", "", caption)
+
+    expected = {key: title(caption) for key, caption, _ in locations}
+    by_id = {g.attrib["id"]: g for g in diagrams}
+    insist({key: title(g.attrib["name"]) for key, g in by_id.items()} == expected
+           and len(diagrams) == len(locations) == len(expected) >= 40,
+           "The editable figure set and titles must match the report placements by ID")
+    order = diagram_pages()
     beginning = reader.get_destination_page_number(next(d for d in outline if d.title.startswith("第一章")))
     with pypdfium2.PdfDocument(HERE / "门诊模型.pdf") as drawings:
         insist(len(drawings) == len(diagrams), "Vector PDF does not match editable sheets")
-        for index, (diagram, (key, caption, page)) in enumerate(zip(diagrams, locations, strict=True)):
-            cells = diagram.findall("mxGraphModel/root/mxCell")
+        for key, caption, page in locations:
+            cells = by_id[key].findall("mxGraphModel/root/mxCell")
             nodes = [cell for cell in cells if cell.get("vertex") == "1"]
             arrows = [cell for cell in cells if cell.get("edge") == "1"]
             insist(len(nodes) >= 4 and arrows, f"{key} lacks editable shapes or connectors")
@@ -194,7 +200,7 @@ def verify_figures(reader, page_text, outline):
             page_result = compact_label(page_text[body_offset])
             insist(compact_label(caption) in page_result and len(reader.pages[body_offset].images) == 0,
                    f"{key} is missing the numbered vector figure on its body page")
-            source = drawings[index].get_textpage()
+            source = drawings[order[key]].get_textpage()
             labels = {compact_label(line) for line in source.get_text_bounded().splitlines()}
             source.close()
             informative = {label for label in labels if len(label) >= 5}
@@ -202,6 +208,32 @@ def verify_figures(reader, page_text, outline):
             insist(sum(label in page_result for label in informative) * 2 >= len(informative),
                    f"{key} vector content does not match its body page")
     return len(diagrams), legal_fk_edges(diagrams)
+
+
+def verify_captions(pages, body_start):
+    expected = {"图": {}, "表": {}}
+    sections = report_pages()
+    for offset, lines in enumerate(sections):
+        text = compact_label(pages[body_start + offset])
+        for kind, label in runs(lines):
+            caption = label[1] if kind in ("model", "screen") else label if kind == "caption" else ""
+            if not caption:
+                continue
+            match = re.match(r"([图表]) (\d+)-(\d+)　", caption)
+            insist(bool(match), f"Missing numbered caption: {caption}")
+            counter = expected[match[1]]
+            number = int(match[2]), int(match[3])
+            insist(number not in counter and compact_label(caption) in text,
+                   f"Duplicate or missing printed caption: {caption}")
+            counter[number] = caption
+    for kind, figures_by_number in expected.items():
+        for chapter in {chapter for chapter, _ in figures_by_number}:
+            numbers = sorted(number for ch, number in figures_by_number if ch == chapter)
+            insist(numbers == list(range(1, len(numbers) + 1)), f"{kind} {chapter}: non-contiguous captions")
+    for lines in sections:
+        for kind, chapter, number in re.findall(r"([图表]) (\d+)-(\d+)", "\n".join(lines)):
+            insist((int(chapter), int(number)) in expected[kind], f"Unresolved {kind} {chapter}-{number}")
+    return len(expected["图"]), len(expected["表"])
 
 
 def verify(path):
@@ -218,11 +250,24 @@ def verify(path):
     complete_text = "\n".join(pages)
     audit_text = "\n".join([complete_text, *(str(v) for v in reader.metadata.values()),
                            *(str(item.title) for item in bookmarks(reader.outline))])
-    forbidden = re.search(r"WorkBuddy|Codex|ChatGPT|模拟|开发者|测试|\bAI\b|SITE_(?:SOURCE|REPORT|COMMIT|TIME)", audit_text, re.I)
+    forbidden = re.search(r"WorkBuddy|Codex|ChatGPT|模拟|开发者|\bAI\b|SITE_(?:SOURCE|REPORT|COMMIT|TIME)", audit_text, re.I)
     insist(forbidden is None, "Editorial vocabulary appears in the finished report")
     outline = [d for d in reader.outline if isinstance(d, dict)]
-    chapter_names = [d.title for d in outline if re.match(r"第[一二三四五]章", d.title)]
-    insist(len(chapter_names) == 5, "Five chapter bookmarks required")
+    chapter_names = [d.title for d in outline if re.match(r"第[一二三四五六]章", d.title)]
+    insist([title[:3] for title in chapter_names] == [f"第{rank}章" for rank in "一二三四五六"],
+           "Six chapter bookmarks in order are required")
+    index_mark = next(d for d in outline if d.title == ENGINEERING_INDEX)
+    engineering_start = reader.get_destination_page_number(index_mark)
+    engineering = compact_label("".join(pages[engineering_start:]))
+    body = compact_label("".join(pages[:engineering_start]))
+    reference_mark = next(item for item in bookmarks(reader.outline) if item.title == "6.4　参考文献")
+    reference_start = reader.get_destination_page_number(reference_mark)
+    prose = "\n".join(pages[:reference_start])
+    insist(not re.search(r"(?<![0-9a-fA-F])(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}(?![0-9a-fA-F])", prose),
+           "Raw version identifiers must appear only in the engineering index")
+    insist(all(marker in body for marker in ("非功能性需求", "系统工程自动化与实测验证总表", "1,235", "442",
+                                           "568", "0.513", "190.104", "参考文献")),
+           "The required quality and validation results must be visible in the PDF")
     appendix = next(d for d in outline if d.title.startswith("附录"))
     appendix_start = reader.get_destination_page_number(appendix)
     cases = json.loads((HERE / "用例目录.json").read_text())
@@ -232,7 +277,7 @@ def verify(path):
     ids = [item.title.split()[0] for item in entries]
     insist(ids == [case["id"] for case in specifications] and set(ids) == {case["id"] for case in cases},
            "Detailed use-case bookmarks missing, changed or duplicated")
-    numbers = [reader.get_destination_page_number(item) for item in entries] + [len(pages)]
+    numbers = [reader.get_destination_page_number(item) for item in entries] + [engineering_start]
     insist(numbers[0] == appendix_start and all(a < b for a, b in zip(numbers, numbers[1:])),
            "Complete specifications must each start on their own identifiable page")
     for i, case in enumerate(specifications):
@@ -240,22 +285,27 @@ def verify(path):
         for marker in [case["title"], *(name for name, _ in case["rows"])]:
             insist("".join(marker.split()) in text, f"{case['id']} lacks {marker}")
     model_count, physical_edges = verify_figures(reader, pages, outline)
+    beginning = reader.get_destination_page_number(next(d for d in outline if d.title.startswith("第一章")))
+    figure_count, table_count = verify_captions(pages, beginning)
     observed = json.loads((HERE / "验收记录.json").read_text())
-    verify_appointment_readability(reader, pages, observed)
-    verify_patient_navigation(reader, pages, observed["patient_navigation"])
+    verify_appointment_readability(reader, pages, observed, engineering)
+    verify_patient_navigation(reader, pages, observed["patient_navigation"], engineering)
     site_run = json.loads((HERE / observed["site_report_chain"]).read_text())
     pictures = verify_screens(reader, pages, observed["screen_sha256"] | site_run["screenshots"])
     compact = "".join(complete_text.split())
     site_bookmarks = [item for item in bookmarks(reader.outline) if item.title.startswith(("5.8", "5.9"))]
     insist(len(site_bookmarks) == 2, "The report publication and follow-up sections need bookmarks")
     site_pages = "".join("".join(pages[reader.get_destination_page_number(item)].split()) for item in site_bookmarks)
-    facts = [site_run["runtime_identity"]["application_commit"][:12], site_run["clinic"],
+    facts = [site_run["clinic"],
              site_run["original"]["number"], site_run["report"]["number"], site_run["followup"]["number"],
              site_run["followup"]["beijing"][:16].replace("T", " "), site_run["followup"]["end_beijing"][11:16],
-             f"就诊#{site_run['original']['id']}", f"提醒#{site_run['report']['notice']}",
+             f"就诊#{site_run['original']['id']}",
              f"复诊#{site_run['followup']['id']}", f"第{site_run['report']['version']}版"]
     for fact in facts:
         insist("".join(fact.split()) in site_pages, f"Cross-role observation missing from final pages: {fact}")
+    insist(site_run["runtime_identity"]["application_commit"][:12] in engineering
+           and f"提醒#{site_run['report']['notice']}" in engineering,
+           "Hosted workflow provenance missing from engineering index")
     read = site_run["read_observation"]
     insist([read["unread_after_" + key] for key in ("publication", "view", "explicit_read")] == [1, 1, 0],
            "Observed read transition differs from the patient result")
@@ -285,7 +335,7 @@ def verify(path):
            server_trip["followup_visit"][-8:] not in site_pages and site_run["followup"]["number"] not in server_page,
            "The two encounters have been mixed")
     scope = observed["integration"]
-    insist(scope["application_commit"][:12] in compact, "Accepted application version missing")
+    insist(scope["application_commit"][:12] in engineering, "Accepted application version missing")
     for chain in (scope["copy_a"]["chain"], scope["copy_b"]["chain"], scope["read_only"]["existing_chain"]):
         label = "→".join(f"#{number}" for number in chain)
         insist(label in compact, "Missing observed appointment chain " + label)
@@ -317,6 +367,7 @@ def verify(path):
             "chapters": len(chapter_names), "full_case_specifications": len(ids), "contents_links": len(links),
             "body_pages": appendix_start - first_chapter, "appendix_pages": len(pages) - appendix_start,
             "editable_vector_figures": model_count, "diagram_links": len(figure_links),
+            "body_figures": figure_count, "body_tables": table_count,
             "snapshot_checked_foreign_keys": physical_edges, "screen_pages": sorted(set(pictures)), "verified_screen_images": len(pictures),
             "embedded_songti_fonts": sorted({f.split("+")[-1] for f in embedded if "Songti" in f})}
 

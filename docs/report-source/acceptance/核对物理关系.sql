@@ -1,4 +1,4 @@
--- Use a read-only connection to the accepted PostgreSQL schema.
+-- Read-only physical evidence. Run against the separately migrated reference database.
 BEGIN READ ONLY;
 SELECT src.relname AS source_table, source_col.attname AS source_field,
        dst.relname AS target_table, target_col.attname AS target_field,
@@ -29,4 +29,40 @@ WHERE i.indisunique AND ns.nspname = 'public' AND t.relname IN (
   'adc_clinical_draft', 'adc_clinical_record_version'
 )
 ORDER BY table_name, unique_index;
+
+-- Physical totals. Functions and FK implementation triggers are counted separately
+-- from explicit non-internal triggers.
+SELECT current_setting('server_version') AS postgres_version,
+       (SELECT count(*) FROM pg_class r JOIN pg_namespace n ON n.oid = r.relnamespace
+        WHERE n.nspname = 'public' AND r.relkind = 'r') AS physical_tables,
+       count(*) FILTER (WHERE c.contype = 'f') AS fk_constraints,
+       count(*) FILTER (WHERE c.contype = 'x') AS exclusion_constraints,
+       (SELECT count(*) FROM pg_trigger t JOIN pg_class r ON r.oid = t.tgrelid
+        JOIN pg_namespace n ON n.oid = r.relnamespace
+        WHERE n.nspname = 'public' AND NOT t.tgisinternal) AS explicit_triggers
+FROM pg_constraint c
+JOIN pg_namespace ns ON ns.oid = c.connamespace
+WHERE ns.nspname = 'public';
+
+-- The booking and resource references outside the six-table core of model 7.
+SELECT c.conname, pg_get_constraintdef(c.oid) AS definition,
+       col.attnotnull AS required
+FROM pg_constraint c
+JOIN pg_attribute col ON col.attrelid = c.conrelid AND col.attnum = c.conkey[1]
+WHERE c.conrelid = 'public.adc_visit'::regclass AND c.contype = 'f'
+  AND col.attname IN ('clinic_id', 'dentist_id', 'availability_slot_id')
+ORDER BY col.attname;
+
+SELECT r.relname AS table_name, c.conname, pg_get_constraintdef(c.oid) AS definition
+FROM pg_constraint c JOIN pg_class r ON r.oid = c.conrelid
+JOIN pg_namespace n ON n.oid = r.relnamespace
+WHERE n.nspname = 'public' AND c.contype = 'x'
+ORDER BY table_name, c.conname;
+
+SELECT r.relname AS table_name, t.tgname, t.tgenabled
+FROM pg_trigger t JOIN pg_class r ON r.oid = t.tgrelid
+JOIN pg_namespace n ON n.oid = r.relnamespace
+WHERE n.nspname = 'public' AND NOT t.tgisinternal
+ORDER BY table_name, t.tgname;
+
 ROLLBACK;

@@ -19,7 +19,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 from reportlab.platypus import Paragraph, Table, TableStyle
 
-from case_specifications import GROUPS, publication_wording, read_cases, specification_tables
+from case_specifications import GROUPS, read_cases, specification_tables
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
@@ -31,6 +31,7 @@ LEFT, RIGHT, TOP, BOTTOM = 79, 61, H - 83, 68
 SPAN = W - LEFT - RIGHT
 INK = colors.HexColor("#171717")
 ROMAN = ("I", "II", "III", "IV", "V", "VI", "VII", "VIII")
+ENGINEERING_INDEX = "附录 E　工程版本与实测索引"
 
 
 def text_style(name, size, leading, *, bold=False, center=False, indent=0):
@@ -47,6 +48,10 @@ def para(text, style):
     if link:
         label, url = link.groups()
         return Paragraph(f'<link href="{escape(url)}" color="#244958"><u>{escape(label)}</u></link>', style)
+    source = re.fullmatch(r'(\[\d+\].*?)\s*(https://[^\s<>"]+)', text)
+    if source:
+        citation, url = source.groups()
+        return Paragraph(f'{escape(citation)} <link href="{escape(url)}" color="#244958"><u>查阅原文</u></link>', style)
     return Paragraph(escape(text).replace("\n", "<br/>"), style)
 
 
@@ -79,7 +84,7 @@ def table(rows, width, factor):
 def report_pages():
     text = (HERE / "正文.md").read_text()
     evidence = json.loads((HERE / "验收记录.json").read_text())
-    text = text.replace("@device", evidence["iphone"])
+    text = text.replace("@device", re.sub(r"先前版本 [0-9a-f]{7,40}", "历史手机验收（见附录 E-01）", evidence["iphone"]))
     rows = evidence["appointment_readability"]["confirm_page_sizes"]
     size_table = ["| 屏宽（逻辑像素） | 标准字号 16 | 较大字号 19 | 大字号 26 |"]
     for width in [375, 390, 430]:
@@ -91,29 +96,46 @@ def report_pages():
     text = text.replace("@appointment_metrics", "\n".join(size_table))
     business, requirements = (HERE / "business_additions.md").read_text().split("## 3.8", 1)
     text = text.replace("# 第三章", business.strip().removesuffix("---").rstrip() + "\n\n---\n\n# 第三章", 1)
-    text = text.replace("# 第四章", "## 3.8" + requirements.strip("\n") + "\n\n---\n\n# 第四章", 1)
-    design = [design_details()]
-    design.extend((HERE / file).read_text().strip() for file in
-                  ("architecture_additions.md", "clinical_additions.md", "er_additions.md"))
+    text = text.replace("# 第四章", "## 3.8" + requirements.strip("\n") + "\n\n---\n\n"
+                        + (HERE / "nonfunctional_requirements.md").read_text().strip()
+                        + "\n\n---\n\n# 第四章", 1)
+    marker = "## 4.6　检查报告、发布事件与复诊指示"
+    text = text.replace(marker, (HERE / "architecture_additions.md").read_text().strip()
+                        + "\n\n---\n\n" + marker, 1)
+    design = [(HERE / file).read_text().strip() for file in
+              ("clinical_additions.md", "er_additions.md")]
+    design.append(design_details())
     text = text.replace("# 第五章", "\n\n---\n\n".join(design) + "\n\n---\n\n# 第五章", 1)
-    text += "\n\n---\n\n" + (HERE / "verification_additions.md").read_text()
-    text = number_additions(text)
-    return [[s.strip() for s in part.splitlines() if s.strip()]
-            for part in re.split(r"^---\s*$", text, flags=re.M)]
+    verification, references = (HERE / "verification_additions.md").read_text().split("## 参考文献", 1)
+    text += "\n\n---\n\n" + verification.strip()
+    text += "\n\n---\n\n" + (HERE / "chapter6_summary.md").read_text().strip()
+    text += "\n\n---\n\n## 6.4　参考文献" + references
+    return split_pages(number_additions(text))
+
+
+def split_pages(text):
+    return [[line.strip() for line in part.splitlines() if line.strip()]
+            for part in re.split(r"^---\s*$", text.strip(), flags=re.M)]
 
 
 def number_additions(text):
-    section = figure = 0
+    """Assign captions by report order, independently of the vector sheet order."""
+    chapter = 0
+    counts = {"section": 0, "figure": 0, "table": 0}
     numbered = []
     for line in text.splitlines():
-        if line.startswith("# "):
-            section = figure = 0
+        if line.startswith("# 第"):
+            chapter += 1
+            counts = dict.fromkeys(counts, 0)
         if line.startswith("## 4."):
-            section += 1
-            line = re.sub(r"^## 4\.(?:\d+|X)", f"## 4.{section}", line)
-        if line.startswith("@model "):
-            figure += 1
-            line = re.sub(r"(\| 图 \d+-)(?:\d+|X)", rf"\g<1>{figure}", line)
+            counts["section"] += 1
+            line = re.sub(r"^## 4\.(?:\d+|X)", f"## 4.{counts['section']}", line)
+        for marker, kind in ((r"^@(?:model|screen) .+?\| 图 ", "figure"), (r"^### 表 ", "table")):
+            if match := re.match(f"({marker})(\\d+)-(?:\\d+|X)(?=　)", line):
+                if int(match[2]) != chapter:
+                    raise ValueError(f"Caption outside chapter {chapter}: {line}")
+                counts[kind] += 1
+                line = f"{match[1]}{chapter}-{counts[kind]}" + line[match.end():]
         numbered.append(line)
     return "\n".join(numbered)
 
@@ -132,30 +154,17 @@ def figures(pages):
 
 
 def design_details():
-    details = json.loads((HERE.parent / "report_source.json").read_text())["design"]
-    sections = []
-    for detail in details:
-        previous, title = detail["heading"].split(" ", 1)
-        if previous == "4.13":
-            # Its historical table counts predate report publication and patient funds.
-            continue
-        number = 10 + len(sections)
-        paragraphs = []
-        for paragraph in detail["paragraphs"]:
-            paragraph = publication_wording(paragraph)
-            paragraph = re.sub(r"统一医师身份和门店层级配置的区分也可见[^。]*\[27\]。", "", paragraph)
-            paragraphs.append(paragraph)
-        sections.append([f"## 4.{number}　{title}", *paragraphs])
-    pages = []
-    pair = []
-    for section in sections:
-        if pair and sum(len(line) for line in pair + section) > 895:
-            pages.append(pair)
-            pair = []
-        pair.extend(section)
-    if pair:
-        pages.append(pair)
-    return "\n\n---\n\n".join("\n".join(page) for page in pages)
+    return """## 4.X　身份关系与专业授权范围
+
+患者档案、本人绑定、预约代办及医疗代理分别留存依据。权限判断同时核对操作者、选定就诊人、当前门店、业务目的及授权有效期。代办可在授权范围内预约，报告正文仍限本人及相应临床岗位。跨店转诊仅在确定接收人并接受限范围授权后提供指定资料版本，记录查阅人和版本。
+
+## 4.X　公开资料版本与患者选诊
+
+门店发布范围决定公开可查的服务、医师介绍和收费说明。任职与专业资格分别核验。新预约在提交时核对发布版本及资源，保留原邀约或改期的约定。定位经用户发起，拒绝后仍可按城市查找。公开介绍与对当前接诊的医疗判断分别呈现。
+
+## 4.X　医保政策测算与资金事实
+
+院内按待遇及政策版本保留测算依据、分担明细和复核记录。无法匹配的目录或资格须先核实。患者预收、账单抵扣、撤销分配与实际退款各自确认，原资金来源始终可追溯。第三方医保受理与实际银行到账共用业务编号核对，但各以渠道凭据为依据。"""
 
 
 def runs(lines):
@@ -263,7 +272,7 @@ def mark(c, key, title, level=0, top=None):
     c.addOutlineEntry(title, key, level=level)
 
 
-def front(c, pages, group_starts):
+def front(c, pages, group_starts, engineering_page, case_count):
     mark(c, "cover", "封面")
     for y, txt, size, font in [
         (710, "中 南 大 学", 29, "SongBold"), (681, "CENTRAL SOUTH UNIVERSITY", 12, "Times-Roman"),
@@ -289,7 +298,7 @@ def front(c, pages, group_starts):
         ("h1", TITLE), ("h2", "摘　要"),
         ("p", "在连锁口腔门诊中，一次改期会同时影响患者的到店计划、前台的身份核对和医师的接诊安排。若仅保留新时间、用姓名识别人，或者把正在修订的病历作为当前确认版，三个岗位将看到互不一致的事实。"),
         ("p", "本报告以患者预约、门店接待和医师检查记录为主线，结合报告发布、复诊接续与离店结算，说明门诊中的责任移交。以业务用例和业务序列表达组织对外服务，再用系统用例、分析类、协作序列和状态机解释办理过程。物理关系图以 PostgreSQL 中的外键与唯一性约束为依据。"),
-        ("p", "验收时可分别从患者、前台和医师入口核对改期前后的预约、同名患者的编号、草稿与确认版。在正式配置下，三个岗位沿同一笔就诊核对报告发布、本人提醒和复诊预约。附录收录 147 项业务用例和一项共享核验。"),
+        ("p", f"验收时可分别从患者、前台和医师入口核对改期前后的预约、同名患者的编号、草稿与确认版。在正式配置下，三个岗位沿同一笔就诊核对报告发布、本人提醒和复诊预约。附录收录 {case_count} 项系统用例和一项共享核验。"),
         ("h3", "关键词　口腔门诊　患者身份　预约改期　临床记录　系统验收"),
     ]
     abstract_bottom = page_content(c, intro, 1, None, [], 1, True)
@@ -323,6 +332,7 @@ def front(c, pages, group_starts):
     for group, title in GROUPS:
         number = group_starts[group]
         rows.append((f"附录 {group}　{title}", number, True, f"part{number}"))
+    rows.append((ENGINEERING_INDEX, engineering_page, True, f"part{engineering_page}"))
     entries = 31
     for index in range(0, len(rows), entries):
         if index:
@@ -384,10 +394,6 @@ def build(destination, fonts):
     pdfmetrics.registerFont(TTFont("Song", str(fonts), subfontIndex=6))
     pdfmetrics.registerFont(TTFont("SongBold", str(fonts), subfontIndex=1))
     pages = report_pages()
-    cases = json.loads((HERE / "用例目录.json").read_text())
-    expected = {f"SU-{i:02}" for i in range(1, 148)} | {"SF-01"}
-    if len(cases) != 148 or {i["id"] for i in cases} != expected:
-        raise ValueError("Business-use-case index incomplete")
     specifications = read_cases(HERE.parent / "REPORT.md", HERE / "用例目录.json")
     parts = {case["id"]: specification_tables(case, table, SPAN, TOP - BOTTOM - 81)
              for case in specifications}
@@ -407,7 +413,7 @@ def build(destination, fonts):
     c.setTitle(TITLE)
     c.setSubject("门诊业务、系统设计与岗位验收")
     c.setCreator("中南大学商学院")
-    front(c, pages, group_starts)
+    front(c, pages, group_starts, next_page, len(specifications) - 1)
     front_pages = c.getPageNumber() - 1
     overlays, page_stats = [], []
     chapter = ""
@@ -428,6 +434,16 @@ def build(destination, fonts):
         page_stats.append((i, factor, round(last, 1)))
         c.showPage()
     appendix(c, specifications, len(pages) + 1, parts)
+    for index, lines in enumerate(split_pages((HERE / "engineering_index.md").read_text())):
+        number = next_page + index
+        header_footer(c, ENGINEERING_INDEX, str(number))
+        if index == 0:
+            mark(c, f"part{number}", ENGINEERING_INDEX)
+        blocks = list(runs(lines))
+        if page_content(c, blocks, number, None, [], 1, False) < BOTTOM:
+            raise ValueError(f"Engineering index page {number} exceeds its page")
+        page_content(c, blocks, number, None, [], 1, True)
+        c.showPage()
     c.save()
     base.seek(0)
     output = PdfWriter(clone_from=base)

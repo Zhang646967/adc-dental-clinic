@@ -22,7 +22,7 @@
 | 第 5.6 节 | 保留 7d3a9022 的九档字号和只读核验。更新版 684388b5 在核对页逐行列出原约和新安排，可展开编号与原因 | [各屏宽与字号下的实测值及本版手机验收范围](验收记录.json) · [微信患者端的预约详情](../../../clients/wechat/miniprogram/pages/visit/index.wxml) |
 | 第 2.5 至 3.11 节 | 对照现状、目标及岗位责任，核对电话接待、候补、出诊调整和季度资料 | [业务与需求](business_additions.md) · [用例与业务模型的逐图核对](逐图核对.md#逐张核对) |
 | 第四章后半 | 核对预约与药房批次、医疗告知、归档补正、费用和资金关系 | [临床模型](clinical_additions.md) · [物理关系](er_additions.md) · [原版专题明细](逐图核对.md#原版-44-张专题物理图的精确对应) |
-| 第 5.12 至 5.16 节 | 逐项从需求找到可观察结果和证据，包括处方、护理、退款和预收抵扣 | [分项结果和证据](verification_additions.md) |
+| 第 5.12 至 5.17 节 | 逐项从需求找到可观察结果和证据，包括处方、护理、退款和预收抵扣 | [分项结果和证据](verification_additions.md) |
 | 附录 | SU-01 至 SU-147 和 SF-01 均逐项给出完整规约 | [编号目录](用例目录.json) · [基于成品 PDF 的逐项核对](verify_report.py) |
 
 ## 图形约定
@@ -31,10 +31,10 @@
 
 ## 来源与重建
 
-- `正文.md` 依次列出五章，并编入[业务和需求](business_additions.md)、[系统及状态设计](architecture_additions.md)、[临床设计](clinical_additions.md)、[物理关系](er_additions.md)和[验证结果](verification_additions.md)。章内以 `---` 划分页，`@model`、`@screen` 链接源图。`验收记录.json` 保留前版 iPhone 实测、不同字号与改期页面核对和附近门店核对。表 5-6 读取其中的已测字号档位。
-- 构建时从 [原用例规约](../REPORT.md)读取逐项表格，从[设计原稿](../report_source.json)读取专题设计。`用例目录.json` 保留 SU-01 至 SU-147 和 SF-01。四项医保结算相关名称明确注明“测算”，对应的机构联网和实际支付须单独启用。各用例原规约在[既有用例正文](../REPORT.md)中可按编号定位。
+- `正文.md` 列出前五章主体，并编入[业务和需求](business_additions.md)、[系统及状态设计](architecture_additions.md)、[临床设计](clinical_additions.md)、[物理关系](er_additions.md)、[非功能需求](nonfunctional_requirements.md)和[验证结果](verification_additions.md)。[第六章](chapter6_summary.md)介绍后续演进，[附录 E](engineering_index.md)集中列出工程事实的版本出处。章内以 `---` 划分页，`@model`、`@screen` 链接源图。`验收记录.json` 保留前版 iPhone 实测、不同字号与改期页面核对和附近门店核对。表 5-6 读取其中的已测字号档位。
+- 构建时从 [原用例规约](../REPORT.md)读取逐项表格，第四章从核心设计衔接模块依赖、部署、临床和物理关系，最后归纳专题。图集顺序保持不变，正文依据模型 ID 排置并连续编号。`用例目录.json` 保留 SU-01 至 SU-147 和 SF-01。四项医保结算相关名称明确注明“测算”，对应的机构联网和实际支付须单独启用。各用例原规约在[既有用例正文](../REPORT.md)中可按编号定位。
 - `门诊模型.drawio` 是 draw.io Desktop 的可编辑原件，已按图导出为 47 页矢量图集。使用桌面应用的导出功能或下列命令可更新图集，PDF 的创建时间会随导出变化。
-- `核对物理关系.sql` 在 PostgreSQL 17 上以只读事务复核 8 项外键及有关唯一性。新增 10 张物理关系图中的 53 条外键逐条对照[已观察的数据库结构快照](../../database/schema_snapshot.json)，核对指向、可空性和唯一性。图 5-4 至图 5-6 的报告编号、复诊编号、时间、读态和原图校验值见[运行记录](../../evidence_site_examination/chain.json)。
+- `核对物理关系.sql` 在新迁移的 PostgreSQL 17.8 上以只读事务复核 8 条核心关系和图外门店、医师、出诊三条外键，并核对唯一性、总体关系数、触发器和排斥约束。新增 10 张物理关系图中的 53 条外键逐条对照[已观察的数据库结构快照](../../database/schema_snapshot.json)，核对指向、可空性和唯一性。图 5-4 至图 5-6 的报告编号、复诊编号、时间、读态和原图校验值见[运行记录](../../evidence_site_examination/chain.json)。
 
 在仓库根目录运行，第一条命令中的 `draw.io` 表示桌面版的可执行文件。
 
