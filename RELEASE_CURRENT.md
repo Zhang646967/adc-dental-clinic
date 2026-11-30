@@ -1,3 +1,20 @@
+# 全岗位公网体验与课程定稿验收 · 2026 年 11 月 30 日
+
+已验证应用提交 `e309b8effcc7268ce77fc2be82dbebd4a483ffca`。
+
+- PostgreSQL 17.8 的 4 个分片、1,239 项静态检查及 569 项微信小程序检查全部通过。[ADC validation](https://github.com/Zhang646967/adc-dental-clinic/actions/runs/46420108375)
+- 发布归档校验与 286 页报告的 Linux 重建全部通过。[ADC document integrity](https://github.com/Zhang646967/adc-dental-clinic/actions/runs/46420108650)
+
+香港公网体验实例已升级至 `e309b8ef`。已应用 127 项迁移，共享缓存表 `adc_shared_cache` 已就位，独立 PDF 工人正常运行。公网 Chrome 核验的 42 项 CSS／JS 资源均返回 200。12 个虚构岗位入口开放至 **2026 年 12 月 30 日（北京时间）**，员工与患者间的顶栏切岗会结束原会话。直接请求技术维护岗返回 404，使用有效原密码提交共享账号改密请求返回 403。正式门店使用机构分配的个人独立账号。[进入门诊系统](https://lijiahao.duckdns.org/experience/) · [全岗位体验指南](docs/TEACHER_WALKTHROUGH.md)
+
+处方核对单与患者结算单通过 Chrome A4 打印核验。当前医师样本未触发独立确认版病历文书的打印入口。
+
+## 课程定稿资产
+
+- 正式报告共 286 页，6 章正文，含 176 条编号系统用例与共享校验 SF-01。[课程报告（PDF）](课程报告/课程报告_张加良_8210241102.pdf)
+- 报告 PDF 的 SHA-256 为 `d36b4d1ac3e8f55f333fbaba1c4a665bf6acfc98619b909123ab649470634a1d`。
+- 60 张 Astah 原生矢量 UML／ER 图与 7 份可编辑 `.asta` 工程。物理数据图核对了 PostgreSQL 17.8 中的 90 条外键。[定稿图源清单](docs/report-source/acceptance/astah/README.md)
+
 # 公开门诊岗位体验 · 2026 年 11 月 28 日
 
 仓库首页提供门诊系统和正式报告两个入口。香港服务器上的岗位体验实例运行应用 `e27c0601`，使用独立数据库和虚构就诊资料。患者本人、前台、医师、护理、药房、财务、门店主管和总部管理均已从公开入口选岗填入账号，经过普通登录进入各自工作台。办理本店业务时按提示选店，换岗前退出。正式安装使用机构分配的独立账号。
