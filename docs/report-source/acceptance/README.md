@@ -13,7 +13,7 @@
 | 第 3.3、5.2 节 | 本店两个同名档案分别核对完整患者编号 | [前台档案清单](../../../templates/patients.html) · [本店同名清单画面](screens/identity.png) |
 | 第 3.4、5.3 节 | 一次就诊可同时有待确认草稿和当前确认版 | [医师检查记录工作台](../../../templates/clinical/encounter_worklist.html) · [第 2 版与草稿同页画面](screens/record.png) |
 | 第 2.4、4.5 节 | 本地处方、药房调配及护理执行各有店别和独立职责 | [处方范围](../../../clinical/prescription_access.py) · [药房调配](../../../clinical/dispensing.py) · [护理范围](../../../supplies/access.py) |
-| 第 4.4 节 | 原约与后继、回执及临床版本的真实关系 | [只读关系核对](核对物理关系.sql) · [实测外键与唯一性](验收记录.json) |
+| 第 4.4 节 | 原约与后继、回执及临床版本的真实关系 | [只读目录导出](astah/export_pg_schema.sql) · [实测外键与唯一性](astah/er-views.json) |
 | 第 5.4、5.8、5.9 节 | 门店开通检查项目后，独立审核、发布、本人站内提醒与复诊预约按同一笔业务回查 | [正式配置岗位核对记录](../../evidence_site_examination/chain.json) · [检查审核与发布](../../../clinical/examinations.py) · [患者提醒](../../../portal/report_notices.py) · [报告复诊](../../../portal/report_followup.py) |
 | 第 5.10 节 | 已租香港服务器内部按同版复核三岗、复诊时间与前台权限，该项验收当日的公网入口仍为原版本 | [服务器独立资料库的就诊、报告和复诊编号](../../evidence_site_examination/server.json) |
 | 第 1.2、5.6 节 | 5359979a 的首页「找门店」按直线距离显示附近门店，缺少坐标时显示「距离未知」，拒绝定位后可手选城市 | [门店入口和距离提示](../../../clients/wechat/miniprogram/pages/discovery/index.wxml) · [预约与目录实测记录](验收记录.json) |
@@ -34,7 +34,7 @@
 - `正文.md` 列出前五章主体，并编入[业务和需求](business_additions.md)、[系统及状态设计](architecture_additions.md)、[临床设计](clinical_additions.md)、[物理关系](er_additions.md)、[非功能需求](nonfunctional_requirements.md)和[验证结果](verification_additions.md)。[第六章](chapter6_summary.md)介绍后续演进，[附录 E](engineering_index.md)集中列出工程事实的版本出处。章内以 `---` 划分页，`@model`、`@screen` 链接源图。`验收记录.json` 保留前版 iPhone 实测、不同字号与改期页面核对和附近门店核对。表 5-6 读取其中的已测字号档位。
 - 构建时从[系统用例规约](../REPORT.md)读取逐项表格。第四章从核心设计衔接模块依赖、部署、临床和物理关系，最后归纳专题。正文依据模型 ID 安放 Astah 的各张矢量图并连续编号。`用例目录.json` 保留现行系统用例的稳定编号与公共校验条目。前三组统一为六个必填栏目。四项医保结算相关名称明确注明“测算”，对应的机构联网和实际支付须单独启用。各用例原规约在[既有用例正文](../REPORT.md)中可按编号定位。
 - 现行模型由 [Astah 工程](astah/) 保存。旧版 `门诊模型.drawio` 和 `门诊模型.pdf` 留存，供旧版文稿回读。
-- `核对物理关系.sql` 在新迁移的 PostgreSQL 17.8 上以只读事务复核 8 条核心关系和图外门店、医师、出诊三条外键，并核对唯一性、总体关系数、触发器和排斥约束。新增 10 张物理关系图中的 53 条外键逐条对照[已观察的数据库结构快照](../../database/schema_snapshot.json)，核对指向、可空性和唯一性。图 5-4 至图 5-6 的报告编号、复诊编号、时间、读态和原图校验值见[运行记录](../../evidence_site_examination/chain.json)。
+- `核对物理关系.sql` 在新迁移的 PostgreSQL 17.8 上以只读事务复核 8 条核心关系和图外门店、医师、出诊三条外键，并核对唯一性、总体关系数、触发器和排斥约束。16 张物理 ER 图的 90 条可见外键对照[实库结构快照](astah/pg17.8-schema.json)逐项校验，包括复合外键的来源列、目标列及列序。图 4-4 直接展示门店、医师与出诊三条外键。图 5-4 至图 5-6 的报告编号、复诊编号、时间、读态和原图校验值见[运行记录](../../evidence_site_examination/chain.json)。
 
 在仓库根目录运行。
 
@@ -43,4 +43,4 @@ python3 docs/report-source/acceptance/build_report.py
 python3 docs/report-source/acceptance/verify_report.py
 ```
 
-报告重建使用 Python 3、ReportLab、pypdf 和 Pillow。复核另用 pypdfium2。中文采用 macOS 宋体集合的常规与粗体字面；可用 `--songti` 指定同一字体集合。检查 PDF 的命令只读，输出文件的 SHA-256、页数、插图、书签、目录链接和用例覆盖情况。
+报告重建使用 Python 3、ReportLab、pypdf 和 Pillow。复核另用 pypdfium2。中文优先采用 macOS 宋体集合，Linux 可使用可嵌入的开源 Noto 字体，默认回退到仓库的 Noto Sans SC。可用 `--songti` 指定字体文件。检查 PDF 的命令只读，输出文件的 SHA-256、页数、插图、书签、目录链接和用例覆盖情况。

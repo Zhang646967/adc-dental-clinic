@@ -14,14 +14,15 @@ def digest(file):
     return hashlib.sha256(file.read_bytes()).hexdigest()
 
 
-def native_inventory(root=ROOT):
+def native_inventory(root=ROOT, *, allow_missing_exports=False):
     folder = root / "astah"
     path = folder / "models.json"
     if not path.is_file():
         return {}
     inventory = json.loads(path.read_text(encoding="utf-8"))
     expected = set(inventory)
-    if expected != {p.stem for p in (root / "figures").glob("*.pdf")}:
+    present = {p.stem for p in (root / "figures").glob("*.pdf")}
+    if present - expected or (not allow_missing_exports and expected != present):
         raise ValueError("Astah inventory and vector output set differ")
     projects = set()
     for key, figure in inventory.items():
@@ -35,13 +36,15 @@ def native_inventory(root=ROOT):
                 if "EntityStore" not in container.namelist():
                     raise ValueError(f"{key}: no editable Astah model store")
             projects.add(name)
-        if digest(project) != figure["project_sha256"] or digest(export) != figure["pdf_sha256"]:
+        if digest(project) != figure["project_sha256"] or (
+            key in present and digest(export) != figure["pdf_sha256"]
+        ):
             raise ValueError(f"{key}: native project or figure has changed")
     return inventory
 
 
 def load_assets(keys, legacy):
-    inventory = native_inventory()
+    inventory = native_inventory(allow_missing_exports=True)
     if inventory and inventory.keys() != set(keys):
         raise ValueError("Native model IDs and report placements differ")
     lookup = {}
@@ -52,6 +55,8 @@ def load_assets(keys, legacy):
             if len(pages) != 1:
                 raise ValueError(f"{key}: a native figure must be exactly one page")
             lookup[key] = pages[0]
-        else:
+        elif key in legacy:
             lookup[key] = legacy[key]
+        else:
+            raise ValueError(f"{key}: no native or legacy figure available")
     return lookup

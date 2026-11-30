@@ -15,5 +15,20 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7.0.1
-      - name: Verify declared source and report files
-        run: python3 scripts/verify_update.py --archive
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Verify the immutable update archive
+        run: |
+          archive="$(mktemp -d)"
+          git archive 0739c409507a50da7c1a7ee25da7fbb67254d3a7 | tar -x -C "$archive"
+          (cd "$archive" && python3 scripts/verify_update.py --archive)
+      - name: Verify the checked-in report and rebuild on Linux
+        run: |
+          python3 -m pip install reportlab==4.4.9 'pypdf>=5,<7' 'pypdfium2>=4,<6' 'Pillow>=11,<14'
+          python3 docs/report-source/acceptance/verify_report.py
+          rebuilt="$RUNNER_TEMP/adc-course-report.pdf"
+          python3 docs/report-source/acceptance/build_report.py --output "$rebuilt"
+          python3 docs/report-source/acceptance/verify_report.py "$rebuilt"

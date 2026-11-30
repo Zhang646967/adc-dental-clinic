@@ -15,7 +15,7 @@ from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.pdfbase import pdfmetrics
-from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.pdfbase.ttfonts import TTFont, TTFError
 from reportlab.pdfgen import canvas
 from reportlab.platypus import Paragraph, Table, TableStyle
 
@@ -26,6 +26,9 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 TARGET = REPO / "课程报告/课程报告_张加良_8210241102.pdf"
 FONTS = Path("/System/Library/Fonts/Supplemental/Songti.ttc")
+OPEN_FONT = REPO / "clinical/fonts/NotoSansSC-Regular.ttf"
+IDENTIFIER = re.compile(r"[a-z][a-z0-9]*(?:_[a-z0-9]+)*[、，]?")
+INTERVAL = re.compile(r"(\d{2}:\d{2})\s*[–—～〜-]\s*(?=\d{2}:\d{2})")
 TITLE = "ADC 牙科连锁运营管理系统分析与设计"
 W, H = A4
 LEFT, RIGHT, TOP, BOTTOM = 79, 61, H - 83, 68
@@ -45,6 +48,7 @@ def text_style(name, size, leading, *, bold=False, center=False, indent=0):
 
 
 def para(text, style):
+    text = INTERVAL.sub(r"\1—", text)
     link = re.fullmatch(r"\[([^\]]+)\]\((https://[^\s<>\"]+)\)", text)
     if link:
         label, url = link.groups()
@@ -52,8 +56,34 @@ def para(text, style):
     source = re.fullmatch(r'(\[\d+\].*?)\s*(https://[^\s<>"]+)', text)
     if source:
         citation, url = source.groups()
-        return Paragraph(f'{escape(citation)} <link href="{escape(url)}" color="#244958"><u>查阅原文</u></link>', style)
+        return Paragraph(f'{escape(citation)}<br/><link href="{escape(url)}" color="#244958">'
+                         f'<u>{escape(url)}</u></link>', style)
     return Paragraph(escape(text).replace("\n", "<br/>"), style)
+
+
+def identifier_cell(value, style, width):
+    """Pack tokens without breaking identifiers except immediately after an underscore."""
+    def measure(word):
+        return pdfmetrics.stringWidth(word, style.fontName, style.fontSize)
+
+    words = []
+    cursor = 0
+    for token in IDENTIFIER.finditer(value):
+        words.extend(value[cursor:token.start()])
+        identifier = token.group()
+        words.extend([identifier] if measure(identifier) <= width else
+                     re.findall(r"[^_]+_?", identifier))
+        cursor = token.end()
+    words.extend(value[cursor:])
+    lines, line = [], ""
+    for word in words:
+        if line and measure(line + word) > width:
+            lines.append(line.rstrip())
+            line = ""
+        line += word if line else word.lstrip()
+    lines.append(line)
+    token_style = style.clone("identifiers", wordWrap="LTR", splitLongWords=0)
+    return Paragraph("<br/>".join(escape(part).replace("_", "_<wbr/>") for part in lines), token_style)
 
 
 def table(rows, width, factor):
@@ -62,13 +92,23 @@ def table(rows, width, factor):
               5: (.16, .24, .24, .27, .09)}[columns]
     if columns == 3 and rows[0][-1] == "结论":
         ratios = (.33, .57, .10)
+    identifiers = columns == 2 and rows[0][0] == "外键或约束"
+    widths = [width * value for value in ratios]
+    if identifiers:
+        tokens = (token for row in rows[1:] for token in IDENTIFIER.findall(row[0]))
+        largest = max(pdfmetrics.stringWidth(token, "Song", 10.5 * factor) for token in tokens)
+        widths[0] = min(width * .42, max(widths[0], largest + 16))
+        widths[1] = width - widths[0]
     grid = []
     for i, row in enumerate(rows):
         if len(row) != columns:
             raise ValueError(f"Table row has {len(row)} columns, expected {columns}")
         style = text_style("table", 10.5 * factor, 15.6 * factor, bold=i == 0)
-        grid.append([para(cell, style) for cell in row])
-    t = Table(grid, colWidths=[width * v for v in ratios], hAlign="LEFT", repeatRows=1)
+        cells = [para(cell, style) for cell in row]
+        if identifiers and i > 0:
+            cells[0] = identifier_cell(row[0], style, widths[0] - 10)
+        grid.append(cells)
+    t = Table(grid, colWidths=widths, hAlign="LEFT", repeatRows=1)
     t.setStyle(TableStyle([
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("LINEABOVE", (0, 0), (-1, 0), 1, INK),
@@ -146,10 +186,10 @@ def diagram_pages():
     return {node.attrib["id"]: i for i, node in enumerate(doc.findall("diagram"))}
 
 
-def figures(pages):
+def figures(pages, *, include_screens=False):
     for page, lines in enumerate(pages, 1):
         for kind, label in runs(lines):
-            if kind == "model":
+            if kind == "model" or (kind == "screen" and include_screens):
                 identifier, caption = label
                 yield identifier, caption, page
 
@@ -225,6 +265,12 @@ def page_content(c, blocks, chapter_page, model_assets, overlays, factor, draw, 
             y -= h + 5
             if draw and kind == "screen":
                 c.drawImage(str(asset), x, y, width=w, height=h)
+                if name.startswith("site-exam-"):
+                    c.saveState()
+                    c.setLineWidth(.5)
+                    c.setStrokeColor(colors.HexColor("#a4a4a4"))
+                    c.rect(x, y, w, h)
+                    c.restoreState()
             if draw and kind == "model":
                 overlays.append((chapter_page, name, x, y, scale))
             y -= 7
@@ -272,6 +318,20 @@ def mark(c, key, title, level=0, top=None):
     c.addOutlineEntry(title, key, level=level)
 
 
+def contents_line(c, label, number, x, y, font, size):
+    c.setFont(font, size)
+    end = W - RIGHT
+    label_end = x + pdfmetrics.stringWidth(label, font, size)
+    number_start = end - pdfmetrics.stringWidth(str(number), font, size)
+    if label_end >= number_start - 10:
+        raise ValueError(f"Contents entry is too wide: {label}")
+    c.drawString(x, y, label)
+    c.drawRightString(end, y, str(number))
+    step = pdfmetrics.stringWidth("· ", "Song", 8)
+    c.setFont("Song", 8)
+    c.drawString(label_end + 6, y, "· " * max(0, int((number_start - label_end - 12) / step)))
+
+
 def front(c, pages, group_starts, engineering_page, case_count):
     mark(c, "cover", "封面")
     for y, txt, size, font in [
@@ -299,25 +359,35 @@ def front(c, pages, group_starts, engineering_page, case_count):
         ("p", "在连锁口腔门诊中，一次改期会同时影响患者的到店计划、前台的身份核对和医师的接诊安排。若仅保留新时间、用姓名识别人，或者把正在修订的病历作为当前确认版，三个岗位将看到互不一致的事实。"),
         ("p", "本报告以患者预约、门店接待和医师检查记录为主线，结合报告发布、复诊接续与离店结算，说明门诊中的责任移交。以业务用例和业务序列表达组织对外服务，再用系统用例、分析类、协作序列和状态机解释办理过程。物理关系图以 PostgreSQL 中的外键与唯一性约束为依据。"),
         ("p", f"验收时可分别从患者、前台和医师入口核对改期前后的预约、同名患者的编号、草稿与确认版。在正式配置下，三个岗位沿同一笔就诊核对报告发布、本人提醒和复诊预约。附录收录 {case_count} 项系统用例和一项共享核验。"),
-        ("h3", "关键词　口腔门诊　患者身份　预约改期　临床记录　系统验收"),
+        ("h3", "关键词：口腔连锁门诊；预约改期；临床记录；资金核对；系统验收"),
     ]
     abstract_bottom = page_content(c, intro, 1, None, [], 1, True)
     c.setFont("Times-Bold", 13)
     c.drawString(LEFT, abstract_bottom - 14, "Abstract")
     english = Paragraph(
-        "An appointment change affects the patient’s arrival time, the front desk’s "
-        "identification of the patient and the dentist’s view of the encounter. "
-        "This report follows these three records across outpatient roles. It connects "
-        "business and system use cases to admission, chart confirmation, reporting, "
-        "follow-up and billing. The last chapter presents observed outcomes, "
-        "including how to distinguish an original appointment from its successor, "
-        "two patients with the same name and a draft from the current confirmed record. "
-        "Under the production configuration, three roles trace one encounter from report publication "
-        "to the patient’s in-app notice and confirmed follow-up.",
+        "This report presents the analysis and design of an information system for a dental clinic chain. "
+        "The system preserves the relationship between original and rescheduled appointments, supports "
+        "patient identification at reception, and distinguishes clinical drafts from confirmed records. "
+        "It assigns examination report review, publication, patient notification and follow-up to specific roles. "
+        "Prescribing, independent prescription review, dispensing and nursing execution retain their own evidence. "
+        "Advance-payment allocation and financial review can be traced to the relevant accounts and invoices. "
+        "Professional clinical interfaces support examination, treatment planning and record review. "
+        "Security governance separates clinic-level approvals and privileged account operations. "
+        "Observed results are tied to the same encounter and reconciled with role-specific screens and physical database constraints.",
         ParagraphStyle("abstract_en", fontName="Times-Roman", fontSize=11.5, leading=17),
     )
     _, en_h = english.wrap(SPAN, H)
-    english.drawOn(c, LEFT, abstract_bottom - 24 - en_h)
+    en_y = abstract_bottom - 24 - en_h
+    english.drawOn(c, LEFT, en_y)
+    keywords = Paragraph(
+        "<b>Keywords:</b> dental clinic chain, appointment rescheduling, clinical records, "
+        "financial reconciliation, system acceptance",
+        ParagraphStyle("keywords_en", fontName="Times-Roman", fontSize=11, leading=15),
+    )
+    _, key_h = keywords.wrap(SPAN, H)
+    if en_y - key_h - 12 < BOTTOM:
+        raise ValueError("Bilingual abstract exceeds its page")
+    keywords.drawOn(c, LEFT, en_y - key_h - 12)
     c.showPage()
     mark(c, "toc", "目录")
     header_footer(c, "目　录", "II")
@@ -342,14 +412,12 @@ def front(c, pages, group_starts, engineering_page, case_count):
         y = H - 138
         for label, number, main, key in rows[index:index + entries]:
             x = LEFT if main else LEFT + 18
-            c.setFont("SongBold" if main else "Song", 12.8 if main else 11)
-            c.drawString(x, y, label)
-            c.drawRightString(W - RIGHT, y, str(number))
+            contents_line(c, label, number, x, y, "SongBold" if main else "Song", 12.8 if main else 11)
             c.linkRect("", key, (x, y - 3, W - RIGHT, y + 14), relative=0, thickness=0)
             y -= 19.3
         c.showPage()
     roman_index = (len(rows) + entries - 1) // entries + 1
-    illustrations = list(figures(pages))
+    illustrations = list(figures(pages, include_screens=True))
     for offset in range(0, len(illustrations), entries):
         if offset == 0:
             mark(c, "figures", "图目录")
@@ -358,9 +426,7 @@ def front(c, pages, group_starts, engineering_page, case_count):
         c.drawCentredString(W / 2, H - 99, "图目录" if not offset else "图目录（续）")
         y = H - 138
         for _, label, number in illustrations[offset:offset + entries]:
-            c.setFont("Song", 11)
-            c.drawString(LEFT, y, label)
-            c.drawRightString(W - RIGHT, y, str(number))
+            contents_line(c, label, number, LEFT, y, "Song", 11)
             c.linkRect("", f"part{number}", (LEFT, y - 3, W - RIGHT, y + 14), relative=0, thickness=0)
             y -= 19.3
         c.showPage()
@@ -390,9 +456,34 @@ def appendix(c, specifications, first_page, parts):
                 c.showPage()
 
 
+def register_fonts(override=None):
+    if override:
+        candidates = ((override, 6, override, 1) if override.name == FONTS.name
+                      else (override, 0, override, 0),)
+    else:
+        noto = Path("/usr/share/fonts/opentype/noto")
+        candidates = (
+            (FONTS, 6, FONTS, 1),
+            (noto / "NotoSerifCJK-Regular.ttc", 2, noto / "NotoSerifCJK-Bold.ttc", 2),
+            (noto / "NotoSansCJK-Regular.ttc", 2, noto / "NotoSansCJK-Bold.ttc", 2),
+            (OPEN_FONT, 0, OPEN_FONT, 0),
+        )
+    for normal, index, bold, bold_index in candidates:
+        if not normal.is_file() or not bold.is_file():
+            continue
+        try:
+            body = TTFont("Song", str(normal), subfontIndex=index)
+            heading = TTFont("SongBold", str(bold), subfontIndex=bold_index)
+        except (OSError, TTFError):
+            continue
+        pdfmetrics.registerFont(body)
+        pdfmetrics.registerFont(heading)
+        return normal.name
+    raise ValueError("No supported embeddable Chinese font was found")
+
+
 def build(destination, fonts):
-    pdfmetrics.registerFont(TTFont("Song", str(fonts), subfontIndex=6))
-    pdfmetrics.registerFont(TTFont("SongBold", str(fonts), subfontIndex=1))
+    print("Body font:", register_fonts(fonts))
     pages = report_pages()
     specifications = read_cases(HERE.parent / "REPORT.md", HERE / "用例目录.json")
     parts = {case["id"]: specification_tables(case, table, SPAN, TOP - BOTTOM - 81)
@@ -472,6 +563,6 @@ def build(destination, fonts):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=TARGET)
-    parser.add_argument("--songti", type=Path, default=FONTS)
+    parser.add_argument("--songti", type=Path, help="Override the embedded Chinese font path")
     options = parser.parse_args()
     build(options.output, options.songti)

@@ -114,31 +114,33 @@ def verify_patient_navigation(reader, pages, navigation, engineering):
                clinic["city"] + clinic["district"] in entrance, "Same-name branch is not distinguishable")
 
 
-def verify_screens(reader, pages, expected):
+def verify_screens(reader, pages, expected, body_start):
     text = (HERE / "正文.md").read_text()
     refs = re.findall(r"^@screen ([\w-]+) \| (图 [^\n]+)$", text, re.M)
     insist({name + ".png" for name, _ in refs} == expected.keys() and len(refs) == 6,
            "Each of the six captured views needs a source and caption")
     matched = []
-    compact = ["".join(page.split()) for page in pages]
+    locations = {key: body_start + number - 1
+                 for key, _, number in figures(report_pages(), include_screens=True)}
     for name, caption in refs:
         filename = name + ".png"
         asset = HERE / "screens" / filename
         insist(hashlib.sha256(asset.read_bytes()).hexdigest() == expected[filename],
                f"Screen image changed since acceptance: {filename}")
-        where = [i for i, page in enumerate(compact) if "".join(caption.split()) in page]
-        insist(len(where) == 1, f"Caption missing or duplicated: {caption}")
+        where = locations[name]
+        insist(compact_label(pages[where]).count(compact_label(caption)) == 1,
+               f"Caption missing or duplicated on its body page: {caption}")
         with Image.open(asset) as source:
             pixels = source.convert("RGB")
-        images = [item.image.convert("RGB") for item in reader.pages[where[0]].images]
+        images = [item.image.convert("RGB") for item in reader.pages[where].images]
         insist(any(im.size == pixels.size and ImageChops.difference(im, pixels).getbbox() is None for im in images),
                f"Printed pixels differ from captured view: {filename}")
-        matched.append(where[0] + 1)
+        matched.append(where + 1)
     insist(sum(len(page.images) for page in reader.pages) == len(matched), "Unexpected screen in report")
     return matched
 
 
-def legal_fk_edges(diagrams):
+def verify_legacy_fk_edges(diagrams):
     snapshot = json.loads((HERE.parents[1] / "database/schema_snapshot.json").read_text())
     fk = {}
     unique = set()
@@ -172,6 +174,64 @@ def legal_fk_edges(diagrams):
             insist(observed == expect, f"Incorrect physical cardinality: {source}.{column}")
             count += 1
     return count
+
+
+def legal_fk_edges(views, snapshot):
+    """Match the selected columns and both ordered ends of every printed ER relationship."""
+    edge_counts = {
+        "7": 11, "9": 7, "e-reception": 5, "e-resource": 6, "e-access": 6, "e-continuity": 5,
+        "e-finance": 7, "e-advance": 6, "e-medication": 7, "e-nursing": 6, "e-archive": 7,
+        "e-management": 6, "e-module-activation": 6, "e-mfa": 2, "e-pdf-leases": 2,
+        "e-stock-availability": 1,
+    }
+    insist(views.keys() == edge_counts.keys() and snapshot["postgres_version"] == "17.8",
+           "Expected all physical views from PostgreSQL 17.8")
+    columns = {(row["table"], row["column"]): row for row in snapshot["columns"]}
+    constraints = {(row["table"], row["name"]): row for row in snapshot["constraints"]}
+    insist(len(columns) == len(snapshot["columns"]) and len(constraints) == len(snapshot["constraints"])
+           and sum(row["kind"] == "f" for row in constraints.values()) == 578,
+           "Catalog snapshot misses constrained fields or exact constraint names")
+    checked = 0
+    for key, view in views.items():
+        tables = view["tables"]
+        insist(tables.keys() == view["column_details"].keys(), f"{key}: table set differs from catalog")
+        for table, selected in tables.items():
+            expected = [columns[table, column] for column in selected]
+            insist(len(selected) == len(set(selected)) and view["column_details"][table] == expected,
+                   f"{key}: {table} columns, types or nullability differ")
+        for field, kind in (("primary_keys", "p"), ("unique_keys", "u")):
+            expected = [(row["table"], row["name"], row["columns"]) for row in constraints.values()
+                        if row["kind"] == kind and row["table"] in tables
+                        and set(row["columns"]) <= set(tables[row["table"]])]
+            observed = [(row["table"], row["name"], row["columns"]) for row in view[field]]
+            insist(sorted(observed) == sorted(expected), f"{key}: incorrect {field}")
+            if kind == "p":
+                insist({row[0] for row in observed} == tables.keys(), f"{key}: missing displayed primary key")
+        refs = [(row["table"], row["name"]) for row in view["foreign_keys"]]
+        details = view["edge_details"]
+        insist(len(refs) == len(set(refs)) == edge_counts[key] and
+               refs == [(row["table"], row["name"]) for row in details],
+               f"{key}: a printed FK is missing, duplicated or assigned to the wrong table")
+        for ref, detail in zip(refs, details):
+            actual = constraints[ref]
+            source, target = actual["table"], actual["target"]
+            expected = dict(actual, child_columns_nullable=[columns[source, column]["null"]
+                                                            for column in actual["columns"]])
+            insist(actual["kind"] == "f" and expected == detail
+                   and set(actual["columns"]) <= set(tables[source])
+                   and set(actual["target_columns"]) <= set(tables[target]),
+                   f"{key}: {ref[1]} has incorrect endpoints, column order or nullability")
+            checked += 1
+    visit_edges = {(tuple(row["columns"]), row["target"], tuple(row["child_columns_nullable"]))
+                   for row in views["7"]["edge_details"] if row["table"] == "adc_visit"}
+    for column, table in (("clinic_id", "adc_clinic"), ("dentist_id", "adc_dentist"),
+                          ("availability_slot_id", "adc_availability_slot")):
+        insist(((column,), table, (False,)) in visit_edges, f"7: missing required {column} relationship")
+    insist(any(row["columns"] == ["current_record_version_id", "visit_id"]
+               and row["target_columns"] == ["id", "visit_id"]
+               for row in views["e-finance"]["edge_details"] if row["name"] == "invoice_same_visit_fk"),
+           "e-finance: the same-visit invoice composite foreign key is missing")
+    return checked
 
 
 def compact_label(text):
@@ -228,8 +288,11 @@ def verify_native_figures(reader, page_text, outline, inventory, locations):
                f"{key}: numbered vector export is missing on its report page")
         insist(sum(label in page_result for label in informative) * 2 >= len(informative),
                f"{key}: vector content on the report page is different from its source")
-    return len(inventory), sum(len(row["foreign_keys"]) for row in
-                              json.loads((HERE / "astah/er-views.json").read_text()).values())
+    views = json.loads((HERE / "astah/er-views.json").read_text())
+    snapshot = json.loads((HERE / "astah/pg17.8-schema.json").read_text())
+    insist(set(views) == {key for key, row in inventory.items() if row["kind"] == "physical-er"},
+           "The physical diagram inventory and the catalog verification scope differ")
+    return len(inventory), legal_fk_edges(views, snapshot)
 
 
 def verify_figures(reader, page_text, outline):
@@ -266,7 +329,7 @@ def verify_figures(reader, page_text, outline):
             insist(len(informative) >= 3, f"{key} has too few searchable diagram labels")
             insist(sum(label in page_result for label in informative) * 2 >= len(informative),
                    f"{key} vector content does not match its body page")
-    return len(diagrams), legal_fk_edges(diagrams)
+    return len(diagrams), verify_legacy_fk_edges(diagrams)
 
 
 def verify_captions(pages, body_start):
@@ -315,6 +378,12 @@ def verify(path):
     chapter_names = [d.title for d in outline if re.match(r"第[一二三四五六]章", d.title)]
     insist([title[:3] for title in chapter_names] == [f"第{rank}章" for rank in "一二三四五六"],
            "Six chapter bookmarks in order are required")
+    abstract = reader.get_destination_page_number(next(d for d in outline if d.title == "摘要"))
+    abstract_text = compact_label(pages[abstract])
+    insist(all(term in abstract_text for term in ("关键词:口腔连锁门诊;", "Keywords:",
+               "prescriptionreview", "nursingexecution", "Advance-paymentallocation",
+               "examinationreport", "Securitygovernance", "Professionalclinicalinterfaces")),
+           "The Chinese and English abstracts must expose the required keywords and scope")
     index_mark = next(d for d in outline if d.title == ENGINEERING_INDEX)
     engineering_start = reader.get_destination_page_number(index_mark)
     engineering = compact_label("".join(pages[engineering_start:]))
@@ -339,6 +408,8 @@ def verify(path):
     external_sources = re.findall(r"https://[^\s]+", bibliography)
     insist(len(external_sources) == 17 and set(reference_links) == set(external_sources),
            "Every external reference must link to the recorded source")
+    insist(all(url in compact_label(references) for url in external_sources),
+           "The printed references must expose all source links")
     cases = json.loads((HERE / "用例目录.json").read_text())
     specifications = read_cases(HERE.parent / "REPORT.md", HERE / "用例目录.json")
     entries = [item for item in bookmarks(reader.outline)
@@ -364,12 +435,15 @@ def verify(path):
             insist("".join(marker.split()) in text, f"{case['id']} lacks {marker}")
     model_count, physical_edges = verify_figures(reader, pages, outline)
     beginning = reader.get_destination_page_number(next(d for d in outline if d.title.startswith("第一章")))
+    physical_page = beginning + next(page for key, _, page in figures(report_pages()) if key == "7") - 1
+    insist(re.search(r"encounter_id\s*与\s+revision\b", pages[physical_page]),
+           "Table 4-3 splits an English field name")
     figure_count, table_count = verify_captions(pages, beginning)
     observed = json.loads((HERE / "验收记录.json").read_text())
     verify_appointment_readability(reader, pages, observed, engineering)
     verify_patient_navigation(reader, pages, observed["patient_navigation"], engineering)
     site_run = json.loads((HERE / observed["site_report_chain"]).read_text())
-    pictures = verify_screens(reader, pages, observed["screen_sha256"] | site_run["screenshots"])
+    pictures = verify_screens(reader, pages, observed["screen_sha256"] | site_run["screenshots"], beginning)
     compact = "".join(complete_text.split())
     site_bookmarks = [item for item in bookmarks(reader.outline) if item.title.startswith(("5.8", "5.9"))]
     insist(len(site_bookmarks) == 2, "The report publication and follow-up sections need bookmarks")
@@ -433,21 +507,26 @@ def verify(path):
             "A contents link does not reach its section bookmark")
     figure_links = [a.get_object() for page in reader.pages[figure_toc:first_chapter]
                     for a in page.get("/Annots", [])]
+    insist(all("·" in text for text in pages[toc_start:first_chapter]),
+           "One or more contents pages are missing their dotted leaders")
     expected_destinations = [reader.pages[first_chapter + page - 1].indirect_reference.idnum
-                             for _, _, page in figures(report_pages())]
+                             for _, _, page in figures(report_pages(), include_screens=True)]
     insist([a["/Dest"][0].idnum for a in figure_links] == expected_destinations,
            "One or more figures cannot be opened directly from their contents entry")
     fonts = reader.pages[0]["/Resources"]["/Font"]
     embedded = [str(f.get_object().get("/BaseFont", "")) for f in fonts.values()
                 if "/FontFile2" in (f.get_object().get("/FontDescriptor") or {})]
-    insist(any("Songti" in f for f in embedded), "Report must contain embedded Songti glyphs")
+    chinese_fonts = {"Songti", "NotoSerif", "NotoSans"}
+    embedded_cjk = sorted({font.split("+")[-1] for font in embedded
+                           if any(name in font for name in chinese_fonts)})
+    insist(embedded_cjk, "Report must contain embedded CJK glyphs")
     return {"sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "pages": len(pages),
             "chapters": len(chapter_names), "full_case_specifications": len(ids), "contents_links": len(links),
             "body_pages": appendix_start - first_chapter, "appendix_pages": len(pages) - appendix_start,
             "editable_vector_figures": model_count, "diagram_links": len(figure_links),
             "body_figures": figure_count, "body_tables": table_count,
             "snapshot_checked_foreign_keys": physical_edges, "screen_pages": sorted(set(pictures)), "verified_screen_images": len(pictures),
-            "embedded_songti_fonts": sorted({f.split("+")[-1] for f in embedded if "Songti" in f})}
+            "embedded_chinese_fonts": embedded_cjk}
 
 
 if __name__ == "__main__":
