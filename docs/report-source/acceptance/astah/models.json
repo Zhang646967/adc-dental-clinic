@@ -550,7 +550,7 @@
   },
   "6": {
     "project": "门诊业务对象状态.asta",
-    "project_sha256": "8ad1ccdcbe5176802e38ba92368a76410f2771a6d7618fc253c917c8666afa1a",
+    "project_sha256": "871a327684879f0e084622608a8d4873dfaa658afdf6d7f4ea1ff691cd7fe0f6",
     "pdf_sha256": "16d3e3e23f4a86dedb0c31c6809ec3f1155bfeefa450a1644df91812dae197f7",
     "kind": "state",
     "title": "单条就诊记录的状态机",
@@ -558,7 +558,7 @@
   },
   "a-account-state": {
     "project": "门诊业务对象状态.asta",
-    "project_sha256": "8ad1ccdcbe5176802e38ba92368a76410f2771a6d7618fc253c917c8666afa1a",
+    "project_sha256": "871a327684879f0e084622608a8d4873dfaa658afdf6d7f4ea1ff691cd7fe0f6",
     "pdf_sha256": "943d63016fd431545b5170831c87e4b03ef98f5b7fbf1cbd7ad4e86e41ef9aaf",
     "kind": "state",
     "title": "账号访问状态及分阶段恢复",
@@ -566,7 +566,7 @@
   },
   "a-exam-state": {
     "project": "门诊业务对象状态.asta",
-    "project_sha256": "8ad1ccdcbe5176802e38ba92368a76410f2771a6d7618fc253c917c8666afa1a",
+    "project_sha256": "871a327684879f0e084622608a8d4873dfaa658afdf6d7f4ea1ff691cd7fe0f6",
     "pdf_sha256": "b96b6cf36798b25439141343e9f72860704b0520327efff17779d8c33a135251",
     "kind": "state",
     "title": "单份检查报告版本的审核、发布和撤回状态",
@@ -574,7 +574,7 @@
   },
   "a-wait-state": {
     "project": "门诊业务对象状态.asta",
-    "project_sha256": "8ad1ccdcbe5176802e38ba92368a76410f2771a6d7618fc253c917c8666afa1a",
+    "project_sha256": "871a327684879f0e084622608a8d4873dfaa658afdf6d7f4ea1ff691cd7fe0f6",
     "pdf_sha256": "337f4b4ceaa3e2af7d96987ad8d63b7545ebb7638d9e13e2ace559e7e2ef915b",
     "kind": "state",
     "title": "候补请求的状态机",
@@ -582,7 +582,7 @@
   },
   "a-task-state": {
     "project": "门诊业务对象状态.asta",
-    "project_sha256": "8ad1ccdcbe5176802e38ba92368a76410f2771a6d7618fc253c917c8666afa1a",
+    "project_sha256": "871a327684879f0e084622608a8d4873dfaa658afdf6d7f4ea1ff691cd7fe0f6",
     "pdf_sha256": "1538ce34352ba3829950c5ea858585266bcbe0b20a0edf47183b649f7bed58ba",
     "kind": "state",
     "title": "出诊协调任务的状态机",
@@ -590,7 +590,7 @@
   },
   "a-resource-state": {
     "project": "门诊业务对象状态.asta",
-    "project_sha256": "8ad1ccdcbe5176802e38ba92368a76410f2771a6d7618fc253c917c8666afa1a",
+    "project_sha256": "871a327684879f0e084622608a8d4873dfaa658afdf6d7f4ea1ff691cd7fe0f6",
     "pdf_sha256": "9fb7e39b59e0685bd45495f1fba11b5fddfb339c3b11f3cd9a265d604708d081",
     "kind": "state",
     "title": "资源协调事项的状态机",
@@ -598,15 +598,15 @@
   },
   "a-improvement-state": {
     "project": "门诊业务对象状态.asta",
-    "project_sha256": "8ad1ccdcbe5176802e38ba92368a76410f2771a6d7618fc253c917c8666afa1a",
-    "pdf_sha256": "45c59ccbba48e27627449a65e1657ad3430b6f5b445cb4d8e7c854ac4121f546",
+    "project_sha256": "871a327684879f0e084622608a8d4873dfaa658afdf6d7f4ea1ff691cd7fe0f6",
+    "pdf_sha256": "a4a55fe0dd65ab0617363f6b88dc33ab75030678cbc35f11e7cc96d041dec905",
     "kind": "state",
     "title": "取消改进措施及独立复核的状态机",
     "native_diagram": "预约取消改进措施"
   },
   "a-recall-state": {
     "project": "门诊业务对象状态.asta",
-    "project_sha256": "8ad1ccdcbe5176802e38ba92368a76410f2771a6d7618fc253c917c8666afa1a",
+    "project_sha256": "871a327684879f0e084622608a8d4873dfaa658afdf6d7f4ea1ff691cd7fe0f6",
     "pdf_sha256": "5349d16e838f4c9d3f40b332ceaf675fb76574bfb6e83948250b950a64e70085",
     "kind": "state",
     "title": "复诊责任状态及实际完成依据",
@@ -614,7 +614,7 @@
   },
   "a-qr-state": {
     "project": "门诊业务对象状态.asta",
-    "project_sha256": "8ad1ccdcbe5176802e38ba92368a76410f2771a6d7618fc253c917c8666afa1a",
+    "project_sha256": "871a327684879f0e084622608a8d4873dfaa658afdf6d7f4ea1ff691cd7fe0f6",
     "pdf_sha256": "a9a3636222c5240a76ef3f10a273e28936e5c3c4ac7bb1d0a3927dff6fdf3249",
     "kind": "state",
     "title": "网站扫码票据及领取状态",
@@ -622,7 +622,7 @@
   },
   "a-reception-state": {
     "project": "门诊业务对象状态.asta",
-    "project_sha256": "8ad1ccdcbe5176802e38ba92368a76410f2771a6d7618fc253c917c8666afa1a",
+    "project_sha256": "871a327684879f0e084622608a8d4873dfaa658afdf6d7f4ea1ff691cd7fe0f6",
     "pdf_sha256": "3fd959b00eba11dc9318bcde8dbc88d7dbec56b36a24656293b1a4d304ada571",
     "kind": "state",
     "title": "电话接待的状态与成约条件",
@@ -630,7 +630,7 @@
   },
   "c-record-state": {
     "project": "门诊业务对象状态.asta",
-    "project_sha256": "8ad1ccdcbe5176802e38ba92368a76410f2771a6d7618fc253c917c8666afa1a",
+    "project_sha256": "871a327684879f0e084622608a8d4873dfaa658afdf6d7f4ea1ff691cd7fe0f6",
     "pdf_sha256": "497cc192559ad5254156cdb0453696b196007134f0c2f5df1d8a318fe92c3536",
     "kind": "state",
     "title": "一次接诊的检查版本状态机",
@@ -638,7 +638,7 @@
   },
   "c-lab-cycle": {
     "project": "门诊业务对象状态.asta",
-    "project_sha256": "8ad1ccdcbe5176802e38ba92368a76410f2771a6d7618fc253c917c8666afa1a",
+    "project_sha256": "871a327684879f0e084622608a8d4873dfaa658afdf6d7f4ea1ff691cd7fe0f6",
     "pdf_sha256": "eae127d2d57a4f8321f859654e1132ec073f26b51ef72b95441c2fe1bba612da",
     "kind": "state",
     "title": "加工请求送返和临床验收状态机",
@@ -646,7 +646,7 @@
   },
   "c-consent-state": {
     "project": "门诊业务对象状态.asta",
-    "project_sha256": "8ad1ccdcbe5176802e38ba92368a76410f2771a6d7618fc253c917c8666afa1a",
+    "project_sha256": "871a327684879f0e084622608a8d4873dfaa658afdf6d7f4ea1ff691cd7fe0f6",
     "pdf_sha256": "0dac315b32e2c94002b09f26c7a83fb0c8df0eef1b48e1b9922ef06d5689fe1b",
     "kind": "state",
     "title": "一份医疗告知版本的决定状态机",
@@ -654,7 +654,7 @@
   },
   "c-copy-state": {
     "project": "门诊业务对象状态.asta",
-    "project_sha256": "8ad1ccdcbe5176802e38ba92368a76410f2771a6d7618fc253c917c8666afa1a",
+    "project_sha256": "871a327684879f0e084622608a8d4873dfaa658afdf6d7f4ea1ff691cd7fe0f6",
     "pdf_sha256": "d79c2f9e8cf39791d89387f00e333ab547d9139c050718cc196e65ff77b40f60",
     "kind": "state",
     "title": "病历副本申请、生成与交付响应状态机",
