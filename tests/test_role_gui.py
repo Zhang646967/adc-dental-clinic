@@ -23,15 +23,17 @@ class RoleGuiTests(SimpleTestCase):
         ]
         for remaining, refund, pending, expected in states:
             with self.subTest(expected=expected):
+                receipts = Decimal("100") - Decimal(remaining) + Decimal(refund)
                 bill = dict(invoice_id=1, invoice_no="SYNTHETIC-INVOICE", revision=2, total=Decimal("100"),
-                            receipts=Decimal("100") - Decimal(remaining) + Decimal(refund), refunds=Decimal("0"),
+                            receipts=receipts, refunds=Decimal("0"),
+                            net_received=receipts, advance_applied=Decimal("0"),
                             remaining=Decimal(remaining), refund_due=Decimal(refund), review_pending=pending)
                 page = render_to_string("care/visit_checkout.html", {
                     "checkout": {"settlement_state": "PUBLISHED", "settlement": bill},
                     "visit": {"pk": 9, "status": "COMPLETED"},
                 })
                 visible = visible_words(parse_html(page))
-                for text in [expected, "本次账单金额", "查看本次结算单", "下次安排", "收款和退款明细"]:
+                for text in [expected, "本版应收金额", "查看本次结算单", "下次安排", "收款和退款明细"]:
                     self.assertIn(text, visible)
                 if pending:
                     self.assertIn("待复核", visible)
@@ -41,6 +43,19 @@ class RoleGuiTests(SimpleTestCase):
                 for text in ["SYNTHETIC-INVOICE", "已记账收款", "已记账退款"]:
                     self.assertNotIn(text, visible)
                     self.assertIn(text, page)
+
+    def test_missing_optional_bill_amounts_are_omitted_without_hiding_zero(self):
+        fields = {"net_received": "已确认实收（扣除已退）", "advance_applied": "已抵扣预收款"}
+        for present in (None, *fields):
+            with self.subTest(present=present):
+                bill = {present: Decimal("0")} if present else {}
+                page = render_to_string("portal/bill_amounts.html", {"amount": Decimal("100"), "bill": bill})
+                self.assertNotRegex(page, r"¥\s*</dd>")
+                for key, label in fields.items():
+                    if key == present:
+                        self.assertInHTML(f'<div><dt>{label}</dt><dd class="num-cell">¥0.00</dd></div>', page)
+                    else:
+                        self.assertNotIn(f"<dt>{label}</dt>", page)
 
     def test_missing_bill_has_no_balance_or_disclosure(self):
         page = render_to_string("care/visit_checkout.html", {

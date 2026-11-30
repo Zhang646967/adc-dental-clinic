@@ -107,7 +107,7 @@ class WorkerProcessTests(FixtureMixin, TransactionTestCase):
     def stop_worker(self, worker):
         worker['process'].terminate()
         self.assertEqual(worker['process'].wait(timeout=8), 0)
-        self.assertIn('通知处理已停止', self.output(worker))
+        self.assertIn('队列处理已停止', self.output(worker))
 
     def assert_private_logs(self, worker):
         text = self.output(worker)

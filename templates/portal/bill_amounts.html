@@ -1,8 +1,10 @@
 <dl class="patient-amount-grid" data-patient-amounts>
   <div><dt>本版应收金额</dt><dd class="num-cell">¥{{ amount|floatformat:2 }}</dd></div>
   {% if not historical %}
-  <div><dt>已确认实收（扣除已退）</dt><dd class="num-cell">¥{{ bill.net_received|floatformat:2 }}</dd></div>
-  <div><dt>已抵扣预收款</dt><dd class="num-cell">¥{{ bill.advance_applied|floatformat:2 }}</dd></div>
+  {% with net_received=bill.net_received|floatformat:2 advance_applied=bill.advance_applied|floatformat:2 %}
+  {% if net_received %}<div><dt>已确认实收（扣除已退）</dt><dd class="num-cell">¥{{ net_received }}</dd></div>{% endif %}
+  {% if advance_applied %}<div><dt>已抵扣预收款</dt><dd class="num-cell">¥{{ advance_applied }}</dd></div>{% endif %}
+  {% endwith %}
   {% endif %}
 </dl>
 {% if not historical %}

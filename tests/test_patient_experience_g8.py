@@ -117,8 +117,10 @@ class PatientVisitExperienceTests(VisitReviewFixture, TransactionTestCase):
             bill = self.web.get(invoice_url)
         for page in (departure, bill):
             self.assertContains(page, '本版应收金额')
-            self.assertContains(page, '已确认实收（扣除已退）')
-            self.assertContains(page, '已抵扣预收款')
+            self.assertContains(page,
+                '<div><dt>已确认实收（扣除已退）</dt><dd class="num-cell">¥40.00</dd></div>', html=True)
+            self.assertContains(page,
+                '<div><dt>已抵扣预收款</dt><dd class="num-cell">¥0.00</dd></div>', html=True)
             self.assertContains(page, '¥60.00')
         self.assertContains(departure, '离院后注意事项')
         self.assertContains(departure, '具体用药与术后注意事项请以接诊医师当面医嘱和书面告知为准')

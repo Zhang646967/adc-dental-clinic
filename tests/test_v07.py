@@ -79,7 +79,7 @@ class WorkspaceAcceptanceTests(V07Fixture,TransactionTestCase):
   RoleAssignment.objects.create(user=self.front,role='MANAGER',scope_kind='CLINIC',clinic=self.b)
   self.login(self.front,'MANAGER');self.assertEqual(self.post('activate_clinic',{'clinic':self.a.pk}).status_code,403)
  def test_no_grants_empty_selection(self):
-  u=UserAccount.objects.create_user(username='none');self.login(u);self.assertContains(self.c.get(reverse('select_role')),'尚未')
+  u=UserAccount.objects.create_user(username='none');self.login(u);self.assertContains(self.c.get(reverse('select_role')),'暂时没有可用岗位')
  def test_wrong_role_guide_is_404(self):
   self.login(self.pa,'PATIENT');self.assertEqual(self.c.get(reverse('guide_task',args=['manager-plan'])).status_code,404)
  def test_guide_is_readonly(self):
