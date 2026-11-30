@@ -156,6 +156,7 @@ def detail(request, pk):
     return clinical_render(request, 'clinical/dispensing_detail.html', dict(
         case=case, version=version, visit=case.visit, history=history,
         movements=Paginator(moves, 25).get_page(request.GET.get('page')), error=error, stock_missing=stock_missing,
+        selectable_lots=lots if track_stock and 'ISSUE' in kinds else (),
         actions=[(kind, ACTIONS[kind], form) for kind, form in action_forms.items()],
     ), status=status)
 

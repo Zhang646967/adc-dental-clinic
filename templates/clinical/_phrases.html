@@ -1,0 +1,15 @@
+{% load static %}{% if not adc_read_only and workspace_role == 'DENTIST' %}
+<details data-clinical-phrases="{{ fields }}" hidden>
+  <summary>插入常用记录短语</summary>
+  <p data-phrase-status role="status">先将光标放在要填写的记录栏。</p>
+  <div class="phrase-actions">
+    <button type="button" class="secondary" data-phrase="牙位及牙面：　缺损范围：　检查所见：">龋病与牙体检查</button>
+    <button type="button" class="secondary" data-phrase="牙周检查部位：　牙石分布：　牙龈及探诊所见：">牙周洁治评估</button>
+    <button type="button" class="secondary" data-phrase="患牙：　根管数：　工作长度及测量依据：　本次处理：">根管治疗记录</button>
+    <button type="button" class="secondary" data-phrase="拔牙部位：　创口情况：　止血与护理交代：　需联系门诊的情况：">微创拔牙术后交代</button>
+    <button type="button" class="secondary" data-phrase="复诊部位：　修复体或种植部位检查所见：　后续安排：">修复及种植复诊</button>
+    <button type="button" class="secondary" data-phrase="过敏史信息来源：　可疑物质及既往反应：　尚待核实事项：">过敏史核对</button>
+  </div>
+</details>
+<script defer src="{% static 'clinical-phrases.js' %}"></script>
+{% endif %}

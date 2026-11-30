@@ -1,0 +1,17 @@
+.staff-shell-enabled .command-open { min-width: 0; white-space: normal; }
+.staff-command { width: min(32rem, calc(100% - 2rem)); max-height: 85vh; box-sizing: border-box; padding: 1rem; color: var(--adc-ink); border: 1px solid var(--adc-border); border-radius: .75rem; background: var(--adc-surface); }
+.staff-command::backdrop { background: rgb(18 38 35 / 45%); }
+.command-heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.command-heading h2 { margin: 0; }
+.staff-command input { width: 100%; box-sizing: border-box; }
+.staff-command ul { padding: 0; margin: .5rem 0; overflow-y: auto; max-height: 45vh; list-style: none; }
+.staff-command [role="option"] { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .65rem; cursor: pointer; overflow-wrap: anywhere; border-inline-start: .2rem solid transparent; }
+.staff-command [aria-selected="true"] { border-color: currentColor; background: var(--status-info-bg); }
+.staff-command small { color: var(--adc-muted); }
+.staff-command [role="status"] { margin: .5rem 0; }
+[data-clinical-phrases], [data-barcode-finder] { margin-block: .8rem; }
+[data-clinical-phrases] .phrase-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+[data-barcode-code].barcode-match { outline: 2px solid var(--adc-accent, #16695c); outline-offset: -2px; background: var(--status-info-bg); }
+[data-barcode-finder] input { box-sizing: border-box; max-width: 100%; }
+@media print { .command-open, .staff-command, [data-clinical-phrases], [data-barcode-finder] { display: none !important; } }
+.command-open[hidden], [data-clinical-phrases][hidden], [data-barcode-finder][hidden] { display: none; }

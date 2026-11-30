@@ -6,9 +6,10 @@
   <h1>本店无菌包放行与停用</h1>
   <p>按灭菌及放行凭据确认包号。异常停用保留原放行和使用记录。</p>
   {% if not adc_read_only %}{% include 'supplies/action_forms.html' %}{% endif %}
-  <section class="panel"><h2>已登记无菌包</h2>
+  <section class="panel" data-barcode-scope><h2>已登记无菌包</h2>
+    {% include 'supplies/_barcode_finder.html' with code_name='无菌包' %}
     {% for pack in page %}
-    <article class="clinical-history">
+    <article class="clinical-history" data-barcode-code="{{ pack.code }}">
       <h3>{{ pack.code }} · {% if pack.hold %}已停用{% elif pack.execution %}已使用{% elif pack.valid_until <= now %}已到期{% else %}已放行{% endif %}</h3>
       <p>灭菌凭据 {{ pack.process_reference }} · 放行 {{ pack.released_at|date:'Y-m-d H:i' }} · 有效至 {{ pack.valid_until|date:'Y-m-d H:i' }}</p>
       {% if pack.hold %}<p>停用依据 {{ pack.hold.reason }}</p>{% endif %}

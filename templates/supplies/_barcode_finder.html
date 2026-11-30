@@ -1,0 +1,7 @@
+{% load static %}
+<div data-barcode-finder hidden>
+  <label for="barcode-finder-input">扫码定位{{ code_name }}</label>
+  <input id="barcode-finder-input" type="search" aria-describedby="barcode-finder-status" autocomplete="off" spellcheck="false" placeholder="扫描或输入完整编码">
+  <p id="barcode-finder-status" role="status" aria-live="polite" aria-atomic="true"></p>
+</div>
+<script defer src="{% static 'barcode-focus.js' %}"></script>

@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="adc-workspace" content="{{ workspace_token_value }}">
 <title>{% block title %}ADC · {{ workspace_label }}工作台{% endblock %}</title>
 <link rel="stylesheet" href="{% static 'design-tokens.css' %}"><link rel="stylesheet" href="{% static 'app.css' %}"><link rel="stylesheet" href="{% static 'experience.css' %}"><link rel="stylesheet" href="{% static 'management.css' %}"><link rel="stylesheet" href="{% static 'workspace.css' %}"><link rel="stylesheet" href="{% static 'availability.css' %}"><link rel="stylesheet" href="{% static 'scheduling_calendar.css' %}"><link rel="stylesheet" href="{% static 'front_coordination.css' %}"><link rel="stylesheet" href="{% static 'coordination_tasks.css' %}"><link rel="stylesheet" href="{% static 'notifications.css' %}"><link rel="stylesheet" href="{% static 'release-ui.css' %}"><link rel="stylesheet" href="{% static 'business_flow.css' %}"><link rel="stylesheet" href="{% static 'workbench.css' %}"><link rel="stylesheet" href="{% static 'workflow.css' %}">
-<script defer src="{% static 'experience.js' %}"></script><script defer src="{% static 'guidance.js' %}"></script><script defer src="{% static 'release-ui.js' %}"></script><script defer src="{% static 'workbench.js' %}"></script><script defer src="{% static 'workflow.js' %}"></script><link rel="stylesheet" href="{% static 'clinical_workspace.css' %}"><script defer src="{% static 'clinical_workspace.js' %}"></script>{% if user.is_authenticated and experience_roles %}<link rel="stylesheet" href="{% static 'course-experience.css' %}">{% endif %}<link rel="stylesheet" href="{% static 'print-medical.css' %}"></head>
+<script defer src="{% static 'experience.js' %}"></script><script defer src="{% static 'guidance.js' %}"></script><script defer src="{% static 'release-ui.js' %}"></script><script defer src="{% static 'workbench.js' %}"></script><script defer src="{% static 'workflow.js' %}"></script><link rel="stylesheet" href="{% static 'clinical_workspace.css' %}"><script defer src="{% static 'clinical_workspace.js' %}"></script>{% if user.is_authenticated and experience_roles %}<link rel="stylesheet" href="{% static 'course-experience.css' %}">{% endif %}<link rel="stylesheet" href="{% static 'print-medical.css' %}">{% if staff_shell %}<link rel="stylesheet" href="{% static 'command-palette.css' %}"><script defer src="{% static 'command-palette.js' %}"></script>{% endif %}</head>
 <body class="staff-body{% if staff_shell %} staff-shell-enabled{% endif %}">
 <a class="skip" href="#main">跳到主要内容</a>
 <div class="shell">
@@ -36,6 +36,7 @@
           <a href="{% url 'system_entry' %}">ADC 口腔</a>
         {% endif %}
       </div>
+      {% if staff_shell %}<button class="secondary command-open" type="button" data-command-open aria-haspopup="dialog" aria-controls="staff-command-palette" hidden>快捷跳转 <kbd>⌘K</kbd></button>{% endif %}
       {% if staff_quick_links %}<nav class="desk-shortcuts" aria-label="快捷查询">
         {% for link in staff_quick_links %}<a href="{{ link.url }}">{{ link.label }}</a>{% endfor %}
       </nav>{% endif %}
@@ -55,6 +56,15 @@
         </details>
       {% endif %}
     </header>
+    {% if staff_shell %}
+      <dialog id="staff-command-palette" class="staff-command" aria-labelledby="staff-command-title">
+        <div class="command-heading"><h2 id="staff-command-title">快捷跳转</h2><button type="button" class="secondary" data-command-close>关闭</button></div>
+        <label for="staff-command-query">搜索当前岗位入口</label>
+        <input id="staff-command-query" type="search" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="staff-command-options" autocomplete="off">
+        <p role="status" aria-live="polite"></p>
+        <ul id="staff-command-options" role="listbox" aria-label="可前往的入口"></ul>
+      </dialog>
+    {% endif %}
     <main id="main" tabindex="-1">
       {% for message in messages %}<div class="notice" role="status">{{ message }}</div>{% endfor %}
       {% if staff_shell %}

@@ -1,7 +1,7 @@
 {% extends 'base.html' %}{% load clinical_banner_tags %}{% load workspace_tags %}
 {% block title %}ADC · 处方调配与发药{% endblock %}
 {% block content %}
-<div class="business-flow">
+<div class="business-flow" data-barcode-scope>
 {% clinical_safety_banner visit %}
 
   <a href="{% url 'dispensing_queue' %}">返回发药工作台</a>
@@ -14,6 +14,10 @@
   </section>
   {% endif %}
   {% include 'clinical/dispensing_summary.html' %}
+  {% include 'supplies/_barcode_finder.html' with code_name='发药批次' %}
+  {% if selectable_lots %}<details class="panel"><summary>当前可选发药批次</summary>
+    <ul>{% for lot in selectable_lots %}<li data-barcode-code="{{ lot.code }}">{{ lot.item.name }} · {{ lot.code }} · 可用 {{ lot.available }} {{ lot.item.unit }}</li>{% endfor %}</ul>
+  </details>{% endif %}
   {% if stock_missing %}<p class="notice">当前无符合本店和药品条件的可用批次。<a href="{% url 'stock_queue' %}">核对本店库存</a></p>{% endif %}
   {% if error %}<p class="notice" role="alert">{{ error }}</p>{% endif %}
   {% for kind, label, form in actions %}
@@ -30,7 +34,7 @@
   <section class="panel">
     <h2>实际发退药记录</h2>
     {% for movement in movements %}
-    <article class="clinical-history">
+    <article class="clinical-history"{% if movement.stock_movement %} data-barcode-code="{{ movement.stock_movement.lot.code }}"{% endif %}>
       <h3>#{{ movement.pk }} · {{ movement.get_kind_display }}</h3>
       <p>{{ movement.line.name_snapshot }} · {{ movement.quantity }} {{ movement.line.unit_snapshot }} · {{ movement.occurred_at|date:'Y-m-d H:i' }} · {{ movement.actor.username }}</p>
       {% if movement.stock_movement %}<p>原批号 {{ movement.stock_movement.lot.code }}{% if movement.kind == 'RETURN' %} · 退回已隔离{% endif %}</p>{% endif %}
