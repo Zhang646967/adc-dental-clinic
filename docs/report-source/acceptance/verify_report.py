@@ -12,7 +12,7 @@ from PIL import Image, ImageChops
 from pypdf import PdfReader
 
 from build_report import ENGINEERING_INDEX, diagram_pages, figures, report_pages, runs, section_level
-from case_specifications import read_cases
+from case_specifications import GROUPS, read_cases
 
 
 HERE = Path(__file__).resolve().parent
@@ -270,11 +270,30 @@ def verify(path):
            "The required quality and validation results must be visible in the PDF")
     appendix = next(d for d in outline if d.title.startswith("附录"))
     appendix_start = reader.get_destination_page_number(appendix)
+    references = "\n".join(pages[reference_start:appendix_start])
+    insist([int(value) for value in re.findall(r"(?m)^\[(\d+)\]", references)] == list(range(1, 19)),
+           "The 18 reference entries must appear in order")
+    reference_links = [annot.get_object()["/A"]["/URI"] for page in reader.pages[reference_start:appendix_start]
+                       for annot in page.get("/Annots", [])
+                       if annot.get_object().get("/A", {}).get("/S") == "/URI"]
+    bibliography = (HERE / "verification_additions.md").read_text().split("## 参考文献", 1)[1]
+    external_sources = re.findall(r"https://[^\s]+", bibliography)
+    insist(len(external_sources) == 17 and set(reference_links) == set(external_sources),
+           "Every external reference must link to the recorded source")
     cases = json.loads((HERE / "用例目录.json").read_text())
     specifications = read_cases(HERE.parent / "REPORT.md", HERE / "用例目录.json")
     entries = [item for item in bookmarks(reader.outline)
                if re.match(r"^(?:SU-\d{2,3}|SF-01)\s", item.title)]
     ids = [item.title.split()[0] for item in entries]
+    for group, title in GROUPS:
+        heading = f"附录 {group}　{title}"
+        at = next(index for index, item in enumerate(reader.outline)
+                  if isinstance(item, dict) and item.title == heading)
+        group_entries = reader.outline[at + 1]
+        expected_ids = [case["id"] for case in specifications if case["group"] == group]
+        insist(isinstance(group_entries, list)
+               and [item.title.split()[0] for item in bookmarks(group_entries)] == expected_ids,
+               f"Printed case hierarchy differs for {heading}")
     insist(ids == [case["id"] for case in specifications] and set(ids) == {case["id"] for case in cases},
            "Detailed use-case bookmarks missing, changed or duplicated")
     numbers = [reader.get_destination_page_number(item) for item in entries] + [engineering_start]
