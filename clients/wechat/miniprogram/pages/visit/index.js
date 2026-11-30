@@ -9,7 +9,7 @@ const {lineage}=require('../../utils/reschedule');
 const {buildExaminations}=require('../../utils/examinations');
 const {buildReturnSources}=require('../../utils/return-sources');
 const textScale=require('../../utils/text-scale');
-const blankSubject={patientName:'',patientCapacity:'',patientDelegated:false};
+const blankSubject={patientName:'',patientCapacity:'',patientDelegated:false,patientMedical:false};
 const blankDraft={reason:'',cancelOpen:false};
 Page({
   data:{visit:null,record:null,lineage:null,reviewView:null,examinations:[],returnSources:[],...blankSubject,...blankDraft,busy:true,canRetry:false,error:'',requestId:'',readOnly:false,subjectInvalid:false,
@@ -56,6 +56,7 @@ Page({
       this.visitError(e);
     }
   },
+  onHide(){this.generation++;this.setData(blankSubject);},
   onUnload(){this.generation++;},
   toggleInfo(){this.setData({infoOpen:!this.data.infoOpen});},
   toggleMoney(){this.setData({moneyOpen:!this.data.moneyOpen});},

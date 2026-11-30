@@ -7,7 +7,7 @@ const {staleSubject} = require('../../utils/subject-state');
 const {reportEntry}=require('../../utils/report-notices');
 const textScale=require('../../utils/text-scale');
 const blankList = {rows:[], overview:null, primary:null, reportEntry:null, reportUnread:0};
-const blankSubject = {servicesOpen:false, patient:'', patientName:'', patientCapacity:'', patientDelegated:false};
+const blankSubject = {servicesOpen:false, patient:'', patientName:'', patientCapacity:'', patientDelegated:false,patientMedical:false};
 Page({
   loadGeneration:0,
   data:{servicesOpen:false,guest:false,needsSubject:false,needsEnrollment:false,subjectInvalid:false,rows:[], queue:'active', page:1, pages:1, busy:false, error:'', patient:'', readOnly:false, overview:null, primary:null, reportEntry:null, reportUnread:0, textScale:''},
@@ -48,7 +48,7 @@ Page({
   clearStaleSubject(e){
     const state=staleSubject(e,api.sessionInfo());
     if(state.invalid){
-      this.setData({patientName:'',patientCapacity:'',patientDelegated:false,patient:'',
+      this.setData({patientName:'',patientCapacity:'',patientDelegated:false,patientMedical:false,patient:'',
         rows:[],overview:null,primary:null,reportEntry:null,reportUnread:0,subjectInvalid:state.reselect});
     }
     return state;

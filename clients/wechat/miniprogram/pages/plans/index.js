@@ -4,6 +4,7 @@ const api=require('../../utils/api');
 const {dateTime,showError}=require('../../utils/format');
 const stamp=()=>{const s=api.sessionInfo();return JSON.stringify([s.workspace_id,s.subject_key,s.subject_revision]);};
 Page({
+ onHide(){this.setData({patientName:'',patientCapacity:'',patientDelegated:false,patientMedical:false});},
  data:{rows:[],page:1,pages:1,busy:false,error:'',requestId:''},
  clear(){this.setData({rows:[],page:1,pages:1});},
  async onShow(){

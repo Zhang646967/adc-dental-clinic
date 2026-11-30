@@ -86,7 +86,8 @@ function downloadRecordCopy(ticket) {
   });
 }
 function showSubject(page){
-  page.setData({patientName:session.patient_name||'',patientCapacity:session.acting_capacity||'',patientDelegated:!!session.delegated});
+  page.setData({patientName:session.patient_name||'',patientCapacity:session.acting_capacity||'',patientDelegated:!!session.delegated,
+    patientMedical:session.delegated===true && session.medical===true});
 }
 async function selectSubject(subject){
   const next=await request('patients/select/','POST',{subject});

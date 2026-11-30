@@ -1,7 +1,8 @@
+<import src="../../templates/proxy-subject.wxml"/>
 <view class="page patient-flow {{textScale}}">
   <view class="title">{{reviewView && reviewView.completedLabel ? '就诊详情' : '预约详情'}}</view>
-  <view wx:if="{{visit}}" class="identity-bar">
-    <view class="identity-main"><text class="identity-name">{{patientName}}</text><text wx:if="{{patientCapacity}}" class="identity-meta">{{patientCapacity}}</text></view>
+  <view wx:if="{{visit}}" class="identity-bar {{patientDelegated && patientName ? 'proxy-subject' : ''}}">
+    <view class="identity-main"><block wx:if="{{patientDelegated && patientName}}"><template is="proxy-subject-label" data="{{patientName,patientMedical}}"/></block><block wx:else><text class="identity-name">{{patientName}}</text><text wx:if="{{patientCapacity}}" class="identity-meta">{{patientCapacity}}</text></block></view>
     <navigator class="visit-switch" url="/pages/patients/index" open-type="reLaunch" aria-label="切换就诊人">切换就诊人</navigator>
   </view>
   <view wx:if="{{busy && !visit}}" class="notice" role="status">正在读取预约…</view>

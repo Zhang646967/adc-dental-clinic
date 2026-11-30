@@ -26,7 +26,7 @@ function composePrimary(overview,readOnly){
 
 Page({
   data:{all:[],rows:[],cities:['全部城市'],cityIndex:0,categories:[{id:'',name:'全部服务'}],categoryIndex:0,keyword:'',onlineOnly:false,busy:false,error:'',locating:false,nearbyActive:false,locationDenied:false,filtersOpen:false,limit:10,count:0,hasMore:false,locationNote:locationPrompt,
-    serviceState:'loading',patientName:'',patientCapacity:'',patientDelegated:false,readOnly:false,primary:null,overview:null,canViewFunds:false,reportEntry:null,reportUnread:0,moreOpen:false,environmentLabel:'',serviceError:'',serviceRequestId:''},
+    serviceState:'loading',patientName:'',patientCapacity:'',patientDelegated:false,patientMedical:false,readOnly:false,primary:null,overview:null,canViewFunds:false,reportEntry:null,reportUnread:0,moreOpen:false,environmentLabel:'',serviceError:'',serviceRequestId:''},
   async onShow(){
     textScale.apply(this);
     if(this.locationOrigin && typeof wx.getSetting==='function'){
@@ -92,7 +92,7 @@ Page({
       return;
     }
     if(session.subject_required){this.clearPrivate();this.setData({serviceState:'subject'});return;}
-    if(session.medical&&!session.can_book){this.clearPrivate();this.setData({serviceState:'medical'});return;}
+    if(session.medical&&!session.can_book){this.clearPrivate();this.setData({serviceState:'medical',patientName:session.patient_name||'',patientDelegated:true,patientMedical:true});return;}
     let overview;
     try{overview=await api.request('overview/');}
     catch(e){
@@ -106,7 +106,7 @@ Page({
     // The report shortcut exists only for the patient themself and only when
     // the overview carries the capability; the money entries follow funds.
     const entry=reportEntry(overview,{delegated:!!session.delegated});
-    this.setData({serviceState:'ready',patientName:session.patient_name||'',patientCapacity:session.acting_capacity||'',patientDelegated:!!session.delegated,
+    this.setData({serviceState:'ready',patientName:session.patient_name||'',patientCapacity:session.acting_capacity||'',patientDelegated:!!session.delegated,patientMedical:!!session.medical,
       overview,primary:composePrimary(overview,session.read_only),readOnly:!!session.read_only,canViewFunds,reportEntry:entry,reportUnread:entry?entry.unread:0});
   },
   /* Switching subject, signing out or losing authority invalidates in-flight
@@ -114,7 +114,7 @@ Page({
      page with the previous patient's private data. */
   clearPrivate({keepReview=false}={}){
     this.serviceSequence=(this.serviceSequence||0)+1;
-    this.setData({patientName:'',patientCapacity:'',patientDelegated:false,readOnly:false,primary:null,overview:null,canViewFunds:false,
+    this.setData({patientName:'',patientCapacity:'',patientDelegated:false,patientMedical:false,readOnly:false,primary:null,overview:null,canViewFunds:false,
       reportEntry:null,reportUnread:0,moreOpen:false});
     if(!keepReview&&typeof getApp==='function')getApp().globalData.review=null;
   },

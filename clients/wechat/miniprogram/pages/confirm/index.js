@@ -49,8 +49,8 @@ Page({
   },
   // A return from the system menu re-reads the setting without rebuilding the
   // preview or touching the consent checkbox.
-  onShow(){textScale.apply(this);this.currentReschedule();},
-  onHide(){if(this.data.detailsOpen)this.setData({detailsOpen:false});},
+  onShow(){textScale.apply(this);if(!this.data.subjectInvalid)api.showSubject(this);this.currentReschedule();},
+  onHide(){this.setData({detailsOpen:false,patientName:'',patientCapacity:'',patientDelegated:false,patientMedical:false});},
   currentReschedule(){
     const review=this.data.review;
     if(!review || this.data.done || review.kind!=='reschedule')return true;
@@ -208,7 +208,7 @@ Page({
     this.setData({
       review:null,comparison:null,detailsOpen:false,checked:false,done:null,subjectInvalid:true,uncertain:false,conflict:false,otherUnconfirmed:false,otherFailed:false,
       canQuery:false,resultToken:'',queryMessage:'',querying:false,
-      patientName:'',patientCapacity:'',patientDelegated:false
+      patientName:'',patientCapacity:'',patientDelegated:false,patientMedical:false
     });
     showError(this,error,{separateRequestId:true,stayOnPage:true});
   },

@@ -37,6 +37,16 @@
   </div>
   {% endif %}
 </section>
+{% if patient_guidance %}
+<section class="panel patient-guidance" aria-labelledby="patient-guidance-title" data-patient-guidance>
+  <h2 id="patient-guidance-title">{{ patient_guidance.title }}</h2>
+  <ul>
+    <li>{{ patient_guidance.detail }}</li>
+    <li>{% if review.completed_at %}保存门店联系方式，需要核对恢复情况时可联系接诊团队。{% else %}准备当前用药和已知过敏信息，到店时告知接诊团队。{% endif %}</li>
+  </ul>
+  <p class="muted">以上为通用口腔就诊提示，具体用药与术后注意事项请以接诊医师当面医嘱和书面告知为准。</p>
+</section>
+{% endif %}
 {% if review.return_sources %}<section class="panel" aria-labelledby="return-sources-title" data-return-sources>
   <h2 id="return-sources-title">这次复诊的安排</h2>
   {% for source in review.return_sources %}<article>

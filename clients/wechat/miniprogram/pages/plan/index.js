@@ -5,6 +5,7 @@ const {dateTime,showError}=require('../../utils/format');
 const states=[{code:'ACCEPTED',label:'认可此步骤'},{code:'DEFERRED',label:'暂缓决定'},{code:'DECLINED',label:'不选择此步骤'}];
 const stamp=()=>{const s=api.sessionInfo();return JSON.stringify([s.workspace_id,s.subject_key,s.subject_revision]);};
 Page({
+ onHide(){this.setData({patientName:'',patientCapacity:'',patientDelegated:false,patientMedical:false});},
  data:{plan:null,states,stateIndex:0,selected:null,note:'',preview:null,checked:false,busy:false,error:'',requestId:'',done:'',uncertain:false,readOnly:false,revision:''},
  onLoad(query){this.planId=Number(query.id);if(!Number.isSafeInteger(this.planId)||this.planId<1)this.planId=null;},
  clear(){this._pending=null;this.setData({plan:null,selected:null,note:'',preview:null,checked:false,uncertain:false,done:''});},

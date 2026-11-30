@@ -4,8 +4,13 @@
   {% with bill=checkout.settlement %}
   {% if bill %}
   <h3>本次结算</h3>
+  {% if front %}
   {% include 'components/bill_balance.html' with pending=bill.review_pending %}
   <p>本次账单金额 <strong>¥{{ bill.total|floatformat:2 }}</strong> · 第 {{ bill.revision }} 版</p>
+  {% else %}
+  <p class="muted">当前已发布 · 第 {{ bill.revision }} 版</p>
+  {% include 'portal/bill_amounts.html' with amount=bill.total bill=bill pending=bill.review_pending only %}
+  {% endif %}
   <details class="task-disclosure compact">
     <summary>收款和退款明细</summary>
     <dl class="detail-grid">

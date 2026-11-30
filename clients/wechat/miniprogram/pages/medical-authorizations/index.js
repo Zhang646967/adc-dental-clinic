@@ -4,6 +4,7 @@ const navigation=require('../../utils/navigation');
 const {dateTime,showError}=require('../../utils/format');
 const stamp=()=>{const s=api.sessionInfo();return JSON.stringify([s.workspace_id,s.subject_key,s.subject_revision]);};
 Page({
+ onHide(){this.setData({patientName:'',patientCapacity:'',patientDelegated:false,patientMedical:false});},
  data:{rows:[],medical:null,busy:false,error:'',requestId:'',preview:null,checked:false,note:'',uncertain:false,readOnly:false,done:''},
  onLoad(q){this.caseId=q.id?Number(q.id):null;this.setData({isDetail:!!q.id});if(!Number.isSafeInteger(this.caseId)||this.caseId<1)this.caseId=null;},
  clear(){this._pending=null;this.setData({rows:[],medical:null,preview:null,note:'',checked:false,uncertain:false,done:''});},

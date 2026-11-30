@@ -6,9 +6,10 @@ Page({
   data:{guest:false,realSmsAvailable:false,captchaImage:'',captchaKey:'',profile:null,phoneCode:'',loginCode:'',newPassword:'',repeatPassword:'',unlinkPassword:'',auth:{},smsPhone:'',smsCode:'',smsChallenge:'',smsNotice:'',readOnly:false,busy:false,error:''},
   async onShow(){textScale.apply(this);await this.load();},
   async load(){
-    this.setData({busy:true,error:'',profile:null});
+    this.setData({busy:true,error:'',profile:null,patientName:'',patientCapacity:'',patientDelegated:false,patientMedical:false});
     try{
       const session=await api.bootstrap();
+      if(session.authenticated&&session.delegated)api.showSubject(this);
       if(!session.account_authenticated){this.setData({guest:true,busy:false});return;}
       this.setData({guest:false,authenticated:session.authenticated});
       if(this.ownerContext&&this.ownerContext!==session.workspace_id)this.setData({phoneCode:'',loginCode:'',newPassword:'',repeatPassword:'',unlinkPassword:'',smsPhone:'',smsCode:'',smsChallenge:'',smsNotice:''});
@@ -19,7 +20,7 @@ Page({
     }catch(e){showError(this,e,{separateRequestId:true});}finally{this.setData({busy:false});}
   },
   login(){navigation.reLaunch({url:'/pages/login/index'});},
-  onHide(){this.setData({loginCode:'',newPassword:'',repeatPassword:'',unlinkPassword:'',smsCode:''});},
+  onHide(){this.setData({patientName:'',patientCapacity:'',patientDelegated:false,patientMedical:false,loginCode:'',newPassword:'',repeatPassword:'',unlinkPassword:'',smsCode:''});},
   field(e){this.setData({[e.currentTarget.dataset.field]:e.detail.value});},
   async bindWechat(){
     if(this.data.busy||this.data.readOnly||!await consent('同意将当前微信身份绑定到这个ADC账号，用于后续快捷登录？'))return;

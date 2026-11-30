@@ -1,7 +1,11 @@
 <section class="panel no-print business-flow" aria-labelledby="patient-cash-heading">
   <h2 id="patient-cash-heading">费用与收退款</h2>
   {% if not is_current %}<p class="notice">本页收费项目为历史版本；以下收退款和余额对应当前第{{ cash_balance.current_revision }}版账单，不是历史时点余额。</p>{% endif %}
-  {% include 'components/bill_balance.html' with bill=cash_balance pending=cash_balance.pending %}
+  {% if is_current %}
+  {% include 'portal/bill_amounts.html' with amount=total bill=cash_balance pending=cash_balance.pending only %}
+  {% else %}
+  {% include 'components/bill_balance.html' with bill=cash_balance pending=cash_balance.pending only %}
+  {% endif %}
   {% if cash_balance.advance_excess %}<p class="notice">预收款抵扣超出当前账单责任 ¥ {{ cash_balance.advance_excess }}。请联系原门店核对分配。</p>{% endif %}
   {% if cash_balance.pending %}<p class="notice">有{{ cash_balance.pending }}笔收退款请求待复核。{% if cash_balance.pending_refunds %}其中申请退款 ¥{{ cash_balance.pending_refunds|floatformat:2 }}。{% endif %}审核记账后更新余额。</p>{% endif %}
   {% if cash_balance.insurance_pending %}<p class="notice">有医保原请求待处理，请联系原门店核对分担进度。</p>{% endif %}

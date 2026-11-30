@@ -12,7 +12,9 @@
 {% include 'components/medical_print_header.html' with clinic=header.clinic_name title='本次就诊结算单' reference=invoice_no revision=revision only %}
 <section class="panel no-print" aria-label="账单版本">
   <h2>{% if is_current %}当前发布版本{% else %}历史发布版本{% endif %} · 第 {{ revision }} 版</h2>
+  {% if patient_portal %}{% if not is_current %}{% include 'portal/bill_amounts.html' with amount=total historical=True only %}{% endif %}{% else %}
   <p class="bill-version-total">本版开单金额 <strong>¥{{ total|floatformat:2 }}</strong></p>
+  {% endif %}
   {% if revisions|length > 1 %}<nav class="actions bill-versions" aria-label="查看已发布版本">
     {% for item in revisions %}<a class="button secondary" {% if item.revision_no == revision %}aria-current="page"{% endif %} href="?revision={{ item.revision_no }}{% if billing_page %}&amp;billing_page={{ billing_page }}{% endif %}">第 {{ item.revision_no }} 版</a>{% endfor %}
   </nav>{% endif %}

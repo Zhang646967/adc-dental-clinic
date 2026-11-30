@@ -1,3 +1,4 @@
+<import src="../../templates/proxy-subject.wxml"/>
 <view class="page patient-flow {{textScale}}">
   <view wx:if="{{subjectInvalid}}" class="card">
     <view class="section-title">请重新选择就诊人</view>
@@ -14,8 +15,8 @@
   </view>
   <block wx:else>
     <view class="page-heading"><view class="title">我的就诊</view></view>
-    <view wx:if="{{patientName}}" class="subject-banner">
-      <text>就诊人：{{patientName}}</text><text>{{patientCapacity}}</text>
+    <view wx:if="{{patientName}}" class="subject-banner {{patientDelegated ? 'proxy-subject' : ''}}">
+      <block wx:if="{{patientDelegated}}"><template is="proxy-subject-label" data="{{patientName,patientMedical}}"/></block><block wx:else><text>就诊人：{{patientName}}</text><text>{{patientCapacity}}</text></block>
       <navigator url="/pages/patients/index" open-type="reLaunch">切换就诊人</navigator>
     </view>
     <view wx:if="{{readOnly}}" class="notice">当前仅可查看就诊安排。</view>

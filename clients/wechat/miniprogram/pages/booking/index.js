@@ -52,6 +52,7 @@ Page({
     // The date picker, the slot rows and the reason field all follow the
     // current font size, including after a return from the confirmation page.
     textScale.apply(this);
+    api.showSubject(this);
     // Returning from a rejected or uncertain confirmation keeps every filter
     // but drops the slot rows that produced the stale proposal.
     const refresh=typeof getApp==='function'&&getApp().globalData?getApp().globalData.bookingRefresh:false;
@@ -67,10 +68,11 @@ Page({
     if(this.followup&&this.wasHidden){this.wasHidden=false;return this.load();}
   },
   onHide(){
+    this.setData({patientName:'',patientCapacity:'',patientDelegated:false,patientMedical:false});
     if(!this.followup)return;
     this.wasHidden=true;
     this.generation++;
-    this.clearResults({ready:false,busy:false,patientName:'',patientCapacity:'',patientDelegated:false,patientRequest:''});
+    this.clearResults({ready:false,busy:false,patientName:'',patientCapacity:'',patientDelegated:false,patientMedical:false,patientRequest:''});
   },
   onUnload(){this.generation++;},
   async load() {
@@ -289,7 +291,7 @@ Page({
     const state=staleSubject(e,api.sessionInfo(),{uncodedConflictIsStale:false});
     if(state.invalid){
       getApp().globalData.review=null;
-      this.setData({patientName:'',patientCapacity:'',patientDelegated:false,patientRequest:'',ready:false});
+      this.setData({patientName:'',patientCapacity:'',patientDelegated:false,patientMedical:false,patientRequest:'',ready:false});
     }
     this.setData({visitId:this.followup.visit,followupBlocked:true,rows:[],groups:[]});
     showError(this,e,{separateRequestId:true,stayOnPage:true});

@@ -4,6 +4,7 @@ const api=require('../../utils/api');
 const {positive}=require('../../utils/booking-intent');
 const {arrangement,dateTime,showError}=require('../../utils/format');
 Page({
+  onHide(){this.setData({patientName:'',patientCapacity:'',patientDelegated:false,patientMedical:false});},
   data:{offer:null,choices:[],choice:0,reason:'',busy:false,error:'',requestId:'',readOnly:false},
   onLoad(q){this.id=positive(q.id)?Number(q.id):null;},
   onShow(){textScale.apply(this);return this.load();},

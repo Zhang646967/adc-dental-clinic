@@ -1,0 +1,6 @@
+<template name="proxy-subject-label">
+  <view class="proxy-subject-label">
+    <text class="identity-name">受托就诊人：{{patientName}}</text>
+    <text class="proxy-subject-scope">{{patientMedical ? '医疗代理 · 仅限指定医疗事项' : '预约代办 · 仅限授权门店预约'}}</text>
+  </view>
+</template>

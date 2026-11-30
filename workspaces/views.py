@@ -9,6 +9,7 @@ from django.views.decorators.http import require_GET, require_POST
 from django.utils import timezone
 from accounts.models import UserAccount
 from accounts.policies import has_role
+from workspaces.radar import morning_radar
 from workspaces.worklists import workspace_worklist
 from workspaces.context import (ensure_context, available_roles, channel_roles, authorized_clinics,
     valid_context, attach, check_token, SESSION_KEY)
@@ -90,6 +91,8 @@ def home(request):
     if ctx.role=='PHARMACIST':return redirect('prescription_review_queue')
     if ctx.role=='NURSE':return redirect('nursing_queue')
     data={'worklist':workspace_worklist(request.user)}
+    if ctx.role in ('MANAGER', 'HQ'):
+        data['morning_radar'] = morning_radar(request.user, ctx)
     if ctx.role in ('FRONT_DESK', 'DENTIST'):
         data['queue_counts'] = {group['key']: group['total'] for group in data['worklist']['groups']}
     if ctx.role=='FRONT_DESK':

@@ -266,15 +266,21 @@ def booking_result(request):
 @require_GET
 def visit(request,pk):
     from care.checkout import checkout_origin
+    from portal.patient_guidance import guidance_for
     access=patient_access(request.user)
     v=get_object_or_404(access.scope(Visit.objects.select_related("clinic","dentist")),pk=pk)
     from portal.rescheduling import related_context
     from portal.patient_dashboard import needs_outcome_review
     from portal.visit_review import visit_review
     now = timezone.now()
-    return render(request,"portal/visit.html",dict(related_context(request.user,v),visit=v,
+    context = related_context(request.user, v)
+    review = visit_review(v, actor=request.user, now=now)
+    guidance = None
+    if not access.delegated and ((v.status == 'SCHEDULED' and v.scheduled_start > now) or review['completed_at']):
+        guidance = guidance_for(v, context['source_plan'], completed=bool(review['completed_at']))
+    return render(request,"portal/visit.html",dict(context, visit=v, patient_guidance=guidance,
         checkout_origin=None if access.delegated else checkout_origin(v, request.GET.get('checkout_from')),
-        review=visit_review(v, actor=request.user, now=now),
+        review=review,
         examinations=examination_summaries(v, access),
         can_cancel=v.status=="SCHEDULED" and v.scheduled_start>now,
         needs_outcome_review=needs_outcome_review(v, now)))

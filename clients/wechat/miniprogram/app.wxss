@@ -220,3 +220,12 @@ page{background:var(--adc-canvas);color:var(--adc-ink);font-size:30rpx;line-heig
    target also keeps the last character off a line of its own. */
 .patient-flow.text-scale-large .card>button,.patient-flow.text-scale-xlarge .card>button,
 .patient-flow.text-scale-large>button,.patient-flow.text-scale-xlarge>button{width:100%;margin-left:0;margin-right:0}
+
+.patient-flow .proxy-subject {
+  background: var(--status-warn-bg);
+  border: 2rpx solid var(--status-warn-border);
+  border-left: 8rpx solid var(--status-warn-ink);
+  color: var(--adc-ink);
+}
+.proxy-subject-label, .proxy-subject-scope {display:block; overflow-wrap:anywhere}
+.proxy-subject-scope {font-weight:600; line-height:1.5}

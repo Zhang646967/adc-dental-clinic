@@ -326,4 +326,12 @@ def self_list(request):
 @require_GET
 def self_detail(request,pk):
     d=self_plan_details(request.user,pk,revision=request.GET.get('revision'))
+    steps = d['steps']
+    d['milestones'] = {
+        'total': len(steps),
+        'completed': sum(step.is_completed for step in steps),
+        'pending': sum(not step.is_completed and step.current_decision is None for step in steps),
+        'cost_pending': sum(step.estimate_amount is None for step in steps),
+        'has_known_base': any(step.estimate_amount is not None and not step.alternative_group for step in steps),
+    }
     return clinical_render(request,'portal/plan.html',d)

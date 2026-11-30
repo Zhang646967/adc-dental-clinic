@@ -26,3 +26,22 @@
 .reschedule-flow{min-width:0;overflow-wrap:anywhere}
 .reschedule-flow input,.reschedule-flow select,.reschedule-flow textarea{min-width:0;max-width:100%}
 .reschedule-flow .actions>*{min-width:0;max-width:100%}
+
+/* Workbench radar keeps the metric name next to its count at any zoom. */
+.morning-radar-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: .5rem;
+  margin: .8rem 0;
+}
+.morning-radar-metrics > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .75rem;
+  padding: .55rem .75rem;
+  border: 1px solid var(--adc-border, #cbdcd5);
+  border-radius: .5rem;
+}
+.morning-radar-metrics dt { overflow-wrap: anywhere; }
+.morning-radar-metrics dd { margin: 0; font-size: 1.2em; }

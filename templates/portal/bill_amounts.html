@@ -1,0 +1,11 @@
+<dl class="patient-amount-grid" data-patient-amounts>
+  <div><dt>本版应收金额</dt><dd class="num-cell">¥{{ amount|floatformat:2 }}</dd></div>
+  {% if not historical %}
+  <div><dt>已确认实收（扣除已退）</dt><dd class="num-cell">¥{{ bill.net_received|floatformat:2 }}</dd></div>
+  <div><dt>已抵扣预收款</dt><dd class="num-cell">¥{{ bill.advance_applied|floatformat:2 }}</dd></div>
+  {% endif %}
+</dl>
+{% if not historical %}
+  {% include 'components/bill_balance.html' with bill=bill pending=pending only %}
+  <p class="muted">余额按本版患者应承担金额、已记账净收款及已抵扣预收款核算。医保分担单独核对。</p>
+{% endif %}

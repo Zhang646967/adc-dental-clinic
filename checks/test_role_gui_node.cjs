@@ -138,7 +138,7 @@ check(()=>{
   const web=fs.readFileSync(path.resolve(__dirname,'../static/design-tokens.css'),'utf8');
   const value=(source,name)=>source.match(new RegExp(`--${name}:\\s*([^;]+);`))[1].trim();
   for(const name of ['adc-primary','adc-canvas','adc-surface','adc-border','adc-ink','adc-muted',
-    'status-danger-bg','status-warn-bg','status-ok-bg','status-info-bg','status-muted-bg']){
+    'status-danger-bg','status-warn-bg','status-warn-ink','status-warn-border','status-ok-bg','status-info-bg','status-muted-bg']){
     assert.equal(value(native,name),value(web,name));
   }
   assert.match(native,/font-variant-numeric:\s*tabular-nums/);
@@ -161,6 +161,33 @@ check(()=>{
   assert.match(wxml,/wx:if="{{!readOnly&&primary&&primary\.kind!=='BOOK'}}" class="shortcut" bindtap="book"/);
   assert.match(wxml,/wx:if="{{serviceState==='ready'&&!primary&&!serviceError&&!readOnly}}" class="card"/);
   assert.match(wxml,/到诊安排/);
+});
+
+check(()=>{
+  const label=read('templates/proxy-subject.wxml');
+  assert.match(label,/受托就诊人：\{\{patientName\}\}/);
+  assert.match(label,/医疗代理 · 仅限指定医疗事项/);
+  assert.match(label,/预约代办 · 仅限授权门店预约/);
+  for(const page of ['account','booking','confirm','consent','discovery','home','medical-authorizations',
+    'offer','plan','plans','visit','waitjoin','waitlist']){
+    const wxml=read(`pages/${page}/index.wxml`);
+    assert.match(wxml,/patientDelegated/);
+    assert.match(wxml,/<template is="proxy-subject-label" data="\{\{patientName,patientMedical\}\}"/);
+    assert.match(wxml,/切换就诊人/);
+  }
+});
+
+check(()=>{
+  const {showError}=require('../clients/wechat/miniprogram/utils/format');
+  for(const error of [{status:401},{status:403},{code:'SUBJECT_CHANGED'},{code:'WORKSPACE_CHANGED'}]){
+    const model={patientName:'旧就诊人',patientCapacity:'代理',patientDelegated:true,patientMedical:true};
+    showError({setData:part=>Object.assign(model,part)},error,{stayOnPage:true});
+    assert.equal(model.patientName,'');
+    assert.equal(model.patientCapacity,'');
+    // Clearing the display must not relax the permission flags used by the form.
+    assert.equal(model.patientDelegated,true);
+    assert.equal(model.patientMedical,false);
+  }
 });
 
 module.exports={layer:'Node JS contract assertions (no Django/DB)',passed:count,total:count};

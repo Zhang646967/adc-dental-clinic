@@ -15,3 +15,24 @@ input:not([type=checkbox]):not([type=hidden]),select,textarea{width:100%;min-hei
 .request-reference code { overflow-wrap: anywhere; word-break: break-all; }
 
 .clinical-flow{min-width:0;overflow-wrap:anywhere}.clinical-flow form>div{min-width:0}
+
+.network-notice:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  padding: .75rem 1rem;
+  border-bottom: 1px solid var(--status-warn-border);
+  background: var(--status-warn-bg);
+  color: var(--adc-ink);
+  overflow-wrap: anywhere;
+}
+.network-notice button:not([hidden]) {
+  border: 1px solid currentColor;
+  border-radius: .375rem;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  min-height: 2.75rem;
+}

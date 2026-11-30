@@ -1,0 +1,18 @@
+{% if cards %}
+<section class="business-worklist panel" aria-labelledby="morning-radar-title" data-morning-radar>
+  <h2 id="morning-radar-title">{% if role == 'MANAGER' %}今日门店运行与风控速览{% else %}连锁风控与缺项速览{% endif %}</h2>
+  <p class="muted">{% if role == 'MANAGER' %}仅统计当前门店{% else %}汇总各营业门店{% endif %} · 北京时间</p>
+  <dl class="morning-radar-metrics">
+    {% for card in cards %}
+    <div data-radar-metric="{{ card.key }}">
+      <dt>{% if card.link %}<a href="{{ card.link }}">{{ card.title }}</a>{% else %}{{ card.title }}{% endif %}</dt>
+      <dd class="num-cell"><strong>{{ card.count }}</strong></dd>
+    </div>
+    {% endfor %}
+  </dl>
+  <details class="task-disclosure compact">
+    <summary>查看统计口径</summary>
+    <p>今日预约包含日程中的各状态。待签到仅统计时段尚未结束的预约；候诊按今日已登记到诊且尚未开始接诊统计。临期指标仅统计尚在有效期内且在库、未召回的批次和未使用、未停用的无菌包。药品与无菌包明细由对应岗位核对。</p>
+  </details>
+</section>
+{% endif %}

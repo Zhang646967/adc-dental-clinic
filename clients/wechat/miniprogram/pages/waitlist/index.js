@@ -3,6 +3,7 @@ const navigation=require('../../utils/navigation');
 const api=require('../../utils/api');
 const {waitEntry,showError}=require('../../utils/format');
 Page({
+  onHide(){this.setData({patientName:'',patientCapacity:'',patientDelegated:false,patientMedical:false});},
   data:{rows:[],page:1,pages:1,busy:false,error:'',requestId:'',hasOpen:false,readOnly:false},
   async onShow(){textScale.apply(this); this.setData({rows:[],hasOpen:false,busy:true,error:'',requestId:''});
     try{const s=await api.bootstrap();api.showSubject(this);if(!s.authenticated){navigation.reLaunch({url:'/pages/login/index'});return;}

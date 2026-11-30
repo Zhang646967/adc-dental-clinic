@@ -295,3 +295,49 @@
   .portal-home-visit .portal-visit-time, .portal-visit-facts, .portal-visit-facts dt,
   .portal-home-layout .portal-next-hint { color: var(--adc-ink); }
 }
+
+.patient-context.patient-proxy-warning {
+  background: var(--status-warn-bg);
+  border: 1px solid var(--status-warn-border);
+  border-inline-start: .35rem solid var(--status-warn-ink);
+  border-radius: .5rem;
+  color: var(--adc-ink);
+  padding: .625rem .75rem;
+}
+.patient-proxy-warning a {
+  color: var(--status-warn-ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+.patient-amount-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: .625rem;
+  margin: .625rem 0;
+}
+.patient-amount-grid > div {
+  padding: .75rem;
+  border: 1px solid var(--adc-border);
+  border-radius: .6rem;
+}
+.patient-amount-grid dt { color: var(--adc-muted); }
+.patient-amount-grid dd {
+  margin: .2rem 0 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+.plan-progress {
+  width: 100%;
+  accent-color: var(--adc-primary);
+}
+@media (max-width: 36rem) {
+  .patient-amount-grid > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: .5rem;
+    padding: .5rem .75rem;
+  }
+  .patient-amount-grid dd { margin: 0; }
+}

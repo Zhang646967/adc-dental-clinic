@@ -1,7 +1,9 @@
+<import src="../../templates/proxy-subject.wxml"/>
 <view class="page patient-flow {{textScale}}">
-  <view class="identity-bar">
+  <view class="identity-bar {{patientDelegated && patientName ? 'proxy-subject' : ''}}">
     <view class="identity-main">
-      <block wx:if="{{serviceState==='ready'}}"><text class="identity-name">{{patientName||'请先选择'}}</text><text class="identity-meta">{{patientCapacity}}<text wx:if="{{patientDelegated}}"> · 代约</text></text></block>
+      <block wx:if="{{patientDelegated && patientName}}"><template is="proxy-subject-label" data="{{patientName,patientMedical}}"/></block>
+      <block wx:elif="{{serviceState==='ready'}}"><text class="identity-name">{{patientName||'请先选择'}}</text><text class="identity-meta">{{patientCapacity}}</text></block>
       <text wx:elif="{{serviceState==='loading'}}">正在核对就诊人…</text>
       <text wx:elif="{{serviceState==='guest'}}">访客可先浏览公开门店与服务</text>
       <text wx:elif="{{serviceState==='enrollment'}}">账号待前台核验</text>
@@ -10,7 +12,7 @@
       <text wx:else>暂时无法核对就诊人</text>
     </view>
     <view class="identity-actions">
-      <button wx:if="{{serviceState==='ready'}}" class="compact secondary" bindtap="subjects">切换</button>
+      <button wx:if="{{serviceState==='ready' || (patientMedical && patientName)}}" class="compact secondary" bindtap="subjects">切换就诊人</button>
       <button wx:if="{{serviceState==='ready'}}" class="compact secondary" bindtap="account">我的</button>
       <button wx:if="{{serviceState==='guest'}}" class="compact secondary" bindtap="login">登录／注册</button>
       <button wx:if="{{serviceState==='enrollment'}}" class="compact secondary" bindtap="account">核验进度</button>

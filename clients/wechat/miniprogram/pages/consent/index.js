@@ -5,6 +5,7 @@ const {dateTime,showError}=require('../../utils/format');
 const actions=[{code:'QUESTION',label:'我有问题需要医师答复'},{code:'AGREED',label:'我同意本版本具体医疗行为'},{code:'DECLINED',label:'我拒绝本版本医疗行为'},{code:'DEFERRED',label:'我暂缓决定'},{code:'WITHDRAWN',label:'撤回本版本同意'}];
 const stamp=()=>{const s=api.sessionInfo();return JSON.stringify([s.workspace_id,s.subject_key,s.subject_revision]);};
 Page({
+ onHide(){this.setData({patientName:'',patientCapacity:'',patientDelegated:false,patientMedical:false});},
  data:{medical:null,actions,actionIndex:0,text:'',preview:null,checked:false,busy:false,error:'',requestId:'',done:'',uncertain:false,readOnly:false,revision:''},
  onLoad(q){this.stepId=Number(q.step);if(!Number.isSafeInteger(this.stepId)||this.stepId<1)this.stepId=null;},
  clear(){this._pending=null;this.setData({medical:null,text:'',preview:null,checked:false,uncertain:false,done:''});},

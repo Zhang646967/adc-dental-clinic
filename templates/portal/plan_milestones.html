@@ -1,0 +1,19 @@
+<section class="panel" aria-labelledby="plan-milestones-title" data-plan-milestones>
+  <h2 id="plan-milestones-title">{% if medical_proxy %}授权步骤进度{% else %}治疗步骤进度{% endif %}</h2>
+  {% if milestones.total %}
+  <progress class="plan-progress" value="{{ milestones.completed }}" max="{{ milestones.total }}" aria-label="已完成的治疗步骤"></progress>
+  {% endif %}
+  <dl class="patient-amount-grid">
+    <div><dt>步骤总数</dt><dd class="num-cell">{{ milestones.total }}</dd></div>
+    <div><dt>已完成</dt><dd class="num-cell">{{ milestones.completed }}</dd></div>
+    <div><dt>{% if medical_proxy or not is_current %}尚无核对记录{% else %}待本人核对{% endif %}</dt><dd class="num-cell">{{ milestones.pending }}</dd></div>
+  </dl>
+  {% if not medical_proxy %}
+  <h3>费用估算</h3>
+  <dl class="patient-amount-grid">
+    <div><dt>已知估算合计</dt><dd class="num-cell">{% if milestones.has_known_base %}¥{{ estimate.known_subtotal }}{% else %}暂无已知金额{% endif %}</dd></div>
+    <div><dt>费用待评估项</dt><dd class="num-cell">{{ milestones.cost_pending }} 项</dd></div>
+  </dl>
+  <p class="muted">仅统计非互斥的已知估算。互斥替代方案不直接相加，其金额和待评估项见对应步骤。实际收费以就诊结算单为准。</p>
+  {% endif %}
+</section>

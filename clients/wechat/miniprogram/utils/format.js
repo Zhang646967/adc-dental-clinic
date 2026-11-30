@@ -15,6 +15,10 @@ function waitEntry(v) {
 function showError(page, error, {stayOnLogin = false, separateRequestId = false, stayOnPage = false} = {}) {
   const display={error:error.message,busy:false};
   if(separateRequestId){display.error=error.publicMessage||error.message;display.requestId=error.requestId||'';}
+  if (error.status===401 || error.status===403 ||
+      ['SUBJECT_CHANGED','SUBJECT_REQUIRED','WORKSPACE_CHANGED','ACCESS_DENIED'].includes(error.code)) {
+    Object.assign(display,{patientName:'',patientCapacity:'',patientMedical:false});
+  }
   page.setData(display);
   if(stayOnPage)return;
   if(error.code==='SUBJECT_REQUIRED'){wx.reLaunch({url:'/pages/patients/index'});return;}

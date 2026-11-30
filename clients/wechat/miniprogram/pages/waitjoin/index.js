@@ -4,8 +4,9 @@ const api=require('../../utils/api');
 const {arrangement,showError}=require('../../utils/format');
 const {selectedCatalogue}=require('../../utils/service-selection');
 Page({
+  onHide(){this.setData({patientName:'',patientCapacity:'',patientDelegated:false,patientMedical:false});},
   data:{clinics:[],services:[],allServices:[],doctors:[],clinicIndex:0,serviceIndex:0,doctorIndex:0,firstDay:'',lastDay:'',startDay:'',endDay:'',startTime:'09:00',endTime:'18:00',busy:false,error:'',requestId:''},
-  onShow(){textScale.apply(this);},
+  onShow(){textScale.apply(this);api.showSubject(this);},
   onLoad(query){this.query=query;return this.load();},
   async load(){
     if(this.data.busy)return;

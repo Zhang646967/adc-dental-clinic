@@ -28,8 +28,18 @@
     {% for item in workspace_nav %}<a href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.label }}</a>{% endfor %}
   {% endif %}
 </nav>
-<main id="main" tabindex="-1" class="patient-main">{% for message in messages %}<div class="notice" role="status">{{ message }}</div>{% endfor %}{% include 'release/read_only.html' %}{% include 'guidance/panel.html' %}<section class="patient-context" aria-label="当前就诊人">
+<main id="main" tabindex="-1" class="patient-main">
+{% if patient_delegated and patient_subject %}
+<section class="patient-context patient-proxy-warning no-print" aria-labelledby="proxy-warning-scope" data-patient-proxy>
+  <div class="patient-context-summary">
+    <span>受托就诊人</span><strong>{{ patient_subject }}</strong>
+    <strong id="proxy-warning-scope">{% if patient_medical %}医疗代理 · 仅限指定医疗事项{% else %}预约代办 · 仅限授权门店预约{% endif %}</strong>
+  </div>
+  <a href="{% url 'portal_subjects' %}">切换就诊人</a>
+</section>
+{% endif %}
+{% for message in messages %}<div class="notice" role="status">{{ message }}</div>{% endfor %}{% include 'release/read_only.html' %}{% include 'guidance/panel.html' %}
+{% if not patient_delegated %}<section class="patient-context" aria-label="当前就诊人">
   <div class="patient-context-summary"><span>就诊人</span><strong>{{ patient_subject|default:"请先选择" }}</strong>{% if patient_capacity %}<span class="patient-context-role">{{ patient_capacity }}</span>{% endif %}</div>
   <a href="{% url 'portal_subjects' %}">切换就诊人</a>
-  {% if patient_medical %}<p>仅办理独立医疗授权覆盖的事项，预约与账单权限分别核对。</p>{% elif patient_delegated %}<p>仅办理所列诊所的预约与候补。</p>{% endif %}
-</section>{% block content %}{% endblock %}</main><footer class="patient-footer">ADC 口腔 · 北京时间（UTC+8）{% if environment_label %} · {{ environment_label }}{% endif %}</footer></body></html>
+</section>{% endif %}{% block content %}{% endblock %}</main><footer class="patient-footer">ADC 口腔 · 北京时间（UTC+8）{% if environment_label %} · {{ environment_label }}{% endif %}</footer></body></html>
