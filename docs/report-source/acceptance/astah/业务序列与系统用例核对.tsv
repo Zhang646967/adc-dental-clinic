@@ -1,0 +1,37 @@
+业务序列图件键	场景发起者	系统执行者	同名用例	业务输入	系统用例图件键
+2	前台接待	前台接待	查询本店预约	就诊编号	3
+2	前台接待	前台接待	登记实际到诊	就诊编号	3
+b-booking	前台接待	前台接待	登记电话接待	来电需求	b-patient-use
+b-booking	前台接待	前台接待	查询可约时段	服务、日期	b-patient-use
+b-booking	前台接待	前台接待	确认接待预约	接待事项、所选时段	b-patient-use
+b-booking	患者	患者	查询可约时段	门店、服务、日期	b-patient-use
+b-booking	患者	患者	创建预约	本人所选时段	3 / b-patient-use
+b-waitlist	患者	患者	登记候补申请	可接受日期与服务	b-patient-use
+b-waitlist	前台接待	前台接待	发布候补邀约	拟约时段与期限	b-patient-use
+b-waitlist	患者	患者	查询候补进展		b-patient-use
+b-waitlist	患者	患者	接受候补邀约	所选邀约	b-patient-use
+b-waitlist	患者	患者	查询候补进展		b-patient-use
+b-coordination	前台接待	前台接待	暂停新增接收	未来出诊	b-coordination-use
+b-coordination	前台接待	前台接待	发起协调任务	未来出诊与办理期限	b-coordination-use
+b-coordination	前台接待	前台接待	认领协调任务		b-coordination-use
+b-coordination	前台接待	前台接待	查阅出诊影响	当前出诊	b-coordination-use
+b-coordination	前台接待	前台接待	提交协调结果	核对事实	b-coordination-use
+b-coordination	诊所店长	诊所店长	复核协调任务	事实及复核决定	b-coordination-use
+b-quarter	连锁财务	连锁财务	确认季度成本	人员名单、逐人成本	b-ledger-use
+b-quarter	总部运营	总部运营	核对季度贡献	季度	b-ledger-use
+8	接诊医师	接诊医师	提交检查报告	准确报告版本	b-clinical-use
+8	独立审核医师	独立审核医师	审核检查报告	版本、结论	b-clinical-use
+8	接诊医师	接诊医师	发布检查报告	版本与指示	b-clinical-use
+8	患者	患者	查看报告提醒		b-clinical-use
+8	患者	患者	查阅检查报告	当前发布版本	3 / b-clinical-use
+8	患者	患者	预约报告复诊	版本、时段	b-clinical-use
+8	前台接待	前台接待	查阅复诊预约	原就诊编号	b-clinical-use
+b-rx	接诊医师	接诊医师	开具门诊处方	病历、处方	b-medication-use
+b-rx	审方药师	审方药师	独立审核处方	版本及审方决定	b-medication-use
+b-rx	发药药师	发药药师	确认药事调配	版本、调配明细	b-medication-use
+b-rx	发药药师	发药药师	登记实际发药	发药批次与数量	b-medication-use
+b-rx	发药药师	发药药师	登记实际退药	原凭据、退回量	b-medication-use
+b-advance	前台接待	前台接待	申请预收抵扣	当前账单、可抵扣金额	b-funds-use
+b-advance	连锁财务	连锁财务	复核预收抵扣	同一申请、独立决定	b-funds-use
+b-activation	申请店长	诊所店长	申请门店能力启停	能力、目标、理由	b-access-use
+b-activation	复核店长	诊所店长	审批门店能力启停	同一申请、复核结论	b-access-use

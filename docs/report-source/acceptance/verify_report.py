@@ -1,5 +1,6 @@
 """Read the finished PDF, its outline, editable sheets and case catalogue."""
 import argparse
+import csv
 import hashlib
 import json
 import re
@@ -13,6 +14,7 @@ from pypdf import PdfReader
 
 from build_report import ENGINEERING_INDEX, diagram_pages, figures, report_pages, runs, section_level
 from case_specifications import GROUPS, read_cases
+from model_assets import native_inventory
 
 
 HERE = Path(__file__).resolve().parent
@@ -176,9 +178,66 @@ def compact_label(text):
     return re.sub(r"\s", "", normalize("NFKC", text))
 
 
+def verify_business_trace(inventory):
+    path = HERE / "astah/业务序列与系统用例核对.tsv"
+    with path.open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.reader(stream, delimiter="\t"))[1:]
+    with (HERE / "astah/业务序列责任.tsv").open(encoding="utf-8", newline="") as stream:
+        inbound = [(row[0], row[1], row[3], row[4]) for row in csv.reader(stream, delimiter="\t")
+                   if len(row) == 6 and row[2] == "ADC口腔门诊信息系统" and row[5] == "call"]
+    insist(len(rows) == 36 and [(key, actor, name, args) for key, actor, _, name, args, _ in rows] == inbound,
+           "The business trace must cover every inbound message in order")
+    for key, actor, role, name, _, keys in rows:
+        insist(inventory[key]["kind"] == "business-sequence", f"{key} is not a business sequence")
+        insist(actor == role or (key == "b-activation" and actor in {"申请店长", "复核店长"}
+                                 and role == "诊所店长"), f"Unverified responsibility mapping for {actor}")
+        matches = [candidate for candidate, row in inventory.items()
+                   if row["kind"] == "system-use-case"
+                   and any(goal["name"] == name and role in goal["actors"] for goal in row["goals"])]
+        insist(set(keys.split(" / ")) == set(matches) and matches,
+               f"{key}: {actor} lacks the matching system case {name}")
+
+
+def verify_native_figures(reader, page_text, outline, inventory, locations):
+    expected = {key for key, _, _ in locations}
+    insist(expected == set(inventory) and len(inventory) == len(locations) >= 47,
+           "Editable Astah diagrams must match the report placements by ID")
+    verify_business_trace(inventory)
+    first_chapter = next(item for item in outline if item.title.startswith("第一章"))
+    beginning = reader.get_destination_page_number(first_chapter)
+    for key, caption, page in locations:
+        insist(inventory[key]["title"] == caption.split("　", 1)[1],
+               f"{key}: figure title differs from the report caption")
+        path = HERE / "figures" / f"{key}.pdf"
+        source = PdfReader(path)
+        insist(len(source.pages) == 1 and not source.pages[0].images,
+               f"{key}: expected a single-page vector export")
+        box = source.pages[0].cropbox
+        width, height = float(box.width), float(box.height)
+        insist((1.4 <= width / height <= 2.2) or (1 <= height / width <= 1.35),
+               f"{key}: aspect ratio outside print specification {width / height:.3f}")
+        with pypdfium2.PdfDocument(path) as drawing:
+            text = drawing[0].get_textpage()
+            informative = {compact_label(line) for line in text.get_text_bounded().splitlines()
+                           if len(re.findall(r"[\u3400-\u9fff]", line)) >= 5}
+            text.close()
+        insist(len(informative) >= 3, f"{key}: fewer than three searchable Chinese labels")
+        body_offset = beginning + page - 1
+        page_result = compact_label(page_text[body_offset])
+        insist(compact_label(caption) in page_result and not reader.pages[body_offset].images,
+               f"{key}: numbered vector export is missing on its report page")
+        insist(sum(label in page_result for label in informative) * 2 >= len(informative),
+               f"{key}: vector content on the report page is different from its source")
+    return len(inventory), sum(len(row["foreign_keys"]) for row in
+                              json.loads((HERE / "astah/er-views.json").read_text()).values())
+
+
 def verify_figures(reader, page_text, outline):
-    diagrams = ElementTree.parse(HERE / "门诊模型.drawio").findall("diagram")
     locations = list(figures(report_pages()))
+    inventory = native_inventory()
+    if inventory:
+        return verify_native_figures(reader, page_text, outline, inventory, locations)
+    diagrams = ElementTree.parse(HERE / "门诊模型.drawio").findall("diagram")
     def title(caption):
         return re.sub(r"^图 \d+-\d+　", "", caption)
 

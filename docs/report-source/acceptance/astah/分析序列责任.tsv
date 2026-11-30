@@ -1,0 +1,21 @@
+5	确认预约改期	分析
+5	患者	改期核对页	确认预约改期	已核对时段	call
+5	改期核对页	原预约	办理预约替代	新时段	call
+5	原预约	后继预约	建立后继预约	新时段	create
+5	原预约	原预约	标记原约已改期		call
+5	原预约	改期凭据	记录改期凭据	后继预约	create
+5	原预约	改期凭据	读取后继预约		call
+5	原预约	原预约	保留原预约记录		call
+a-wait-result	查询候补结果	分析
+a-wait-result	患者	候补结果页	查询候补进展		call
+a-wait-result	候补结果页	就诊授权	核对查阅资格	申请人、当前就诊人	call
+a-wait-result	候补结果页	候补申请	读取候补结果	查询时刻	call
+c-amendment-sequence	归档后补正及确认追加	分析
+c-amendment-sequence	负责医师	补正办理页	发起归档补正	原档、补正草稿	call
+c-amendment-sequence	补正办理页	归档补正	登记补正申请	原档、草稿	create
+c-amendment-sequence	审核医师	补正办理页	确认独立审核结论		call
+c-amendment-sequence	补正办理页	归档补正	记入审核决定	审核结论	call
+c-amendment-sequence	负责医师	补正办理页	确认追加临床版本		call
+c-amendment-sequence	补正办理页	归档补正	实施获准补正		call
+c-amendment-sequence	归档补正	临床记录	办理临床版本追加	获准草稿	call
+c-amendment-sequence	临床记录	补正确认版	建立补正确认版	获准草稿	create

@@ -20,6 +20,7 @@ from reportlab.pdfgen import canvas
 from reportlab.platypus import Paragraph, Table, TableStyle
 
 from case_specifications import GROUPS, read_cases, specification_tables
+from model_assets import load_assets
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
@@ -103,7 +104,7 @@ def report_pages():
     text = text.replace(marker, (HERE / "architecture_additions.md").read_text().strip()
                         + "\n\n---\n\n" + marker, 1)
     design = [(HERE / file).read_text().strip() for file in
-              ("clinical_additions.md", "er_additions.md")]
+              ("clinical_additions.md", "er_additions.md", "analysis_responsibilities.md")]
     design.append(design_details())
     text = text.replace("# 第五章", "\n\n---\n\n".join(design) + "\n\n---\n\n# 第五章", 1)
     verification, references = (HERE / "verification_additions.md").read_text().split("## 参考文献", 1)
@@ -214,8 +215,7 @@ def page_content(c, blocks, chapter_page, model_assets, overlays, factor, draw, 
                     raw_w, raw_h = im.size
                 max_height = 320 * factor
             else:
-                plots, lookup = model_assets
-                box = plots.pages[lookup[name]].cropbox
+                box = model_assets[name].cropbox
                 raw_w, raw_h = float(box.width), float(box.height)
                 max_height = (315 if name in ("1", "2", "3", "4", "6", "7", "9")
                               else 365 if name.startswith("e-") else 435) * factor
@@ -226,7 +226,7 @@ def page_content(c, blocks, chapter_page, model_assets, overlays, factor, draw, 
             if draw and kind == "screen":
                 c.drawImage(str(asset), x, y, width=w, height=h)
             if draw and kind == "model":
-                overlays.append((chapter_page, lookup[name], x, y, scale))
+                overlays.append((chapter_page, name, x, y, scale))
             y -= 7
             item = para(title, text_style("fig", 10.4, 15, center=True))
             after = 14 * factor
@@ -406,7 +406,8 @@ def build(destination, fonts):
     lookup = diagram_pages()
     if len(plots.pages) != len(lookup):
         raise ValueError("Vector drawing file differs from its editable source")
-    model_assets = plots, lookup
+    model_assets = load_assets([key for key, _, _ in figures(pages)],
+                               {key: plots.pages[index] for key, index in lookup.items()})
     base = BytesIO()
     c = canvas.Canvas(base, pagesize=A4, invariant=1, pageCompression=1)
     c.setAuthor("张加良")
@@ -455,12 +456,12 @@ def build(destination, fonts):
                     inventory["appointment_readability"]["last_observation_utc"],
                     inventory["patient_navigation"]["last_observation_utc"])).astimezone(timezone.utc)
     output.add_metadata({"/CreationDate": "D:20261127000000Z", "/ModDate": captured.strftime("D:%Y%m%d%H%M%SZ")})
-    for page_no, diagram_no, x, y, scale in overlays:
-        drawing = plots.pages[diagram_no]
+    for page_no, diagram_id, x, y, scale in overlays:
+        drawing = model_assets[diagram_id]
         box = drawing.cropbox
         matrix = Transformation().translate(-float(box.left), -float(box.bottom)).scale(scale).translate(x, y)
         output.pages[page_no].merge_transformed_page(drawing, matrix, over=True)
-    if sorted(item[1] for item in overlays) != list(range(len(lookup))):
+    if sorted(item[1] for item in overlays) != sorted(model_assets):
         raise ValueError("Each editable model must be placed exactly once")
     with destination.open("wb") as stream:
         output.write(stream)

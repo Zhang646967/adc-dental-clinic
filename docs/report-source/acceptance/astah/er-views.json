@@ -1,0 +1,5764 @@
+{
+  "7": {
+    "number": "4-4",
+    "title": "图 4-4　患者预约与临床版本的物理关系摘录",
+    "tables": {
+      "adc_patient": [
+        "id",
+        "patient_no"
+      ],
+      "adc_visit": [
+        "id",
+        "patient_id",
+        "replaces_visit_id",
+        "visit_no",
+        "status",
+        "clinic_id",
+        "dentist_id",
+        "availability_slot_id"
+      ],
+      "adc_portal_booking_receipt": [
+        "id",
+        "visit_id",
+        "nonce"
+      ],
+      "adc_clinical_encounter": [
+        "id",
+        "visit_id",
+        "opened_at"
+      ],
+      "adc_clinical_draft": [
+        "id",
+        "encounter_id",
+        "base_record_id"
+      ],
+      "adc_clinical_record_version": [
+        "id",
+        "encounter_id",
+        "previous_id",
+        "revision"
+      ],
+      "adc_clinic": [
+        "id",
+        "clinic_code",
+        "name"
+      ],
+      "adc_dentist": [
+        "id",
+        "employee_no",
+        "name"
+      ],
+      "adc_availability_slot": [
+        "id",
+        "starts_at",
+        "ends_at"
+      ]
+    },
+    "foreign_keys": [
+      {
+        "table": "adc_visit",
+        "name": "adc_visit_patient_id_55b243d8_fk_adc_patient_id"
+      },
+      {
+        "table": "adc_visit",
+        "name": "adc_visit_replaces_visit_id_218b6b6a_fk_adc_visit_id"
+      },
+      {
+        "table": "adc_portal_booking_receipt",
+        "name": "adc_portal_booking_receipt_visit_id_284edf2a_fk_adc_visit_id"
+      },
+      {
+        "table": "adc_clinical_encounter",
+        "name": "adc_clinical_encounter_visit_id_35529a15_fk_adc_visit_id"
+      },
+      {
+        "table": "adc_clinical_draft",
+        "name": "adc_clinical_draft_encounter_id_b7a76721_fk_adc_clini"
+      },
+      {
+        "table": "adc_clinical_draft",
+        "name": "adc_clinical_draft_base_record_id_8358bed4_fk_adc_clini"
+      },
+      {
+        "table": "adc_clinical_record_version",
+        "name": "adc_clinical_record__encounter_id_fbdd5948_fk_adc_clini"
+      },
+      {
+        "table": "adc_clinical_record_version",
+        "name": "adc_clinical_record__previous_id_8e7c29b5_fk_adc_clini"
+      },
+      {
+        "table": "adc_visit",
+        "name": "adc_visit_clinic_id_7eabd51e_fk_adc_clinic_id"
+      },
+      {
+        "table": "adc_visit",
+        "name": "adc_visit_dentist_id_65507aa7_fk_adc_dentist_id"
+      },
+      {
+        "table": "adc_visit",
+        "name": "adc_visit_availability_slot_id_14162f1f_fk_adc_avail"
+      }
+    ],
+    "unique_keys": [
+      {
+        "table": "adc_patient",
+        "name": "adc_patient_patient_no_key",
+        "columns": [
+          "patient_no"
+        ]
+      },
+      {
+        "table": "adc_visit",
+        "name": "adc_visit_replaces_visit_id_key",
+        "columns": [
+          "replaces_visit_id"
+        ]
+      },
+      {
+        "table": "adc_visit",
+        "name": "adc_visit_visit_no_key",
+        "columns": [
+          "visit_no"
+        ]
+      },
+      {
+        "table": "adc_portal_booking_receipt",
+        "name": "adc_portal_booking_receipt_nonce_key",
+        "columns": [
+          "nonce"
+        ]
+      },
+      {
+        "table": "adc_portal_booking_receipt",
+        "name": "adc_portal_booking_receipt_visit_id_key",
+        "columns": [
+          "visit_id"
+        ]
+      },
+      {
+        "table": "adc_clinical_encounter",
+        "name": "adc_clinical_encounter_visit_id_key",
+        "columns": [
+          "visit_id"
+        ]
+      },
+      {
+        "table": "adc_clinical_draft",
+        "name": "adc_clinical_draft_encounter_id_key",
+        "columns": [
+          "encounter_id"
+        ]
+      },
+      {
+        "table": "adc_clinical_record_version",
+        "name": "adc_clinical_record_version_previous_id_key",
+        "columns": [
+          "previous_id"
+        ]
+      },
+      {
+        "table": "adc_clinical_record_version",
+        "name": "clinical_record_revision_unique",
+        "columns": [
+          "encounter_id",
+          "revision"
+        ]
+      },
+      {
+        "table": "adc_clinic",
+        "name": "adc_clinic_clinic_code_key",
+        "columns": [
+          "clinic_code"
+        ]
+      },
+      {
+        "table": "adc_dentist",
+        "name": "adc_dentist_employee_no_key",
+        "columns": [
+          "employee_no"
+        ]
+      }
+    ],
+    "edge_details": [
+      {
+        "table": "adc_visit",
+        "name": "adc_visit_patient_id_55b243d8_fk_adc_patient_id",
+        "kind": "f",
+        "definition": "FOREIGN KEY (patient_id) REFERENCES adc_patient(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "patient_id"
+        ],
+        "target": "adc_patient",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_visit",
+        "name": "adc_visit_replaces_visit_id_218b6b6a_fk_adc_visit_id",
+        "kind": "f",
+        "definition": "FOREIGN KEY (replaces_visit_id) REFERENCES adc_visit(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "replaces_visit_id"
+        ],
+        "target": "adc_visit",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          true
+        ]
+      },
+      {
+        "table": "adc_portal_booking_receipt",
+        "name": "adc_portal_booking_receipt_visit_id_284edf2a_fk_adc_visit_id",
+        "kind": "f",
+        "definition": "FOREIGN KEY (visit_id) REFERENCES adc_visit(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "visit_id"
+        ],
+        "target": "adc_visit",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_clinical_encounter",
+        "name": "adc_clinical_encounter_visit_id_35529a15_fk_adc_visit_id",
+        "kind": "f",
+        "definition": "FOREIGN KEY (visit_id) REFERENCES adc_visit(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "visit_id"
+        ],
+        "target": "adc_visit",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_clinical_draft",
+        "name": "adc_clinical_draft_encounter_id_b7a76721_fk_adc_clini",
+        "kind": "f",
+        "definition": "FOREIGN KEY (encounter_id) REFERENCES adc_clinical_encounter(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "encounter_id"
+        ],
+        "target": "adc_clinical_encounter",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_clinical_draft",
+        "name": "adc_clinical_draft_base_record_id_8358bed4_fk_adc_clini",
+        "kind": "f",
+        "definition": "FOREIGN KEY (base_record_id) REFERENCES adc_clinical_record_version(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "base_record_id"
+        ],
+        "target": "adc_clinical_record_version",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          true
+        ]
+      },
+      {
+        "table": "adc_clinical_record_version",
+        "name": "adc_clinical_record__encounter_id_fbdd5948_fk_adc_clini",
+        "kind": "f",
+        "definition": "FOREIGN KEY (encounter_id) REFERENCES adc_clinical_encounter(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "encounter_id"
+        ],
+        "target": "adc_clinical_encounter",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_clinical_record_version",
+        "name": "adc_clinical_record__previous_id_8e7c29b5_fk_adc_clini",
+        "kind": "f",
+        "definition": "FOREIGN KEY (previous_id) REFERENCES adc_clinical_record_version(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "previous_id"
+        ],
+        "target": "adc_clinical_record_version",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          true
+        ]
+      },
+      {
+        "table": "adc_visit",
+        "name": "adc_visit_clinic_id_7eabd51e_fk_adc_clinic_id",
+        "kind": "f",
+        "definition": "FOREIGN KEY (clinic_id) REFERENCES adc_clinic(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "clinic_id"
+        ],
+        "target": "adc_clinic",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_visit",
+        "name": "adc_visit_dentist_id_65507aa7_fk_adc_dentist_id",
+        "kind": "f",
+        "definition": "FOREIGN KEY (dentist_id) REFERENCES adc_dentist(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "dentist_id"
+        ],
+        "target": "adc_dentist",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_visit",
+        "name": "adc_visit_availability_slot_id_14162f1f_fk_adc_avail",
+        "kind": "f",
+        "definition": "FOREIGN KEY (availability_slot_id) REFERENCES adc_availability_slot(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "availability_slot_id"
+        ],
+        "target": "adc_availability_slot",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      }
+    ],
+    "column_details": {
+      "adc_patient": [
+        {
+          "table": "adc_patient",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_patient",
+          "column": "patient_no",
+          "type": "character varying(40)",
+          "null": false
+        }
+      ],
+      "adc_visit": [
+        {
+          "table": "adc_visit",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_visit",
+          "column": "patient_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_visit",
+          "column": "replaces_visit_id",
+          "type": "bigint",
+          "null": true
+        },
+        {
+          "table": "adc_visit",
+          "column": "visit_no",
+          "type": "character varying(40)",
+          "null": false
+        },
+        {
+          "table": "adc_visit",
+          "column": "status",
+          "type": "character varying(24)",
+          "null": false
+        },
+        {
+          "table": "adc_visit",
+          "column": "clinic_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_visit",
+          "column": "dentist_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_visit",
+          "column": "availability_slot_id",
+          "type": "bigint",
+          "null": false
+        }
+      ],
+      "adc_portal_booking_receipt": [
+        {
+          "table": "adc_portal_booking_receipt",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_portal_booking_receipt",
+          "column": "visit_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_portal_booking_receipt",
+          "column": "nonce",
+          "type": "uuid",
+          "null": false
+        }
+      ],
+      "adc_clinical_encounter": [
+        {
+          "table": "adc_clinical_encounter",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_clinical_encounter",
+          "column": "visit_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_clinical_encounter",
+          "column": "opened_at",
+          "type": "timestamp with time zone",
+          "null": false
+        }
+      ],
+      "adc_clinical_draft": [
+        {
+          "table": "adc_clinical_draft",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_clinical_draft",
+          "column": "encounter_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_clinical_draft",
+          "column": "base_record_id",
+          "type": "bigint",
+          "null": true
+        }
+      ],
+      "adc_clinical_record_version": [
+        {
+          "table": "adc_clinical_record_version",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_clinical_record_version",
+          "column": "encounter_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_clinical_record_version",
+          "column": "previous_id",
+          "type": "bigint",
+          "null": true
+        },
+        {
+          "table": "adc_clinical_record_version",
+          "column": "revision",
+          "type": "integer",
+          "null": false
+        }
+      ],
+      "adc_clinic": [
+        {
+          "table": "adc_clinic",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_clinic",
+          "column": "clinic_code",
+          "type": "character varying(24)",
+          "null": false
+        },
+        {
+          "table": "adc_clinic",
+          "column": "name",
+          "type": "character varying(120)",
+          "null": false
+        }
+      ],
+      "adc_dentist": [
+        {
+          "table": "adc_dentist",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_dentist",
+          "column": "employee_no",
+          "type": "character varying(24)",
+          "null": false
+        },
+        {
+          "table": "adc_dentist",
+          "column": "name",
+          "type": "character varying(80)",
+          "null": false
+        }
+      ],
+      "adc_availability_slot": [
+        {
+          "table": "adc_availability_slot",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_availability_slot",
+          "column": "starts_at",
+          "type": "timestamp with time zone",
+          "null": false
+        },
+        {
+          "table": "adc_availability_slot",
+          "column": "ends_at",
+          "type": "timestamp with time zone",
+          "null": false
+        }
+      ]
+    },
+    "primary_keys": [
+      {
+        "table": "adc_patient",
+        "name": "adc_patient_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_visit",
+        "name": "adc_visit_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_portal_booking_receipt",
+        "name": "adc_portal_booking_receipt_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_clinical_encounter",
+        "name": "adc_clinical_encounter_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_clinical_draft",
+        "name": "adc_clinical_draft_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_clinical_record_version",
+        "name": "adc_clinical_record_version_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_clinic",
+        "name": "adc_clinic_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_dentist",
+        "name": "adc_dentist_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_availability_slot",
+        "name": "adc_availability_slot_pkey",
+        "columns": [
+          "id"
+        ]
+      }
+    ]
+  },
+  "9": {
+    "number": "4-6",
+    "title": "图 4-6　检查申请、报告版本、发布与患者提醒的物理关系",
+    "tables": {
+      "adc_clinical_record_version": [
+        "id",
+        "revision"
+      ],
+      "adc_examination_order": [
+        "id",
+        "source_record_id",
+        "active_release_id",
+        "number"
+      ],
+      "adc_examination_report": [
+        "id",
+        "order_id",
+        "number",
+        "correction_reason"
+      ],
+      "adc_examination_event": [
+        "id",
+        "order_id",
+        "report_id",
+        "action",
+        "operation_id"
+      ],
+      "adc_examination_followup": [
+        "id",
+        "release_id",
+        "instruction_id",
+        "kind",
+        "operation_id"
+      ],
+      "adc_examination_notice": [
+        "id",
+        "event_id",
+        "read_at"
+      ]
+    },
+    "foreign_keys": [
+      {
+        "table": "adc_examination_order",
+        "name": "adc_examination_orde_source_record_id_c8af5439_fk_adc_clini"
+      },
+      {
+        "table": "adc_examination_order",
+        "name": "adc_examination_orde_active_release_id_ddb3ce2f_fk_adc_exami"
+      },
+      {
+        "table": "adc_examination_report",
+        "name": "adc_examination_repo_order_id_2b1ccdda_fk_adc_exami"
+      },
+      {
+        "table": "adc_examination_event",
+        "name": "adc_examination_even_order_id_442b5efd_fk_adc_exami"
+      },
+      {
+        "table": "adc_examination_event",
+        "name": "adc_examination_even_report_id_b7764eaf_fk_adc_exami"
+      },
+      {
+        "table": "adc_examination_followup",
+        "name": "adc_examination_foll_release_id_878942b1_fk_adc_exami"
+      },
+      {
+        "table": "adc_examination_notice",
+        "name": "adc_examination_noti_event_id_7d12e2a4_fk_adc_exami"
+      }
+    ],
+    "unique_keys": [
+      {
+        "table": "adc_examination_order",
+        "name": "adc_examination_order_number_key",
+        "columns": [
+          "number"
+        ]
+      },
+      {
+        "table": "adc_examination_report",
+        "name": "examination_report_version",
+        "columns": [
+          "order_id",
+          "number"
+        ]
+      },
+      {
+        "table": "adc_examination_event",
+        "name": "adc_examination_event_operation_id_key",
+        "columns": [
+          "operation_id"
+        ]
+      },
+      {
+        "table": "adc_examination_followup",
+        "name": "adc_examination_followup_operation_id_key",
+        "columns": [
+          "operation_id"
+        ]
+      },
+      {
+        "table": "adc_examination_notice",
+        "name": "adc_examination_notice_event_id_key",
+        "columns": [
+          "event_id"
+        ]
+      }
+    ],
+    "edge_details": [
+      {
+        "table": "adc_examination_order",
+        "name": "adc_examination_orde_source_record_id_c8af5439_fk_adc_clini",
+        "kind": "f",
+        "definition": "FOREIGN KEY (source_record_id) REFERENCES adc_clinical_record_version(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "source_record_id"
+        ],
+        "target": "adc_clinical_record_version",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_examination_order",
+        "name": "adc_examination_orde_active_release_id_ddb3ce2f_fk_adc_exami",
+        "kind": "f",
+        "definition": "FOREIGN KEY (active_release_id) REFERENCES adc_examination_event(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "active_release_id"
+        ],
+        "target": "adc_examination_event",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          true
+        ]
+      },
+      {
+        "table": "adc_examination_report",
+        "name": "adc_examination_repo_order_id_2b1ccdda_fk_adc_exami",
+        "kind": "f",
+        "definition": "FOREIGN KEY (order_id) REFERENCES adc_examination_order(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "order_id"
+        ],
+        "target": "adc_examination_order",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_examination_event",
+        "name": "adc_examination_even_order_id_442b5efd_fk_adc_exami",
+        "kind": "f",
+        "definition": "FOREIGN KEY (order_id) REFERENCES adc_examination_order(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "order_id"
+        ],
+        "target": "adc_examination_order",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_examination_event",
+        "name": "adc_examination_even_report_id_b7764eaf_fk_adc_exami",
+        "kind": "f",
+        "definition": "FOREIGN KEY (report_id) REFERENCES adc_examination_report(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "report_id"
+        ],
+        "target": "adc_examination_report",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          true
+        ]
+      },
+      {
+        "table": "adc_examination_followup",
+        "name": "adc_examination_foll_release_id_878942b1_fk_adc_exami",
+        "kind": "f",
+        "definition": "FOREIGN KEY (release_id) REFERENCES adc_examination_event(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "release_id"
+        ],
+        "target": "adc_examination_event",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_examination_notice",
+        "name": "adc_examination_noti_event_id_7d12e2a4_fk_adc_exami",
+        "kind": "f",
+        "definition": "FOREIGN KEY (event_id) REFERENCES adc_examination_event(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "event_id"
+        ],
+        "target": "adc_examination_event",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      }
+    ],
+    "column_details": {
+      "adc_clinical_record_version": [
+        {
+          "table": "adc_clinical_record_version",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_clinical_record_version",
+          "column": "revision",
+          "type": "integer",
+          "null": false
+        }
+      ],
+      "adc_examination_order": [
+        {
+          "table": "adc_examination_order",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_examination_order",
+          "column": "source_record_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_examination_order",
+          "column": "active_release_id",
+          "type": "bigint",
+          "null": true
+        },
+        {
+          "table": "adc_examination_order",
+          "column": "number",
+          "type": "character varying(35)",
+          "null": false
+        }
+      ],
+      "adc_examination_report": [
+        {
+          "table": "adc_examination_report",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_examination_report",
+          "column": "order_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_examination_report",
+          "column": "number",
+          "type": "integer",
+          "null": false
+        },
+        {
+          "table": "adc_examination_report",
+          "column": "correction_reason",
+          "type": "character varying(500)",
+          "null": false
+        }
+      ],
+      "adc_examination_event": [
+        {
+          "table": "adc_examination_event",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_examination_event",
+          "column": "order_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_examination_event",
+          "column": "report_id",
+          "type": "bigint",
+          "null": true
+        },
+        {
+          "table": "adc_examination_event",
+          "column": "action",
+          "type": "character varying(12)",
+          "null": false
+        },
+        {
+          "table": "adc_examination_event",
+          "column": "operation_id",
+          "type": "uuid",
+          "null": false
+        }
+      ],
+      "adc_examination_followup": [
+        {
+          "table": "adc_examination_followup",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_examination_followup",
+          "column": "release_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_examination_followup",
+          "column": "instruction_id",
+          "type": "bigint",
+          "null": true
+        },
+        {
+          "table": "adc_examination_followup",
+          "column": "kind",
+          "type": "character varying(8)",
+          "null": false
+        },
+        {
+          "table": "adc_examination_followup",
+          "column": "operation_id",
+          "type": "uuid",
+          "null": false
+        }
+      ],
+      "adc_examination_notice": [
+        {
+          "table": "adc_examination_notice",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_examination_notice",
+          "column": "event_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_examination_notice",
+          "column": "read_at",
+          "type": "timestamp with time zone",
+          "null": true
+        }
+      ]
+    },
+    "primary_keys": [
+      {
+        "table": "adc_clinical_record_version",
+        "name": "adc_clinical_record_version_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_examination_order",
+        "name": "adc_examination_order_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_examination_report",
+        "name": "adc_examination_report_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_examination_event",
+        "name": "adc_examination_event_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_examination_followup",
+        "name": "adc_examination_followup_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_examination_notice",
+        "name": "adc_examination_notice_pkey",
+        "columns": [
+          "id"
+        ]
+      }
+    ]
+  },
+  "e-reception": {
+    "number": "4-26",
+    "title": "图 4-26　电话接待、正式预约与出诊的物理关系",
+    "tables": {
+      "adc_availability_slot": [
+        "id",
+        "starts_at",
+        "ends_at"
+      ],
+      "adc_reception_communication": [
+        "id",
+        "case_id",
+        "sequence"
+      ],
+      "adc_visit": [
+        "id",
+        "availability_slot_id",
+        "patient_id",
+        "visit_no",
+        "status"
+      ],
+      "adc_reception_case": [
+        "id",
+        "visit_id",
+        "patient_id",
+        "state"
+      ],
+      "adc_patient": [
+        "id",
+        "patient_no"
+      ]
+    },
+    "foreign_keys": [
+      {
+        "table": "adc_reception_communication",
+        "name": "adc_reception_commun_case_id_15356ad0_fk_adc_recep"
+      },
+      {
+        "table": "adc_visit",
+        "name": "adc_visit_availability_slot_id_14162f1f_fk_adc_avail"
+      },
+      {
+        "table": "adc_visit",
+        "name": "adc_visit_patient_id_55b243d8_fk_adc_patient_id"
+      },
+      {
+        "table": "adc_reception_case",
+        "name": "adc_reception_case_visit_id_b4ba0acc_fk_adc_visit_id"
+      },
+      {
+        "table": "adc_reception_case",
+        "name": "adc_reception_case_patient_id_e7e68ea1_fk_adc_patient_id"
+      }
+    ],
+    "unique_keys": [
+      {
+        "table": "adc_reception_communication",
+        "name": "reception_history_sequence",
+        "columns": [
+          "case_id",
+          "sequence"
+        ]
+      },
+      {
+        "table": "adc_visit",
+        "name": "adc_visit_visit_no_key",
+        "columns": [
+          "visit_no"
+        ]
+      },
+      {
+        "table": "adc_reception_case",
+        "name": "adc_reception_case_visit_id_key",
+        "columns": [
+          "visit_id"
+        ]
+      },
+      {
+        "table": "adc_patient",
+        "name": "adc_patient_patient_no_key",
+        "columns": [
+          "patient_no"
+        ]
+      }
+    ],
+    "edge_details": [
+      {
+        "table": "adc_reception_communication",
+        "name": "adc_reception_commun_case_id_15356ad0_fk_adc_recep",
+        "kind": "f",
+        "definition": "FOREIGN KEY (case_id) REFERENCES adc_reception_case(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "case_id"
+        ],
+        "target": "adc_reception_case",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_visit",
+        "name": "adc_visit_availability_slot_id_14162f1f_fk_adc_avail",
+        "kind": "f",
+        "definition": "FOREIGN KEY (availability_slot_id) REFERENCES adc_availability_slot(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "availability_slot_id"
+        ],
+        "target": "adc_availability_slot",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_visit",
+        "name": "adc_visit_patient_id_55b243d8_fk_adc_patient_id",
+        "kind": "f",
+        "definition": "FOREIGN KEY (patient_id) REFERENCES adc_patient(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "patient_id"
+        ],
+        "target": "adc_patient",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_reception_case",
+        "name": "adc_reception_case_visit_id_b4ba0acc_fk_adc_visit_id",
+        "kind": "f",
+        "definition": "FOREIGN KEY (visit_id) REFERENCES adc_visit(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "visit_id"
+        ],
+        "target": "adc_visit",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          true
+        ]
+      },
+      {
+        "table": "adc_reception_case",
+        "name": "adc_reception_case_patient_id_e7e68ea1_fk_adc_patient_id",
+        "kind": "f",
+        "definition": "FOREIGN KEY (patient_id) REFERENCES adc_patient(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "patient_id"
+        ],
+        "target": "adc_patient",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          true
+        ]
+      }
+    ],
+    "column_details": {
+      "adc_availability_slot": [
+        {
+          "table": "adc_availability_slot",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_availability_slot",
+          "column": "starts_at",
+          "type": "timestamp with time zone",
+          "null": false
+        },
+        {
+          "table": "adc_availability_slot",
+          "column": "ends_at",
+          "type": "timestamp with time zone",
+          "null": false
+        }
+      ],
+      "adc_reception_communication": [
+        {
+          "table": "adc_reception_communication",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_reception_communication",
+          "column": "case_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_reception_communication",
+          "column": "sequence",
+          "type": "integer",
+          "null": false
+        }
+      ],
+      "adc_visit": [
+        {
+          "table": "adc_visit",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_visit",
+          "column": "availability_slot_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_visit",
+          "column": "patient_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_visit",
+          "column": "visit_no",
+          "type": "character varying(40)",
+          "null": false
+        },
+        {
+          "table": "adc_visit",
+          "column": "status",
+          "type": "character varying(24)",
+          "null": false
+        }
+      ],
+      "adc_reception_case": [
+        {
+          "table": "adc_reception_case",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_reception_case",
+          "column": "visit_id",
+          "type": "bigint",
+          "null": true
+        },
+        {
+          "table": "adc_reception_case",
+          "column": "patient_id",
+          "type": "bigint",
+          "null": true
+        },
+        {
+          "table": "adc_reception_case",
+          "column": "state",
+          "type": "character varying(12)",
+          "null": false
+        }
+      ],
+      "adc_patient": [
+        {
+          "table": "adc_patient",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_patient",
+          "column": "patient_no",
+          "type": "character varying(40)",
+          "null": false
+        }
+      ]
+    },
+    "primary_keys": [
+      {
+        "table": "adc_availability_slot",
+        "name": "adc_availability_slot_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_reception_communication",
+        "name": "adc_reception_communication_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_visit",
+        "name": "adc_visit_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_reception_case",
+        "name": "adc_reception_case_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_patient",
+        "name": "adc_patient_pkey",
+        "columns": [
+          "id"
+        ]
+      }
+    ]
+  },
+  "e-resource": {
+    "number": "4-27",
+    "title": "图 4-27　正式预约、候补邀约与诊疗资源占用",
+    "tables": {
+      "adc_visit": [
+        "id",
+        "visit_no",
+        "status"
+      ],
+      "adc_wait_offer": [
+        "id",
+        "visit_id",
+        "expires_at",
+        "state"
+      ],
+      "adc_resource_plan": [
+        "id",
+        "visit_id",
+        "offer_id",
+        "room_id",
+        "version",
+        "is_current"
+      ],
+      "adc_resource_claim": [
+        "id",
+        "plan_id",
+        "asset_id",
+        "starts_at",
+        "ends_at",
+        "active"
+      ],
+      "adc_treatment_room": [
+        "id",
+        "code"
+      ],
+      "adc_equipment_asset": [
+        "id",
+        "asset_code",
+        "state"
+      ]
+    },
+    "foreign_keys": [
+      {
+        "table": "adc_wait_offer",
+        "name": "adc_wait_offer_visit_id_7bdf85de_fk_adc_visit_id"
+      },
+      {
+        "table": "adc_resource_plan",
+        "name": "adc_resource_plan_visit_id_6ba019ea_fk_adc_visit_id"
+      },
+      {
+        "table": "adc_resource_plan",
+        "name": "adc_resource_plan_offer_id_854661e0_fk_adc_wait_offer_id"
+      },
+      {
+        "table": "adc_resource_plan",
+        "name": "adc_resource_plan_room_id_aef8a919_fk_adc_treatment_room_id"
+      },
+      {
+        "table": "adc_resource_claim",
+        "name": "adc_resource_claim_plan_id_7cf339be_fk_adc_resource_plan_id"
+      },
+      {
+        "table": "adc_resource_claim",
+        "name": "adc_resource_claim_asset_id_06d93d4c_fk_adc_equipment_asset_id"
+      }
+    ],
+    "unique_keys": [
+      {
+        "table": "adc_visit",
+        "name": "adc_visit_visit_no_key",
+        "columns": [
+          "visit_no"
+        ]
+      },
+      {
+        "table": "adc_wait_offer",
+        "name": "adc_wait_offer_visit_id_key",
+        "columns": [
+          "visit_id"
+        ]
+      },
+      {
+        "table": "adc_resource_claim",
+        "name": "resource_plan_asset_unique",
+        "columns": [
+          "plan_id",
+          "asset_id"
+        ]
+      },
+      {
+        "table": "adc_equipment_asset",
+        "name": "equipment_code_unique",
+        "columns": [
+          "asset_code"
+        ]
+      }
+    ],
+    "edge_details": [
+      {
+        "table": "adc_wait_offer",
+        "name": "adc_wait_offer_visit_id_7bdf85de_fk_adc_visit_id",
+        "kind": "f",
+        "definition": "FOREIGN KEY (visit_id) REFERENCES adc_visit(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "visit_id"
+        ],
+        "target": "adc_visit",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          true
+        ]
+      },
+      {
+        "table": "adc_resource_plan",
+        "name": "adc_resource_plan_visit_id_6ba019ea_fk_adc_visit_id",
+        "kind": "f",
+        "definition": "FOREIGN KEY (visit_id) REFERENCES adc_visit(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "visit_id"
+        ],
+        "target": "adc_visit",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          true
+        ]
+      },
+      {
+        "table": "adc_resource_plan",
+        "name": "adc_resource_plan_offer_id_854661e0_fk_adc_wait_offer_id",
+        "kind": "f",
+        "definition": "FOREIGN KEY (offer_id) REFERENCES adc_wait_offer(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "offer_id"
+        ],
+        "target": "adc_wait_offer",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          true
+        ]
+      },
+      {
+        "table": "adc_resource_plan",
+        "name": "adc_resource_plan_room_id_aef8a919_fk_adc_treatment_room_id",
+        "kind": "f",
+        "definition": "FOREIGN KEY (room_id) REFERENCES adc_treatment_room(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "room_id"
+        ],
+        "target": "adc_treatment_room",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_resource_claim",
+        "name": "adc_resource_claim_plan_id_7cf339be_fk_adc_resource_plan_id",
+        "kind": "f",
+        "definition": "FOREIGN KEY (plan_id) REFERENCES adc_resource_plan(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "plan_id"
+        ],
+        "target": "adc_resource_plan",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_resource_claim",
+        "name": "adc_resource_claim_asset_id_06d93d4c_fk_adc_equipment_asset_id",
+        "kind": "f",
+        "definition": "FOREIGN KEY (asset_id) REFERENCES adc_equipment_asset(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "asset_id"
+        ],
+        "target": "adc_equipment_asset",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      }
+    ],
+    "column_details": {
+      "adc_visit": [
+        {
+          "table": "adc_visit",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_visit",
+          "column": "visit_no",
+          "type": "character varying(40)",
+          "null": false
+        },
+        {
+          "table": "adc_visit",
+          "column": "status",
+          "type": "character varying(24)",
+          "null": false
+        }
+      ],
+      "adc_wait_offer": [
+        {
+          "table": "adc_wait_offer",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_wait_offer",
+          "column": "visit_id",
+          "type": "bigint",
+          "null": true
+        },
+        {
+          "table": "adc_wait_offer",
+          "column": "expires_at",
+          "type": "timestamp with time zone",
+          "null": false
+        },
+        {
+          "table": "adc_wait_offer",
+          "column": "state",
+          "type": "character varying(12)",
+          "null": false
+        }
+      ],
+      "adc_resource_plan": [
+        {
+          "table": "adc_resource_plan",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_resource_plan",
+          "column": "visit_id",
+          "type": "bigint",
+          "null": true
+        },
+        {
+          "table": "adc_resource_plan",
+          "column": "offer_id",
+          "type": "bigint",
+          "null": true
+        },
+        {
+          "table": "adc_resource_plan",
+          "column": "room_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_resource_plan",
+          "column": "version",
+          "type": "integer",
+          "null": false
+        },
+        {
+          "table": "adc_resource_plan",
+          "column": "is_current",
+          "type": "boolean",
+          "null": false
+        }
+      ],
+      "adc_resource_claim": [
+        {
+          "table": "adc_resource_claim",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_resource_claim",
+          "column": "plan_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_resource_claim",
+          "column": "asset_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_resource_claim",
+          "column": "starts_at",
+          "type": "timestamp with time zone",
+          "null": false
+        },
+        {
+          "table": "adc_resource_claim",
+          "column": "ends_at",
+          "type": "timestamp with time zone",
+          "null": false
+        },
+        {
+          "table": "adc_resource_claim",
+          "column": "active",
+          "type": "boolean",
+          "null": false
+        }
+      ],
+      "adc_treatment_room": [
+        {
+          "table": "adc_treatment_room",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_treatment_room",
+          "column": "code",
+          "type": "character varying(40)",
+          "null": false
+        }
+      ],
+      "adc_equipment_asset": [
+        {
+          "table": "adc_equipment_asset",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_equipment_asset",
+          "column": "asset_code",
+          "type": "character varying(40)",
+          "null": false
+        },
+        {
+          "table": "adc_equipment_asset",
+          "column": "state",
+          "type": "character varying(16)",
+          "null": false
+        }
+      ]
+    },
+    "primary_keys": [
+      {
+        "table": "adc_visit",
+        "name": "adc_visit_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_wait_offer",
+        "name": "adc_wait_offer_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_resource_plan",
+        "name": "adc_resource_plan_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_resource_claim",
+        "name": "adc_resource_claim_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_treatment_room",
+        "name": "adc_treatment_room_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_equipment_asset",
+        "name": "adc_equipment_asset_pkey",
+        "columns": [
+          "id"
+        ]
+      }
+    ]
+  },
+  "e-access": {
+    "number": "4-28",
+    "title": "图 4-28　本人与预约代办的关系表",
+    "tables": {
+      "adc_patient_access": [
+        "id",
+        "user_id",
+        "patient_id",
+        "is_active"
+      ],
+      "adc_user": [
+        "id",
+        "is_active"
+      ],
+      "adc_patient": [
+        "id",
+        "patient_no"
+      ],
+      "adc_workspace_context": [
+        "id",
+        "user_id",
+        "patient_grant_id",
+        "revision"
+      ],
+      "adc_patient_relationship": [
+        "id",
+        "patient_id",
+        "state"
+      ],
+      "adc_patient_appointment_grant": [
+        "id",
+        "relationship_id",
+        "valid_from",
+        "valid_until"
+      ]
+    },
+    "foreign_keys": [
+      {
+        "table": "adc_patient_access",
+        "name": "adc_patient_access_user_id_c24b5ae0_fk_adc_user_id"
+      },
+      {
+        "table": "adc_patient_access",
+        "name": "adc_patient_access_patient_id_d7799900_fk_adc_patient_id"
+      },
+      {
+        "table": "adc_workspace_context",
+        "name": "adc_workspace_context_user_id_88d56c99_fk_adc_user_id"
+      },
+      {
+        "table": "adc_workspace_context",
+        "name": "adc_workspace_contex_patient_grant_id_d1d100c8_fk_adc_patie"
+      },
+      {
+        "table": "adc_patient_relationship",
+        "name": "adc_patient_relationship_patient_id_4f0407f3_fk_adc_patient_id"
+      },
+      {
+        "table": "adc_patient_appointment_grant",
+        "name": "adc_patient_appointm_relationship_id_8e78bcef_fk_adc_patie"
+      }
+    ],
+    "unique_keys": [
+      {
+        "table": "adc_patient_access",
+        "name": "adc_patient_access_patient_id_key",
+        "columns": [
+          "patient_id"
+        ]
+      },
+      {
+        "table": "adc_patient_access",
+        "name": "adc_patient_access_user_id_key",
+        "columns": [
+          "user_id"
+        ]
+      },
+      {
+        "table": "adc_patient",
+        "name": "adc_patient_patient_no_key",
+        "columns": [
+          "patient_no"
+        ]
+      },
+      {
+        "table": "adc_patient_appointment_grant",
+        "name": "adc_patient_appointment_grant_relationship_id_key",
+        "columns": [
+          "relationship_id"
+        ]
+      }
+    ],
+    "edge_details": [
+      {
+        "table": "adc_patient_access",
+        "name": "adc_patient_access_user_id_c24b5ae0_fk_adc_user_id",
+        "kind": "f",
+        "definition": "FOREIGN KEY (user_id) REFERENCES adc_user(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "user_id"
+        ],
+        "target": "adc_user",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_patient_access",
+        "name": "adc_patient_access_patient_id_d7799900_fk_adc_patient_id",
+        "kind": "f",
+        "definition": "FOREIGN KEY (patient_id) REFERENCES adc_patient(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "patient_id"
+        ],
+        "target": "adc_patient",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_workspace_context",
+        "name": "adc_workspace_context_user_id_88d56c99_fk_adc_user_id",
+        "kind": "f",
+        "definition": "FOREIGN KEY (user_id) REFERENCES adc_user(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "user_id"
+        ],
+        "target": "adc_user",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_workspace_context",
+        "name": "adc_workspace_contex_patient_grant_id_d1d100c8_fk_adc_patie",
+        "kind": "f",
+        "definition": "FOREIGN KEY (patient_grant_id) REFERENCES adc_patient_appointment_grant(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "patient_grant_id"
+        ],
+        "target": "adc_patient_appointment_grant",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          true
+        ]
+      },
+      {
+        "table": "adc_patient_relationship",
+        "name": "adc_patient_relationship_patient_id_4f0407f3_fk_adc_patient_id",
+        "kind": "f",
+        "definition": "FOREIGN KEY (patient_id) REFERENCES adc_patient(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "patient_id"
+        ],
+        "target": "adc_patient",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_patient_appointment_grant",
+        "name": "adc_patient_appointm_relationship_id_8e78bcef_fk_adc_patie",
+        "kind": "f",
+        "definition": "FOREIGN KEY (relationship_id) REFERENCES adc_patient_relationship(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "relationship_id"
+        ],
+        "target": "adc_patient_relationship",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      }
+    ],
+    "column_details": {
+      "adc_patient_access": [
+        {
+          "table": "adc_patient_access",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_patient_access",
+          "column": "user_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_patient_access",
+          "column": "patient_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_patient_access",
+          "column": "is_active",
+          "type": "boolean",
+          "null": false
+        }
+      ],
+      "adc_user": [
+        {
+          "table": "adc_user",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_user",
+          "column": "is_active",
+          "type": "boolean",
+          "null": false
+        }
+      ],
+      "adc_patient": [
+        {
+          "table": "adc_patient",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_patient",
+          "column": "patient_no",
+          "type": "character varying(40)",
+          "null": false
+        }
+      ],
+      "adc_workspace_context": [
+        {
+          "table": "adc_workspace_context",
+          "column": "id",
+          "type": "uuid",
+          "null": false
+        },
+        {
+          "table": "adc_workspace_context",
+          "column": "user_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_workspace_context",
+          "column": "patient_grant_id",
+          "type": "bigint",
+          "null": true
+        },
+        {
+          "table": "adc_workspace_context",
+          "column": "revision",
+          "type": "integer",
+          "null": false
+        }
+      ],
+      "adc_patient_relationship": [
+        {
+          "table": "adc_patient_relationship",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_patient_relationship",
+          "column": "patient_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_patient_relationship",
+          "column": "state",
+          "type": "character varying(16)",
+          "null": false
+        }
+      ],
+      "adc_patient_appointment_grant": [
+        {
+          "table": "adc_patient_appointment_grant",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_patient_appointment_grant",
+          "column": "relationship_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_patient_appointment_grant",
+          "column": "valid_from",
+          "type": "timestamp with time zone",
+          "null": false
+        },
+        {
+          "table": "adc_patient_appointment_grant",
+          "column": "valid_until",
+          "type": "timestamp with time zone",
+          "null": false
+        }
+      ]
+    },
+    "primary_keys": [
+      {
+        "table": "adc_patient_access",
+        "name": "adc_patient_access_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_user",
+        "name": "adc_user_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_patient",
+        "name": "adc_patient_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_workspace_context",
+        "name": "adc_workspace_context_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_patient_relationship",
+        "name": "adc_patient_relationship_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_patient_appointment_grant",
+        "name": "adc_patient_appointment_grant_pkey",
+        "columns": [
+          "id"
+        ]
+      }
+    ]
+  },
+  "e-continuity": {
+    "number": "4-29",
+    "title": "图 4-29　确认检查、复诊指示、正式预约和跟进责任",
+    "tables": {
+      "adc_clinical_record_version": [
+        "id",
+        "revision"
+      ],
+      "adc_plan_step_version": [
+        "id",
+        "sequence"
+      ],
+      "adc_next_visit_instruction": [
+        "id",
+        "source_record_id",
+        "step_version_id",
+        "earliest_on",
+        "latest_on"
+      ],
+      "adc_plan_appointment": [
+        "id",
+        "instruction_id",
+        "visit_id",
+        "linked_at"
+      ],
+      "adc_clinical_recall": [
+        "id",
+        "instruction_id",
+        "state",
+        "followup_due_at"
+      ],
+      "adc_visit": [
+        "id",
+        "visit_no",
+        "status"
+      ]
+    },
+    "foreign_keys": [
+      {
+        "table": "adc_next_visit_instruction",
+        "name": "adc_next_visit_instr_source_record_id_37f395e4_fk_adc_clini"
+      },
+      {
+        "table": "adc_next_visit_instruction",
+        "name": "adc_next_visit_instr_step_version_id_ceae4ff4_fk_adc_plan_"
+      },
+      {
+        "table": "adc_plan_appointment",
+        "name": "adc_plan_appointment_instruction_id_f8bbb3a8_fk_adc_next_"
+      },
+      {
+        "table": "adc_plan_appointment",
+        "name": "adc_plan_appointment_visit_id_22de5a49_fk_adc_visit_id"
+      },
+      {
+        "table": "adc_clinical_recall",
+        "name": "adc_clinical_recall_instruction_id_cee3d747_fk_adc_next_"
+      }
+    ],
+    "unique_keys": [
+      {
+        "table": "adc_plan_appointment",
+        "name": "next_visit_link_unique",
+        "columns": [
+          "instruction_id",
+          "visit_id"
+        ]
+      },
+      {
+        "table": "adc_clinical_recall",
+        "name": "adc_clinical_recall_instruction_id_key",
+        "columns": [
+          "instruction_id"
+        ]
+      },
+      {
+        "table": "adc_visit",
+        "name": "adc_visit_visit_no_key",
+        "columns": [
+          "visit_no"
+        ]
+      }
+    ],
+    "edge_details": [
+      {
+        "table": "adc_next_visit_instruction",
+        "name": "adc_next_visit_instr_source_record_id_37f395e4_fk_adc_clini",
+        "kind": "f",
+        "definition": "FOREIGN KEY (source_record_id) REFERENCES adc_clinical_record_version(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "source_record_id"
+        ],
+        "target": "adc_clinical_record_version",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_next_visit_instruction",
+        "name": "adc_next_visit_instr_step_version_id_ceae4ff4_fk_adc_plan_",
+        "kind": "f",
+        "definition": "FOREIGN KEY (step_version_id) REFERENCES adc_plan_step_version(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "step_version_id"
+        ],
+        "target": "adc_plan_step_version",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          true
+        ]
+      },
+      {
+        "table": "adc_plan_appointment",
+        "name": "adc_plan_appointment_instruction_id_f8bbb3a8_fk_adc_next_",
+        "kind": "f",
+        "definition": "FOREIGN KEY (instruction_id) REFERENCES adc_next_visit_instruction(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "instruction_id"
+        ],
+        "target": "adc_next_visit_instruction",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_plan_appointment",
+        "name": "adc_plan_appointment_visit_id_22de5a49_fk_adc_visit_id",
+        "kind": "f",
+        "definition": "FOREIGN KEY (visit_id) REFERENCES adc_visit(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "visit_id"
+        ],
+        "target": "adc_visit",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_clinical_recall",
+        "name": "adc_clinical_recall_instruction_id_cee3d747_fk_adc_next_",
+        "kind": "f",
+        "definition": "FOREIGN KEY (instruction_id) REFERENCES adc_next_visit_instruction(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "instruction_id"
+        ],
+        "target": "adc_next_visit_instruction",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      }
+    ],
+    "column_details": {
+      "adc_clinical_record_version": [
+        {
+          "table": "adc_clinical_record_version",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_clinical_record_version",
+          "column": "revision",
+          "type": "integer",
+          "null": false
+        }
+      ],
+      "adc_plan_step_version": [
+        {
+          "table": "adc_plan_step_version",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_plan_step_version",
+          "column": "sequence",
+          "type": "smallint",
+          "null": false
+        }
+      ],
+      "adc_next_visit_instruction": [
+        {
+          "table": "adc_next_visit_instruction",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_next_visit_instruction",
+          "column": "source_record_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_next_visit_instruction",
+          "column": "step_version_id",
+          "type": "bigint",
+          "null": true
+        },
+        {
+          "table": "adc_next_visit_instruction",
+          "column": "earliest_on",
+          "type": "date",
+          "null": false
+        },
+        {
+          "table": "adc_next_visit_instruction",
+          "column": "latest_on",
+          "type": "date",
+          "null": false
+        }
+      ],
+      "adc_plan_appointment": [
+        {
+          "table": "adc_plan_appointment",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_plan_appointment",
+          "column": "instruction_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_plan_appointment",
+          "column": "visit_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_plan_appointment",
+          "column": "linked_at",
+          "type": "timestamp with time zone",
+          "null": false
+        }
+      ],
+      "adc_clinical_recall": [
+        {
+          "table": "adc_clinical_recall",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_clinical_recall",
+          "column": "instruction_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_clinical_recall",
+          "column": "state",
+          "type": "character varying(16)",
+          "null": false
+        },
+        {
+          "table": "adc_clinical_recall",
+          "column": "followup_due_at",
+          "type": "timestamp with time zone",
+          "null": false
+        }
+      ],
+      "adc_visit": [
+        {
+          "table": "adc_visit",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_visit",
+          "column": "visit_no",
+          "type": "character varying(40)",
+          "null": false
+        },
+        {
+          "table": "adc_visit",
+          "column": "status",
+          "type": "character varying(24)",
+          "null": false
+        }
+      ]
+    },
+    "primary_keys": [
+      {
+        "table": "adc_clinical_record_version",
+        "name": "adc_clinical_record_version_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_plan_step_version",
+        "name": "adc_plan_step_version_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_next_visit_instruction",
+        "name": "adc_next_visit_instruction_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_plan_appointment",
+        "name": "adc_plan_appointment_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_clinical_recall",
+        "name": "adc_clinical_recall_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_visit",
+        "name": "adc_visit_pkey",
+        "columns": [
+          "id"
+        ]
+      }
+    ]
+  },
+  "e-finance": {
+    "number": "4-30",
+    "title": "图 4-30　就诊账单、发布版本、收退款及对账凭据",
+    "tables": {
+      "adc_visit": [
+        "id",
+        "visit_no"
+      ],
+      "adc_visit_record_version": [
+        "id",
+        "visit_id",
+        "revision_no",
+        "published_at"
+      ],
+      "adc_invoice": [
+        "id",
+        "visit_id",
+        "current_record_version_id",
+        "invoice_no"
+      ],
+      "adc_reconciliation_match": [
+        "id",
+        "evidence_id",
+        "state"
+      ],
+      "adc_cash_entry": [
+        "id",
+        "invoice_id",
+        "kind",
+        "state"
+      ],
+      "adc_cash_evidence": [
+        "id",
+        "cash_entry_id",
+        "version",
+        "state"
+      ]
+    },
+    "foreign_keys": [
+      {
+        "table": "adc_visit_record_version",
+        "name": "adc_visit_record_version_visit_id_04dceb5e_fk_adc_visit_id"
+      },
+      {
+        "table": "adc_invoice",
+        "name": "adc_invoice_visit_id_e82f7f85_fk_adc_visit_id"
+      },
+      {
+        "table": "adc_invoice",
+        "name": "adc_invoice_current_record_versi_f441c74e_fk_adc_visit"
+      },
+      {
+        "table": "adc_reconciliation_match",
+        "name": "adc_reconciliation_m_evidence_id_0b34e1f3_fk_adc_cash_"
+      },
+      {
+        "table": "adc_cash_entry",
+        "name": "adc_cash_entry_invoice_id_71163834_fk_adc_invoice_id"
+      },
+      {
+        "table": "adc_cash_evidence",
+        "name": "adc_cash_evidence_cash_entry_id_55e92d71_fk_adc_cash_entry_id"
+      },
+      {
+        "table": "adc_invoice",
+        "name": "invoice_same_visit_fk"
+      }
+    ],
+    "unique_keys": [
+      {
+        "table": "adc_visit",
+        "name": "adc_visit_visit_no_key",
+        "columns": [
+          "visit_no"
+        ]
+      },
+      {
+        "table": "adc_visit_record_version",
+        "name": "version_id_visit_unique",
+        "columns": [
+          "id",
+          "visit_id"
+        ]
+      },
+      {
+        "table": "adc_visit_record_version",
+        "name": "visit_revision_unique",
+        "columns": [
+          "visit_id",
+          "revision_no"
+        ]
+      },
+      {
+        "table": "adc_invoice",
+        "name": "adc_invoice_current_record_version_id_key",
+        "columns": [
+          "current_record_version_id"
+        ]
+      },
+      {
+        "table": "adc_invoice",
+        "name": "adc_invoice_invoice_no_key",
+        "columns": [
+          "invoice_no"
+        ]
+      },
+      {
+        "table": "adc_invoice",
+        "name": "adc_invoice_visit_id_key",
+        "columns": [
+          "visit_id"
+        ]
+      },
+      {
+        "table": "adc_cash_evidence",
+        "name": "cash_evidence_version_unique",
+        "columns": [
+          "cash_entry_id",
+          "version"
+        ]
+      }
+    ],
+    "edge_details": [
+      {
+        "table": "adc_visit_record_version",
+        "name": "adc_visit_record_version_visit_id_04dceb5e_fk_adc_visit_id",
+        "kind": "f",
+        "definition": "FOREIGN KEY (visit_id) REFERENCES adc_visit(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "visit_id"
+        ],
+        "target": "adc_visit",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_invoice",
+        "name": "adc_invoice_visit_id_e82f7f85_fk_adc_visit_id",
+        "kind": "f",
+        "definition": "FOREIGN KEY (visit_id) REFERENCES adc_visit(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "visit_id"
+        ],
+        "target": "adc_visit",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_invoice",
+        "name": "adc_invoice_current_record_versi_f441c74e_fk_adc_visit",
+        "kind": "f",
+        "definition": "FOREIGN KEY (current_record_version_id) REFERENCES adc_visit_record_version(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "current_record_version_id"
+        ],
+        "target": "adc_visit_record_version",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_reconciliation_match",
+        "name": "adc_reconciliation_m_evidence_id_0b34e1f3_fk_adc_cash_",
+        "kind": "f",
+        "definition": "FOREIGN KEY (evidence_id) REFERENCES adc_cash_evidence(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "evidence_id"
+        ],
+        "target": "adc_cash_evidence",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_cash_entry",
+        "name": "adc_cash_entry_invoice_id_71163834_fk_adc_invoice_id",
+        "kind": "f",
+        "definition": "FOREIGN KEY (invoice_id) REFERENCES adc_invoice(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "invoice_id"
+        ],
+        "target": "adc_invoice",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          true
+        ]
+      },
+      {
+        "table": "adc_cash_evidence",
+        "name": "adc_cash_evidence_cash_entry_id_55e92d71_fk_adc_cash_entry_id",
+        "kind": "f",
+        "definition": "FOREIGN KEY (cash_entry_id) REFERENCES adc_cash_entry(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "cash_entry_id"
+        ],
+        "target": "adc_cash_entry",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_invoice",
+        "name": "invoice_same_visit_fk",
+        "kind": "f",
+        "definition": "FOREIGN KEY (current_record_version_id, visit_id) REFERENCES adc_visit_record_version(id, visit_id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "current_record_version_id",
+          "visit_id"
+        ],
+        "target": "adc_visit_record_version",
+        "target_columns": [
+          "id",
+          "visit_id"
+        ],
+        "child_columns_nullable": [
+          false,
+          false
+        ]
+      }
+    ],
+    "column_details": {
+      "adc_visit": [
+        {
+          "table": "adc_visit",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_visit",
+          "column": "visit_no",
+          "type": "character varying(40)",
+          "null": false
+        }
+      ],
+      "adc_visit_record_version": [
+        {
+          "table": "adc_visit_record_version",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_visit_record_version",
+          "column": "visit_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_visit_record_version",
+          "column": "revision_no",
+          "type": "integer",
+          "null": false
+        },
+        {
+          "table": "adc_visit_record_version",
+          "column": "published_at",
+          "type": "timestamp with time zone",
+          "null": true
+        }
+      ],
+      "adc_invoice": [
+        {
+          "table": "adc_invoice",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_invoice",
+          "column": "visit_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_invoice",
+          "column": "current_record_version_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_invoice",
+          "column": "invoice_no",
+          "type": "character varying(40)",
+          "null": false
+        }
+      ],
+      "adc_reconciliation_match": [
+        {
+          "table": "adc_reconciliation_match",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_reconciliation_match",
+          "column": "evidence_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_reconciliation_match",
+          "column": "state",
+          "type": "character varying(12)",
+          "null": false
+        }
+      ],
+      "adc_cash_entry": [
+        {
+          "table": "adc_cash_entry",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_cash_entry",
+          "column": "invoice_id",
+          "type": "bigint",
+          "null": true
+        },
+        {
+          "table": "adc_cash_entry",
+          "column": "kind",
+          "type": "character varying(24)",
+          "null": false
+        },
+        {
+          "table": "adc_cash_entry",
+          "column": "state",
+          "type": "character varying(12)",
+          "null": false
+        }
+      ],
+      "adc_cash_evidence": [
+        {
+          "table": "adc_cash_evidence",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_cash_evidence",
+          "column": "cash_entry_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_cash_evidence",
+          "column": "version",
+          "type": "integer",
+          "null": false
+        },
+        {
+          "table": "adc_cash_evidence",
+          "column": "state",
+          "type": "character varying(12)",
+          "null": false
+        }
+      ]
+    },
+    "primary_keys": [
+      {
+        "table": "adc_visit",
+        "name": "adc_visit_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_visit_record_version",
+        "name": "adc_visit_record_version_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_invoice",
+        "name": "adc_invoice_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_reconciliation_match",
+        "name": "adc_reconciliation_match_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_cash_entry",
+        "name": "adc_cash_entry_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_cash_evidence",
+        "name": "adc_cash_evidence_pkey",
+        "columns": [
+          "id"
+        ]
+      }
+    ]
+  },
+  "e-advance": {
+    "number": "4-31",
+    "title": "图 4-31　预收、抵扣明细与撤销的物理关系",
+    "tables": {
+      "adc_cash_entry": [
+        "id",
+        "reversal_of_id",
+        "kind",
+        "amount"
+      ],
+      "adc_invoice": [
+        "id",
+        "invoice_no"
+      ],
+      "adc_advance_allocation": [
+        "id",
+        "receipt_id",
+        "state",
+        "total"
+      ],
+      "adc_advance_allocation_line": [
+        "id",
+        "invoice_id",
+        "allocation_id",
+        "record_version_id",
+        "amount"
+      ],
+      "adc_advance_allocation_reversal": [
+        "id",
+        "line_id",
+        "state"
+      ],
+      "adc_visit_record_version": [
+        "id",
+        "revision_no",
+        "published_at"
+      ]
+    },
+    "foreign_keys": [
+      {
+        "table": "adc_cash_entry",
+        "name": "adc_cash_entry_reversal_of_id_dd479024_fk_adc_cash_entry_id"
+      },
+      {
+        "table": "adc_advance_allocation",
+        "name": "adc_advance_allocation_receipt_id_d9fe4dc8_fk_adc_cash_entry_id"
+      },
+      {
+        "table": "adc_advance_allocation_line",
+        "name": "adc_advance_allocati_invoice_id_8a7a3981_fk_adc_invoi"
+      },
+      {
+        "table": "adc_advance_allocation_line",
+        "name": "adc_advance_allocati_allocation_id_4866f623_fk_adc_advan"
+      },
+      {
+        "table": "adc_advance_allocation_line",
+        "name": "adc_advance_allocati_record_version_id_c3b1de0a_fk_adc_visit"
+      },
+      {
+        "table": "adc_advance_allocation_reversal",
+        "name": "adc_advance_allocati_line_id_03d1c0a5_fk_adc_advan"
+      }
+    ],
+    "unique_keys": [
+      {
+        "table": "adc_invoice",
+        "name": "adc_invoice_invoice_no_key",
+        "columns": [
+          "invoice_no"
+        ]
+      },
+      {
+        "table": "adc_advance_allocation_line",
+        "name": "advance_alloc_once_per_bill",
+        "columns": [
+          "allocation_id",
+          "invoice_id"
+        ]
+      }
+    ],
+    "edge_details": [
+      {
+        "table": "adc_cash_entry",
+        "name": "adc_cash_entry_reversal_of_id_dd479024_fk_adc_cash_entry_id",
+        "kind": "f",
+        "definition": "FOREIGN KEY (reversal_of_id) REFERENCES adc_cash_entry(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "reversal_of_id"
+        ],
+        "target": "adc_cash_entry",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          true
+        ]
+      },
+      {
+        "table": "adc_advance_allocation",
+        "name": "adc_advance_allocation_receipt_id_d9fe4dc8_fk_adc_cash_entry_id",
+        "kind": "f",
+        "definition": "FOREIGN KEY (receipt_id) REFERENCES adc_cash_entry(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "receipt_id"
+        ],
+        "target": "adc_cash_entry",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_advance_allocation_line",
+        "name": "adc_advance_allocati_invoice_id_8a7a3981_fk_adc_invoi",
+        "kind": "f",
+        "definition": "FOREIGN KEY (invoice_id) REFERENCES adc_invoice(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "invoice_id"
+        ],
+        "target": "adc_invoice",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_advance_allocation_line",
+        "name": "adc_advance_allocati_allocation_id_4866f623_fk_adc_advan",
+        "kind": "f",
+        "definition": "FOREIGN KEY (allocation_id) REFERENCES adc_advance_allocation(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "allocation_id"
+        ],
+        "target": "adc_advance_allocation",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_advance_allocation_line",
+        "name": "adc_advance_allocati_record_version_id_c3b1de0a_fk_adc_visit",
+        "kind": "f",
+        "definition": "FOREIGN KEY (record_version_id) REFERENCES adc_visit_record_version(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "record_version_id"
+        ],
+        "target": "adc_visit_record_version",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_advance_allocation_reversal",
+        "name": "adc_advance_allocati_line_id_03d1c0a5_fk_adc_advan",
+        "kind": "f",
+        "definition": "FOREIGN KEY (line_id) REFERENCES adc_advance_allocation_line(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "line_id"
+        ],
+        "target": "adc_advance_allocation_line",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      }
+    ],
+    "column_details": {
+      "adc_cash_entry": [
+        {
+          "table": "adc_cash_entry",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_cash_entry",
+          "column": "reversal_of_id",
+          "type": "bigint",
+          "null": true
+        },
+        {
+          "table": "adc_cash_entry",
+          "column": "kind",
+          "type": "character varying(24)",
+          "null": false
+        },
+        {
+          "table": "adc_cash_entry",
+          "column": "amount",
+          "type": "numeric(16,2)",
+          "null": false
+        }
+      ],
+      "adc_invoice": [
+        {
+          "table": "adc_invoice",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_invoice",
+          "column": "invoice_no",
+          "type": "character varying(40)",
+          "null": false
+        }
+      ],
+      "adc_advance_allocation": [
+        {
+          "table": "adc_advance_allocation",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_advance_allocation",
+          "column": "receipt_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_advance_allocation",
+          "column": "state",
+          "type": "character varying(12)",
+          "null": false
+        },
+        {
+          "table": "adc_advance_allocation",
+          "column": "total",
+          "type": "numeric(16,2)",
+          "null": false
+        }
+      ],
+      "adc_advance_allocation_line": [
+        {
+          "table": "adc_advance_allocation_line",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_advance_allocation_line",
+          "column": "invoice_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_advance_allocation_line",
+          "column": "allocation_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_advance_allocation_line",
+          "column": "record_version_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_advance_allocation_line",
+          "column": "amount",
+          "type": "numeric(16,2)",
+          "null": false
+        }
+      ],
+      "adc_advance_allocation_reversal": [
+        {
+          "table": "adc_advance_allocation_reversal",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_advance_allocation_reversal",
+          "column": "line_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_advance_allocation_reversal",
+          "column": "state",
+          "type": "character varying(12)",
+          "null": false
+        }
+      ],
+      "adc_visit_record_version": [
+        {
+          "table": "adc_visit_record_version",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_visit_record_version",
+          "column": "revision_no",
+          "type": "integer",
+          "null": false
+        },
+        {
+          "table": "adc_visit_record_version",
+          "column": "published_at",
+          "type": "timestamp with time zone",
+          "null": true
+        }
+      ]
+    },
+    "primary_keys": [
+      {
+        "table": "adc_cash_entry",
+        "name": "adc_cash_entry_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_invoice",
+        "name": "adc_invoice_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_advance_allocation",
+        "name": "adc_advance_allocation_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_advance_allocation_line",
+        "name": "adc_advance_allocation_line_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_advance_allocation_reversal",
+        "name": "adc_advance_allocation_reversal_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_visit_record_version",
+        "name": "adc_visit_record_version_pkey",
+        "columns": [
+          "id"
+        ]
+      }
+    ]
+  },
+  "e-medication": {
+    "number": "4-32",
+    "title": "图 4-32　准确处方版本、独立审核及实际药费来源",
+    "tables": {
+      "adc_prescription_version": [
+        "id",
+        "prescription_id",
+        "number"
+      ],
+      "adc_prescription_decision": [
+        "id",
+        "version_id",
+        "action"
+      ],
+      "adc_pharmacy_quote_line": [
+        "id",
+        "quote_id",
+        "unit_price"
+      ],
+      "adc_pharmacy_quote": [
+        "id",
+        "approval_id"
+      ],
+      "adc_dispense_movement": [
+        "id",
+        "line_id",
+        "original_issue_id",
+        "kind"
+      ],
+      "adc_medication_charge": [
+        "id",
+        "through_movement_id",
+        "record_version_id",
+        "quote_line_id",
+        "line_amount"
+      ]
+    },
+    "foreign_keys": [
+      {
+        "table": "adc_prescription_decision",
+        "name": "adc_prescription_dec_version_id_15095758_fk_adc_presc"
+      },
+      {
+        "table": "adc_pharmacy_quote_line",
+        "name": "adc_pharmacy_quote_l_quote_id_451c7b38_fk_adc_pharm"
+      },
+      {
+        "table": "adc_pharmacy_quote",
+        "name": "adc_pharmacy_quote_approval_id_b988d1c9_fk_adc_presc"
+      },
+      {
+        "table": "adc_dispense_movement",
+        "name": "adc_dispense_movemen_line_id_821ea801_fk_adc_pharm"
+      },
+      {
+        "table": "adc_dispense_movement",
+        "name": "adc_dispense_movemen_original_issue_id_f02eec27_fk_adc_dispe"
+      },
+      {
+        "table": "adc_medication_charge",
+        "name": "adc_medication_charg_through_movement_id_ece1514e_fk_adc_dispe"
+      },
+      {
+        "table": "adc_medication_charge",
+        "name": "adc_medication_charg_quote_line_id_b759ef09_fk_adc_pharm"
+      }
+    ],
+    "unique_keys": [
+      {
+        "table": "adc_prescription_version",
+        "name": "rx_version_number_unique",
+        "columns": [
+          "prescription_id",
+          "number"
+        ]
+      },
+      {
+        "table": "adc_prescription_decision",
+        "name": "adc_prescription_decision_version_id_key",
+        "columns": [
+          "version_id"
+        ]
+      },
+      {
+        "table": "adc_pharmacy_quote",
+        "name": "adc_pharmacy_quote_approval_id_key",
+        "columns": [
+          "approval_id"
+        ]
+      },
+      {
+        "table": "adc_medication_charge",
+        "name": "medication_charge_item_unique",
+        "columns": [
+          "record_version_id",
+          "quote_line_id"
+        ]
+      }
+    ],
+    "edge_details": [
+      {
+        "table": "adc_prescription_decision",
+        "name": "adc_prescription_dec_version_id_15095758_fk_adc_presc",
+        "kind": "f",
+        "definition": "FOREIGN KEY (version_id) REFERENCES adc_prescription_version(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "version_id"
+        ],
+        "target": "adc_prescription_version",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_pharmacy_quote_line",
+        "name": "adc_pharmacy_quote_l_quote_id_451c7b38_fk_adc_pharm",
+        "kind": "f",
+        "definition": "FOREIGN KEY (quote_id) REFERENCES adc_pharmacy_quote(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "quote_id"
+        ],
+        "target": "adc_pharmacy_quote",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_pharmacy_quote",
+        "name": "adc_pharmacy_quote_approval_id_b988d1c9_fk_adc_presc",
+        "kind": "f",
+        "definition": "FOREIGN KEY (approval_id) REFERENCES adc_prescription_decision(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "approval_id"
+        ],
+        "target": "adc_prescription_decision",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_dispense_movement",
+        "name": "adc_dispense_movemen_line_id_821ea801_fk_adc_pharm",
+        "kind": "f",
+        "definition": "FOREIGN KEY (line_id) REFERENCES adc_pharmacy_quote_line(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "line_id"
+        ],
+        "target": "adc_pharmacy_quote_line",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_dispense_movement",
+        "name": "adc_dispense_movemen_original_issue_id_f02eec27_fk_adc_dispe",
+        "kind": "f",
+        "definition": "FOREIGN KEY (original_issue_id) REFERENCES adc_dispense_movement(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "original_issue_id"
+        ],
+        "target": "adc_dispense_movement",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          true
+        ]
+      },
+      {
+        "table": "adc_medication_charge",
+        "name": "adc_medication_charg_through_movement_id_ece1514e_fk_adc_dispe",
+        "kind": "f",
+        "definition": "FOREIGN KEY (through_movement_id) REFERENCES adc_dispense_movement(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "through_movement_id"
+        ],
+        "target": "adc_dispense_movement",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_medication_charge",
+        "name": "adc_medication_charg_quote_line_id_b759ef09_fk_adc_pharm",
+        "kind": "f",
+        "definition": "FOREIGN KEY (quote_line_id) REFERENCES adc_pharmacy_quote_line(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "quote_line_id"
+        ],
+        "target": "adc_pharmacy_quote_line",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      }
+    ],
+    "column_details": {
+      "adc_prescription_version": [
+        {
+          "table": "adc_prescription_version",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_prescription_version",
+          "column": "prescription_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_prescription_version",
+          "column": "number",
+          "type": "integer",
+          "null": false
+        }
+      ],
+      "adc_prescription_decision": [
+        {
+          "table": "adc_prescription_decision",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_prescription_decision",
+          "column": "version_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_prescription_decision",
+          "column": "action",
+          "type": "character varying(12)",
+          "null": false
+        }
+      ],
+      "adc_pharmacy_quote_line": [
+        {
+          "table": "adc_pharmacy_quote_line",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_pharmacy_quote_line",
+          "column": "quote_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_pharmacy_quote_line",
+          "column": "unit_price",
+          "type": "numeric(10,2)",
+          "null": false
+        }
+      ],
+      "adc_pharmacy_quote": [
+        {
+          "table": "adc_pharmacy_quote",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_pharmacy_quote",
+          "column": "approval_id",
+          "type": "bigint",
+          "null": false
+        }
+      ],
+      "adc_dispense_movement": [
+        {
+          "table": "adc_dispense_movement",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_dispense_movement",
+          "column": "line_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_dispense_movement",
+          "column": "original_issue_id",
+          "type": "bigint",
+          "null": true
+        },
+        {
+          "table": "adc_dispense_movement",
+          "column": "kind",
+          "type": "character varying(6)",
+          "null": false
+        }
+      ],
+      "adc_medication_charge": [
+        {
+          "table": "adc_medication_charge",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_medication_charge",
+          "column": "through_movement_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_medication_charge",
+          "column": "record_version_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_medication_charge",
+          "column": "quote_line_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_medication_charge",
+          "column": "line_amount",
+          "type": "numeric(16,2)",
+          "null": false
+        }
+      ]
+    },
+    "primary_keys": [
+      {
+        "table": "adc_prescription_version",
+        "name": "adc_prescription_version_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_prescription_decision",
+        "name": "adc_prescription_decision_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_pharmacy_quote_line",
+        "name": "adc_pharmacy_quote_line_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_pharmacy_quote",
+        "name": "adc_pharmacy_quote_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_dispense_movement",
+        "name": "adc_dispense_movement_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_medication_charge",
+        "name": "adc_medication_charge_pkey",
+        "columns": [
+          "id"
+        ]
+      }
+    ]
+  },
+  "e-nursing": {
+    "number": "4-33",
+    "title": "图 4-33　库存批次、实际发退药和护理执行的关系",
+    "tables": {
+      "adc_visit": [
+        "id",
+        "visit_no"
+      ],
+      "adc_stock_lot": [
+        "id",
+        "code",
+        "expires_on"
+      ],
+      "adc_nursing_execution": [
+        "id",
+        "visit_id",
+        "issue_id",
+        "duty_id",
+        "kind"
+      ],
+      "adc_stock_movement": [
+        "id",
+        "lot_id",
+        "execution_id",
+        "dispense_id",
+        "kind",
+        "quantity"
+      ],
+      "adc_dispense_movement": [
+        "id",
+        "original_issue_id",
+        "kind"
+      ]
+    },
+    "foreign_keys": [
+      {
+        "table": "adc_nursing_execution",
+        "name": "adc_nursing_execution_visit_id_92c10279_fk_adc_visit_id"
+      },
+      {
+        "table": "adc_nursing_execution",
+        "name": "adc_nursing_executio_issue_id_d478ff00_fk_adc_dispe"
+      },
+      {
+        "table": "adc_stock_movement",
+        "name": "adc_stock_movement_lot_id_507475e2_fk_adc_stock_lot_id"
+      },
+      {
+        "table": "adc_stock_movement",
+        "name": "adc_stock_movement_execution_id_7b1a11bb_fk_adc_nursi"
+      },
+      {
+        "table": "adc_stock_movement",
+        "name": "adc_stock_movement_dispense_id_b7b3f9ad_fk_adc_dispe"
+      },
+      {
+        "table": "adc_dispense_movement",
+        "name": "adc_dispense_movemen_original_issue_id_f02eec27_fk_adc_dispe"
+      }
+    ],
+    "unique_keys": [
+      {
+        "table": "adc_visit",
+        "name": "adc_visit_visit_no_key",
+        "columns": [
+          "visit_no"
+        ]
+      },
+      {
+        "table": "adc_stock_movement",
+        "name": "adc_stock_movement_dispense_id_key",
+        "columns": [
+          "dispense_id"
+        ]
+      },
+      {
+        "table": "adc_stock_movement",
+        "name": "adc_stock_movement_execution_id_key",
+        "columns": [
+          "execution_id"
+        ]
+      }
+    ],
+    "edge_details": [
+      {
+        "table": "adc_nursing_execution",
+        "name": "adc_nursing_execution_visit_id_92c10279_fk_adc_visit_id",
+        "kind": "f",
+        "definition": "FOREIGN KEY (visit_id) REFERENCES adc_visit(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "visit_id"
+        ],
+        "target": "adc_visit",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_nursing_execution",
+        "name": "adc_nursing_executio_issue_id_d478ff00_fk_adc_dispe",
+        "kind": "f",
+        "definition": "FOREIGN KEY (issue_id) REFERENCES adc_dispense_movement(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "issue_id"
+        ],
+        "target": "adc_dispense_movement",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          true
+        ]
+      },
+      {
+        "table": "adc_stock_movement",
+        "name": "adc_stock_movement_lot_id_507475e2_fk_adc_stock_lot_id",
+        "kind": "f",
+        "definition": "FOREIGN KEY (lot_id) REFERENCES adc_stock_lot(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "lot_id"
+        ],
+        "target": "adc_stock_lot",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_stock_movement",
+        "name": "adc_stock_movement_execution_id_7b1a11bb_fk_adc_nursi",
+        "kind": "f",
+        "definition": "FOREIGN KEY (execution_id) REFERENCES adc_nursing_execution(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "execution_id"
+        ],
+        "target": "adc_nursing_execution",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          true
+        ]
+      },
+      {
+        "table": "adc_stock_movement",
+        "name": "adc_stock_movement_dispense_id_b7b3f9ad_fk_adc_dispe",
+        "kind": "f",
+        "definition": "FOREIGN KEY (dispense_id) REFERENCES adc_dispense_movement(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "dispense_id"
+        ],
+        "target": "adc_dispense_movement",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          true
+        ]
+      },
+      {
+        "table": "adc_dispense_movement",
+        "name": "adc_dispense_movemen_original_issue_id_f02eec27_fk_adc_dispe",
+        "kind": "f",
+        "definition": "FOREIGN KEY (original_issue_id) REFERENCES adc_dispense_movement(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "original_issue_id"
+        ],
+        "target": "adc_dispense_movement",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          true
+        ]
+      }
+    ],
+    "column_details": {
+      "adc_visit": [
+        {
+          "table": "adc_visit",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_visit",
+          "column": "visit_no",
+          "type": "character varying(40)",
+          "null": false
+        }
+      ],
+      "adc_stock_lot": [
+        {
+          "table": "adc_stock_lot",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_stock_lot",
+          "column": "code",
+          "type": "character varying(60)",
+          "null": false
+        },
+        {
+          "table": "adc_stock_lot",
+          "column": "expires_on",
+          "type": "date",
+          "null": false
+        }
+      ],
+      "adc_nursing_execution": [
+        {
+          "table": "adc_nursing_execution",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_nursing_execution",
+          "column": "visit_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_nursing_execution",
+          "column": "issue_id",
+          "type": "bigint",
+          "null": true
+        },
+        {
+          "table": "adc_nursing_execution",
+          "column": "duty_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_nursing_execution",
+          "column": "kind",
+          "type": "character varying(10)",
+          "null": false
+        }
+      ],
+      "adc_stock_movement": [
+        {
+          "table": "adc_stock_movement",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_stock_movement",
+          "column": "lot_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_stock_movement",
+          "column": "execution_id",
+          "type": "bigint",
+          "null": true
+        },
+        {
+          "table": "adc_stock_movement",
+          "column": "dispense_id",
+          "type": "bigint",
+          "null": true
+        },
+        {
+          "table": "adc_stock_movement",
+          "column": "kind",
+          "type": "character varying(12)",
+          "null": false
+        },
+        {
+          "table": "adc_stock_movement",
+          "column": "quantity",
+          "type": "integer",
+          "null": false
+        }
+      ],
+      "adc_dispense_movement": [
+        {
+          "table": "adc_dispense_movement",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_dispense_movement",
+          "column": "original_issue_id",
+          "type": "bigint",
+          "null": true
+        },
+        {
+          "table": "adc_dispense_movement",
+          "column": "kind",
+          "type": "character varying(6)",
+          "null": false
+        }
+      ]
+    },
+    "primary_keys": [
+      {
+        "table": "adc_visit",
+        "name": "adc_visit_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_stock_lot",
+        "name": "adc_stock_lot_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_nursing_execution",
+        "name": "adc_nursing_execution_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_stock_movement",
+        "name": "adc_stock_movement_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_dispense_movement",
+        "name": "adc_dispense_movement_pkey",
+        "columns": [
+          "id"
+        ]
+      }
+    ]
+  },
+  "e-archive": {
+    "number": "4-34",
+    "title": "图 4-34　固定归档包、申请范围和受控副本的物理关系",
+    "tables": {
+      "adc_clinical_archive": [
+        "id",
+        "encounter_id"
+      ],
+      "adc_archive_submission": [
+        "id",
+        "archive_id",
+        "reviewed_by_id",
+        "state"
+      ],
+      "adc_archive_package": [
+        "id",
+        "archive_id",
+        "submission_id",
+        "previous_id",
+        "pdf_sha256",
+        "number",
+        "storage_key",
+        "storage_sha256",
+        "storage_size"
+      ],
+      "adc_record_copy_item": [
+        "id",
+        "package_id",
+        "request_id",
+        "visit_id",
+        "sections"
+      ],
+      "adc_record_copy_file": [
+        "id",
+        "request_id",
+        "sha256",
+        "storage_key",
+        "storage_sha256",
+        "storage_size"
+      ],
+      "adc_record_copy_request": [
+        "id",
+        "purpose",
+        "pickup_until"
+      ]
+    },
+    "foreign_keys": [
+      {
+        "table": "adc_archive_submission",
+        "name": "adc_archive_submissi_archive_id_dd8c0c1f_fk_adc_clini"
+      },
+      {
+        "table": "adc_archive_package",
+        "name": "adc_archive_package_archive_id_186909db_fk_adc_clini"
+      },
+      {
+        "table": "adc_archive_package",
+        "name": "adc_archive_package_submission_id_0c5bae56_fk_adc_archi"
+      },
+      {
+        "table": "adc_archive_package",
+        "name": "adc_archive_package_previous_id_47d16fe1_fk_adc_archi"
+      },
+      {
+        "table": "adc_record_copy_item",
+        "name": "adc_record_copy_item_package_id_b3bf7c85_fk_adc_archi"
+      },
+      {
+        "table": "adc_record_copy_item",
+        "name": "adc_record_copy_item_request_id_75187bc2_fk_adc_recor"
+      },
+      {
+        "table": "adc_record_copy_file",
+        "name": "adc_record_copy_file_request_id_41a3c580_fk_adc_recor"
+      }
+    ],
+    "unique_keys": [
+      {
+        "table": "adc_clinical_archive",
+        "name": "adc_clinical_archive_encounter_id_key",
+        "columns": [
+          "encounter_id"
+        ]
+      },
+      {
+        "table": "adc_archive_package",
+        "name": "adc_archive_package_previous_id_key",
+        "columns": [
+          "previous_id"
+        ]
+      },
+      {
+        "table": "adc_archive_package",
+        "name": "adc_archive_package_submission_id_key",
+        "columns": [
+          "submission_id"
+        ]
+      },
+      {
+        "table": "adc_archive_package",
+        "name": "archive_package_number",
+        "columns": [
+          "archive_id",
+          "number"
+        ]
+      },
+      {
+        "table": "adc_record_copy_item",
+        "name": "copy_one_visit_scope",
+        "columns": [
+          "request_id",
+          "visit_id"
+        ]
+      },
+      {
+        "table": "adc_record_copy_file",
+        "name": "adc_record_copy_file_request_id_key",
+        "columns": [
+          "request_id"
+        ]
+      }
+    ],
+    "edge_details": [
+      {
+        "table": "adc_archive_submission",
+        "name": "adc_archive_submissi_archive_id_dd8c0c1f_fk_adc_clini",
+        "kind": "f",
+        "definition": "FOREIGN KEY (archive_id) REFERENCES adc_clinical_archive(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "archive_id"
+        ],
+        "target": "adc_clinical_archive",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_archive_package",
+        "name": "adc_archive_package_archive_id_186909db_fk_adc_clini",
+        "kind": "f",
+        "definition": "FOREIGN KEY (archive_id) REFERENCES adc_clinical_archive(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "archive_id"
+        ],
+        "target": "adc_clinical_archive",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_archive_package",
+        "name": "adc_archive_package_submission_id_0c5bae56_fk_adc_archi",
+        "kind": "f",
+        "definition": "FOREIGN KEY (submission_id) REFERENCES adc_archive_submission(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "submission_id"
+        ],
+        "target": "adc_archive_submission",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_archive_package",
+        "name": "adc_archive_package_previous_id_47d16fe1_fk_adc_archi",
+        "kind": "f",
+        "definition": "FOREIGN KEY (previous_id) REFERENCES adc_archive_package(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "previous_id"
+        ],
+        "target": "adc_archive_package",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          true
+        ]
+      },
+      {
+        "table": "adc_record_copy_item",
+        "name": "adc_record_copy_item_package_id_b3bf7c85_fk_adc_archi",
+        "kind": "f",
+        "definition": "FOREIGN KEY (package_id) REFERENCES adc_archive_package(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "package_id"
+        ],
+        "target": "adc_archive_package",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          true
+        ]
+      },
+      {
+        "table": "adc_record_copy_item",
+        "name": "adc_record_copy_item_request_id_75187bc2_fk_adc_recor",
+        "kind": "f",
+        "definition": "FOREIGN KEY (request_id) REFERENCES adc_record_copy_request(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "request_id"
+        ],
+        "target": "adc_record_copy_request",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_record_copy_file",
+        "name": "adc_record_copy_file_request_id_41a3c580_fk_adc_recor",
+        "kind": "f",
+        "definition": "FOREIGN KEY (request_id) REFERENCES adc_record_copy_request(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "request_id"
+        ],
+        "target": "adc_record_copy_request",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      }
+    ],
+    "column_details": {
+      "adc_clinical_archive": [
+        {
+          "table": "adc_clinical_archive",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_clinical_archive",
+          "column": "encounter_id",
+          "type": "bigint",
+          "null": false
+        }
+      ],
+      "adc_archive_submission": [
+        {
+          "table": "adc_archive_submission",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_archive_submission",
+          "column": "archive_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_archive_submission",
+          "column": "reviewed_by_id",
+          "type": "bigint",
+          "null": true
+        },
+        {
+          "table": "adc_archive_submission",
+          "column": "state",
+          "type": "character varying(12)",
+          "null": false
+        }
+      ],
+      "adc_archive_package": [
+        {
+          "table": "adc_archive_package",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_archive_package",
+          "column": "archive_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_archive_package",
+          "column": "submission_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_archive_package",
+          "column": "previous_id",
+          "type": "bigint",
+          "null": true
+        },
+        {
+          "table": "adc_archive_package",
+          "column": "pdf_sha256",
+          "type": "character varying(64)",
+          "null": false
+        },
+        {
+          "table": "adc_archive_package",
+          "column": "number",
+          "type": "integer",
+          "null": false
+        },
+        {
+          "table": "adc_archive_package",
+          "column": "storage_key",
+          "type": "character varying(255)",
+          "null": false
+        },
+        {
+          "table": "adc_archive_package",
+          "column": "storage_sha256",
+          "type": "character varying(64)",
+          "null": false
+        },
+        {
+          "table": "adc_archive_package",
+          "column": "storage_size",
+          "type": "bigint",
+          "null": true
+        }
+      ],
+      "adc_record_copy_item": [
+        {
+          "table": "adc_record_copy_item",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_record_copy_item",
+          "column": "package_id",
+          "type": "bigint",
+          "null": true
+        },
+        {
+          "table": "adc_record_copy_item",
+          "column": "request_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_record_copy_item",
+          "column": "visit_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_record_copy_item",
+          "column": "sections",
+          "type": "jsonb",
+          "null": false
+        }
+      ],
+      "adc_record_copy_file": [
+        {
+          "table": "adc_record_copy_file",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_record_copy_file",
+          "column": "request_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_record_copy_file",
+          "column": "sha256",
+          "type": "character varying(64)",
+          "null": false
+        },
+        {
+          "table": "adc_record_copy_file",
+          "column": "storage_key",
+          "type": "character varying(255)",
+          "null": false
+        },
+        {
+          "table": "adc_record_copy_file",
+          "column": "storage_sha256",
+          "type": "character varying(64)",
+          "null": false
+        },
+        {
+          "table": "adc_record_copy_file",
+          "column": "storage_size",
+          "type": "bigint",
+          "null": true
+        }
+      ],
+      "adc_record_copy_request": [
+        {
+          "table": "adc_record_copy_request",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_record_copy_request",
+          "column": "purpose",
+          "type": "character varying(500)",
+          "null": false
+        },
+        {
+          "table": "adc_record_copy_request",
+          "column": "pickup_until",
+          "type": "timestamp with time zone",
+          "null": true
+        }
+      ]
+    },
+    "primary_keys": [
+      {
+        "table": "adc_clinical_archive",
+        "name": "adc_clinical_archive_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_archive_submission",
+        "name": "adc_archive_submission_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_archive_package",
+        "name": "adc_archive_package_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_record_copy_item",
+        "name": "adc_record_copy_item_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_record_copy_file",
+        "name": "adc_record_copy_file_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_record_copy_request",
+        "name": "adc_record_copy_request_pkey",
+        "columns": [
+          "id"
+        ]
+      }
+    ]
+  },
+  "e-management": {
+    "number": "4-35",
+    "title": "图 4-35　月度成本、设备事项、留存月报及分摊依据",
+    "tables": {
+      "adc_clinic": [
+        "id",
+        "clinic_code"
+      ],
+      "adc_cost_month": [
+        "id",
+        "clinic_id",
+        "year",
+        "month",
+        "coverage"
+      ],
+      "adc_equipment_event": [
+        "id",
+        "kind"
+      ],
+      "adc_monthly_cost": [
+        "id",
+        "equipment_event_id",
+        "period_id",
+        "replaces_id",
+        "amount",
+        "state"
+      ],
+      "adc_management_report": [
+        "id",
+        "period_id",
+        "sequence",
+        "digest"
+      ],
+      "adc_cost_allocation": [
+        "id",
+        "report_id",
+        "dentist_id",
+        "shift_minutes",
+        "direct_cost",
+        "shared_cost"
+      ]
+    },
+    "foreign_keys": [
+      {
+        "table": "adc_cost_month",
+        "name": "adc_cost_month_clinic_id_cba48857_fk_adc_clinic_id"
+      },
+      {
+        "table": "adc_monthly_cost",
+        "name": "adc_monthly_cost_equipment_event_id_97c0b3a3_fk_adc_equip"
+      },
+      {
+        "table": "adc_monthly_cost",
+        "name": "adc_monthly_cost_period_id_7f47c420_fk_adc_cost_month_id"
+      },
+      {
+        "table": "adc_monthly_cost",
+        "name": "adc_monthly_cost_replaces_id_6fed1645_fk_adc_monthly_cost_id"
+      },
+      {
+        "table": "adc_management_report",
+        "name": "adc_management_report_period_id_c6af5b17_fk_adc_cost_month_id"
+      },
+      {
+        "table": "adc_cost_allocation",
+        "name": "adc_cost_allocation_report_id_24e605be_fk_adc_manag"
+      }
+    ],
+    "unique_keys": [
+      {
+        "table": "adc_clinic",
+        "name": "adc_clinic_clinic_code_key",
+        "columns": [
+          "clinic_code"
+        ]
+      },
+      {
+        "table": "adc_management_report",
+        "name": "management_report_sequence",
+        "columns": [
+          "period_id",
+          "sequence"
+        ]
+      },
+      {
+        "table": "adc_cost_allocation",
+        "name": "report_dentist_allocation_unique",
+        "columns": [
+          "report_id",
+          "dentist_id"
+        ]
+      }
+    ],
+    "edge_details": [
+      {
+        "table": "adc_cost_month",
+        "name": "adc_cost_month_clinic_id_cba48857_fk_adc_clinic_id",
+        "kind": "f",
+        "definition": "FOREIGN KEY (clinic_id) REFERENCES adc_clinic(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "clinic_id"
+        ],
+        "target": "adc_clinic",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          true
+        ]
+      },
+      {
+        "table": "adc_monthly_cost",
+        "name": "adc_monthly_cost_equipment_event_id_97c0b3a3_fk_adc_equip",
+        "kind": "f",
+        "definition": "FOREIGN KEY (equipment_event_id) REFERENCES adc_equipment_event(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "equipment_event_id"
+        ],
+        "target": "adc_equipment_event",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          true
+        ]
+      },
+      {
+        "table": "adc_monthly_cost",
+        "name": "adc_monthly_cost_period_id_7f47c420_fk_adc_cost_month_id",
+        "kind": "f",
+        "definition": "FOREIGN KEY (period_id) REFERENCES adc_cost_month(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "period_id"
+        ],
+        "target": "adc_cost_month",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_monthly_cost",
+        "name": "adc_monthly_cost_replaces_id_6fed1645_fk_adc_monthly_cost_id",
+        "kind": "f",
+        "definition": "FOREIGN KEY (replaces_id) REFERENCES adc_monthly_cost(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "replaces_id"
+        ],
+        "target": "adc_monthly_cost",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          true
+        ]
+      },
+      {
+        "table": "adc_management_report",
+        "name": "adc_management_report_period_id_c6af5b17_fk_adc_cost_month_id",
+        "kind": "f",
+        "definition": "FOREIGN KEY (period_id) REFERENCES adc_cost_month(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "period_id"
+        ],
+        "target": "adc_cost_month",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_cost_allocation",
+        "name": "adc_cost_allocation_report_id_24e605be_fk_adc_manag",
+        "kind": "f",
+        "definition": "FOREIGN KEY (report_id) REFERENCES adc_management_report(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "report_id"
+        ],
+        "target": "adc_management_report",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      }
+    ],
+    "column_details": {
+      "adc_clinic": [
+        {
+          "table": "adc_clinic",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_clinic",
+          "column": "clinic_code",
+          "type": "character varying(24)",
+          "null": false
+        }
+      ],
+      "adc_cost_month": [
+        {
+          "table": "adc_cost_month",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_cost_month",
+          "column": "clinic_id",
+          "type": "bigint",
+          "null": true
+        },
+        {
+          "table": "adc_cost_month",
+          "column": "year",
+          "type": "smallint",
+          "null": false
+        },
+        {
+          "table": "adc_cost_month",
+          "column": "month",
+          "type": "smallint",
+          "null": false
+        },
+        {
+          "table": "adc_cost_month",
+          "column": "coverage",
+          "type": "jsonb",
+          "null": false
+        }
+      ],
+      "adc_equipment_event": [
+        {
+          "table": "adc_equipment_event",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_equipment_event",
+          "column": "kind",
+          "type": "character varying(16)",
+          "null": false
+        }
+      ],
+      "adc_monthly_cost": [
+        {
+          "table": "adc_monthly_cost",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_monthly_cost",
+          "column": "equipment_event_id",
+          "type": "bigint",
+          "null": true
+        },
+        {
+          "table": "adc_monthly_cost",
+          "column": "period_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_monthly_cost",
+          "column": "replaces_id",
+          "type": "bigint",
+          "null": true
+        },
+        {
+          "table": "adc_monthly_cost",
+          "column": "amount",
+          "type": "numeric(16,2)",
+          "null": false
+        },
+        {
+          "table": "adc_monthly_cost",
+          "column": "state",
+          "type": "character varying(12)",
+          "null": false
+        }
+      ],
+      "adc_management_report": [
+        {
+          "table": "adc_management_report",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_management_report",
+          "column": "period_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_management_report",
+          "column": "sequence",
+          "type": "integer",
+          "null": false
+        },
+        {
+          "table": "adc_management_report",
+          "column": "digest",
+          "type": "character varying(64)",
+          "null": false
+        }
+      ],
+      "adc_cost_allocation": [
+        {
+          "table": "adc_cost_allocation",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_cost_allocation",
+          "column": "report_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_cost_allocation",
+          "column": "dentist_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_cost_allocation",
+          "column": "shift_minutes",
+          "type": "integer",
+          "null": false
+        },
+        {
+          "table": "adc_cost_allocation",
+          "column": "direct_cost",
+          "type": "numeric(16,2)",
+          "null": false
+        },
+        {
+          "table": "adc_cost_allocation",
+          "column": "shared_cost",
+          "type": "numeric(16,2)",
+          "null": false
+        }
+      ]
+    },
+    "primary_keys": [
+      {
+        "table": "adc_clinic",
+        "name": "adc_clinic_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_cost_month",
+        "name": "adc_cost_month_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_equipment_event",
+        "name": "adc_equipment_event_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_monthly_cost",
+        "name": "adc_monthly_cost_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_management_report",
+        "name": "adc_management_report_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_cost_allocation",
+        "name": "adc_cost_allocation_pkey",
+        "columns": [
+          "id"
+        ]
+      }
+    ]
+  },
+  "e-module-activation": {
+    "number": "4-36",
+    "title": "图 4-36　门店业务能力启停与独立审批",
+    "tables": {
+      "adc_clinic": [
+        "id",
+        "clinic_code"
+      ],
+      "adc_user": [
+        "id",
+        "username"
+      ],
+      "adc_clinic_module_activation": [
+        "id",
+        "clinic_id",
+        "module_code",
+        "operating_mode",
+        "operating_revision",
+        "operation_id",
+        "requested_by_id",
+        "reviewed_by_id"
+      ],
+      "adc_clinic_module_activation_request": [
+        "id",
+        "clinic_id",
+        "module_code",
+        "operating_mode",
+        "based_on_revision",
+        "state",
+        "operation_id",
+        "review_operation_id",
+        "requested_by_id",
+        "reviewed_by_id"
+      ]
+    },
+    "foreign_keys": [
+      {
+        "table": "adc_clinic_module_activation",
+        "name": "adc_clinic_module_ac_clinic_id_4799fadf_fk_adc_clini"
+      },
+      {
+        "table": "adc_clinic_module_activation",
+        "name": "adc_clinic_module_ac_requested_by_id_930742c3_fk_adc_user_"
+      },
+      {
+        "table": "adc_clinic_module_activation",
+        "name": "adc_clinic_module_ac_reviewed_by_id_84df25ce_fk_adc_user_"
+      },
+      {
+        "table": "adc_clinic_module_activation_request",
+        "name": "adc_clinic_module_ac_clinic_id_0e38b391_fk_adc_clini"
+      },
+      {
+        "table": "adc_clinic_module_activation_request",
+        "name": "adc_clinic_module_ac_requested_by_id_8478609e_fk_adc_user_"
+      },
+      {
+        "table": "adc_clinic_module_activation_request",
+        "name": "adc_clinic_module_ac_reviewed_by_id_72c77ede_fk_adc_user_"
+      }
+    ],
+    "unique_keys": [
+      {
+        "table": "adc_clinic",
+        "name": "adc_clinic_clinic_code_key",
+        "columns": [
+          "clinic_code"
+        ]
+      },
+      {
+        "table": "adc_user",
+        "name": "adc_user_username_key",
+        "columns": [
+          "username"
+        ]
+      },
+      {
+        "table": "adc_clinic_module_activation",
+        "name": "adc_clinic_module_activation_operation_id_key",
+        "columns": [
+          "operation_id"
+        ]
+      },
+      {
+        "table": "adc_clinic_module_activation",
+        "name": "clinic_module_activation_key",
+        "columns": [
+          "clinic_id",
+          "module_code"
+        ]
+      },
+      {
+        "table": "adc_clinic_module_activation_request",
+        "name": "adc_clinic_module_activation_request_operation_id_key",
+        "columns": [
+          "operation_id"
+        ]
+      },
+      {
+        "table": "adc_clinic_module_activation_request",
+        "name": "adc_clinic_module_activation_request_review_operation_id_key",
+        "columns": [
+          "review_operation_id"
+        ]
+      }
+    ],
+    "edge_details": [
+      {
+        "table": "adc_clinic_module_activation",
+        "name": "adc_clinic_module_ac_clinic_id_4799fadf_fk_adc_clini",
+        "kind": "f",
+        "definition": "FOREIGN KEY (clinic_id) REFERENCES adc_clinic(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "clinic_id"
+        ],
+        "target": "adc_clinic",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_clinic_module_activation",
+        "name": "adc_clinic_module_ac_requested_by_id_930742c3_fk_adc_user_",
+        "kind": "f",
+        "definition": "FOREIGN KEY (requested_by_id) REFERENCES adc_user(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "requested_by_id"
+        ],
+        "target": "adc_user",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_clinic_module_activation",
+        "name": "adc_clinic_module_ac_reviewed_by_id_84df25ce_fk_adc_user_",
+        "kind": "f",
+        "definition": "FOREIGN KEY (reviewed_by_id) REFERENCES adc_user(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "reviewed_by_id"
+        ],
+        "target": "adc_user",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_clinic_module_activation_request",
+        "name": "adc_clinic_module_ac_clinic_id_0e38b391_fk_adc_clini",
+        "kind": "f",
+        "definition": "FOREIGN KEY (clinic_id) REFERENCES adc_clinic(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "clinic_id"
+        ],
+        "target": "adc_clinic",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_clinic_module_activation_request",
+        "name": "adc_clinic_module_ac_requested_by_id_8478609e_fk_adc_user_",
+        "kind": "f",
+        "definition": "FOREIGN KEY (requested_by_id) REFERENCES adc_user(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "requested_by_id"
+        ],
+        "target": "adc_user",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_clinic_module_activation_request",
+        "name": "adc_clinic_module_ac_reviewed_by_id_72c77ede_fk_adc_user_",
+        "kind": "f",
+        "definition": "FOREIGN KEY (reviewed_by_id) REFERENCES adc_user(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "reviewed_by_id"
+        ],
+        "target": "adc_user",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          true
+        ]
+      }
+    ],
+    "column_details": {
+      "adc_clinic": [
+        {
+          "table": "adc_clinic",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_clinic",
+          "column": "clinic_code",
+          "type": "character varying(24)",
+          "null": false
+        }
+      ],
+      "adc_user": [
+        {
+          "table": "adc_user",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_user",
+          "column": "username",
+          "type": "character varying(150)",
+          "null": false
+        }
+      ],
+      "adc_clinic_module_activation": [
+        {
+          "table": "adc_clinic_module_activation",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_clinic_module_activation",
+          "column": "clinic_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_clinic_module_activation",
+          "column": "module_code",
+          "type": "character varying(24)",
+          "null": false
+        },
+        {
+          "table": "adc_clinic_module_activation",
+          "column": "operating_mode",
+          "type": "character varying(12)",
+          "null": false
+        },
+        {
+          "table": "adc_clinic_module_activation",
+          "column": "operating_revision",
+          "type": "integer",
+          "null": false
+        },
+        {
+          "table": "adc_clinic_module_activation",
+          "column": "operation_id",
+          "type": "uuid",
+          "null": false
+        },
+        {
+          "table": "adc_clinic_module_activation",
+          "column": "requested_by_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_clinic_module_activation",
+          "column": "reviewed_by_id",
+          "type": "bigint",
+          "null": false
+        }
+      ],
+      "adc_clinic_module_activation_request": [
+        {
+          "table": "adc_clinic_module_activation_request",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_clinic_module_activation_request",
+          "column": "clinic_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_clinic_module_activation_request",
+          "column": "module_code",
+          "type": "character varying(24)",
+          "null": false
+        },
+        {
+          "table": "adc_clinic_module_activation_request",
+          "column": "operating_mode",
+          "type": "character varying(12)",
+          "null": false
+        },
+        {
+          "table": "adc_clinic_module_activation_request",
+          "column": "based_on_revision",
+          "type": "integer",
+          "null": false
+        },
+        {
+          "table": "adc_clinic_module_activation_request",
+          "column": "state",
+          "type": "character varying(10)",
+          "null": false
+        },
+        {
+          "table": "adc_clinic_module_activation_request",
+          "column": "operation_id",
+          "type": "uuid",
+          "null": false
+        },
+        {
+          "table": "adc_clinic_module_activation_request",
+          "column": "review_operation_id",
+          "type": "uuid",
+          "null": true
+        },
+        {
+          "table": "adc_clinic_module_activation_request",
+          "column": "requested_by_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_clinic_module_activation_request",
+          "column": "reviewed_by_id",
+          "type": "bigint",
+          "null": true
+        }
+      ]
+    },
+    "primary_keys": [
+      {
+        "table": "adc_clinic",
+        "name": "adc_clinic_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_user",
+        "name": "adc_user_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_clinic_module_activation",
+        "name": "adc_clinic_module_activation_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_clinic_module_activation_request",
+        "name": "adc_clinic_module_activation_request_pkey",
+        "columns": [
+          "id"
+        ]
+      }
+    ]
+  },
+  "e-mfa": {
+    "number": "4-37",
+    "title": "图 4-37　双因素认证凭证与恢复码",
+    "tables": {
+      "adc_user": [
+        "id",
+        "username",
+        "session_epoch"
+      ],
+      "adc_totp_credential": [
+        "id",
+        "user_id",
+        "encrypted_secret",
+        "is_active",
+        "last_used_step"
+      ],
+      "adc_mfa_recovery_code": [
+        "id",
+        "credential_id",
+        "salted_hash",
+        "used_at"
+      ]
+    },
+    "foreign_keys": [
+      {
+        "table": "adc_totp_credential",
+        "name": "adc_totp_credential_user_id_d8b305b6_fk_adc_user_id"
+      },
+      {
+        "table": "adc_mfa_recovery_code",
+        "name": "adc_mfa_recovery_cod_credential_id_51730089_fk_adc_totp_"
+      }
+    ],
+    "unique_keys": [
+      {
+        "table": "adc_user",
+        "name": "adc_user_username_key",
+        "columns": [
+          "username"
+        ]
+      },
+      {
+        "table": "adc_totp_credential",
+        "name": "adc_totp_credential_user_id_key",
+        "columns": [
+          "user_id"
+        ]
+      }
+    ],
+    "edge_details": [
+      {
+        "table": "adc_totp_credential",
+        "name": "adc_totp_credential_user_id_d8b305b6_fk_adc_user_id",
+        "kind": "f",
+        "definition": "FOREIGN KEY (user_id) REFERENCES adc_user(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "user_id"
+        ],
+        "target": "adc_user",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      },
+      {
+        "table": "adc_mfa_recovery_code",
+        "name": "adc_mfa_recovery_cod_credential_id_51730089_fk_adc_totp_",
+        "kind": "f",
+        "definition": "FOREIGN KEY (credential_id) REFERENCES adc_totp_credential(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "credential_id"
+        ],
+        "target": "adc_totp_credential",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      }
+    ],
+    "column_details": {
+      "adc_user": [
+        {
+          "table": "adc_user",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_user",
+          "column": "username",
+          "type": "character varying(150)",
+          "null": false
+        },
+        {
+          "table": "adc_user",
+          "column": "session_epoch",
+          "type": "integer",
+          "null": false
+        }
+      ],
+      "adc_totp_credential": [
+        {
+          "table": "adc_totp_credential",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_totp_credential",
+          "column": "user_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_totp_credential",
+          "column": "encrypted_secret",
+          "type": "character varying(128)",
+          "null": false
+        },
+        {
+          "table": "adc_totp_credential",
+          "column": "is_active",
+          "type": "boolean",
+          "null": false
+        },
+        {
+          "table": "adc_totp_credential",
+          "column": "last_used_step",
+          "type": "bigint",
+          "null": true
+        }
+      ],
+      "adc_mfa_recovery_code": [
+        {
+          "table": "adc_mfa_recovery_code",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_mfa_recovery_code",
+          "column": "credential_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_mfa_recovery_code",
+          "column": "salted_hash",
+          "type": "character varying(97)",
+          "null": false
+        },
+        {
+          "table": "adc_mfa_recovery_code",
+          "column": "used_at",
+          "type": "timestamp with time zone",
+          "null": true
+        }
+      ]
+    },
+    "primary_keys": [
+      {
+        "table": "adc_user",
+        "name": "adc_user_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_totp_credential",
+        "name": "adc_totp_credential_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_mfa_recovery_code",
+        "name": "adc_mfa_recovery_code_pkey",
+        "columns": [
+          "id"
+        ]
+      }
+    ]
+  },
+  "e-pdf-leases": {
+    "number": "4-38",
+    "title": "图 4-38　归档及病历副本的文件生成租约",
+    "tables": {
+      "adc_archive_submission": [
+        "id",
+        "state",
+        "attempts"
+      ],
+      "adc_record_copy_request": [
+        "id",
+        "state",
+        "attempts"
+      ],
+      "adc_pdf_job_lease": [
+        "id",
+        "token",
+        "lease_until",
+        "archive_submission_id",
+        "record_copy_request_id"
+      ]
+    },
+    "foreign_keys": [
+      {
+        "table": "adc_pdf_job_lease",
+        "name": "adc_pdf_job_lease_archive_submission_i_4a123aa9_fk_adc_archi"
+      },
+      {
+        "table": "adc_pdf_job_lease",
+        "name": "adc_pdf_job_lease_record_copy_request__46e3a80a_fk_adc_recor"
+      }
+    ],
+    "unique_keys": [
+      {
+        "table": "adc_pdf_job_lease",
+        "name": "adc_pdf_job_lease_archive_submission_id_key",
+        "columns": [
+          "archive_submission_id"
+        ]
+      },
+      {
+        "table": "adc_pdf_job_lease",
+        "name": "adc_pdf_job_lease_record_copy_request_id_key",
+        "columns": [
+          "record_copy_request_id"
+        ]
+      },
+      {
+        "table": "adc_pdf_job_lease",
+        "name": "adc_pdf_job_lease_token_key",
+        "columns": [
+          "token"
+        ]
+      }
+    ],
+    "edge_details": [
+      {
+        "table": "adc_pdf_job_lease",
+        "name": "adc_pdf_job_lease_archive_submission_i_4a123aa9_fk_adc_archi",
+        "kind": "f",
+        "definition": "FOREIGN KEY (archive_submission_id) REFERENCES adc_archive_submission(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "archive_submission_id"
+        ],
+        "target": "adc_archive_submission",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          true
+        ]
+      },
+      {
+        "table": "adc_pdf_job_lease",
+        "name": "adc_pdf_job_lease_record_copy_request__46e3a80a_fk_adc_recor",
+        "kind": "f",
+        "definition": "FOREIGN KEY (record_copy_request_id) REFERENCES adc_record_copy_request(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "record_copy_request_id"
+        ],
+        "target": "adc_record_copy_request",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          true
+        ]
+      }
+    ],
+    "column_details": {
+      "adc_archive_submission": [
+        {
+          "table": "adc_archive_submission",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_archive_submission",
+          "column": "state",
+          "type": "character varying(12)",
+          "null": false
+        },
+        {
+          "table": "adc_archive_submission",
+          "column": "attempts",
+          "type": "integer",
+          "null": false
+        }
+      ],
+      "adc_record_copy_request": [
+        {
+          "table": "adc_record_copy_request",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_record_copy_request",
+          "column": "state",
+          "type": "character varying(12)",
+          "null": false
+        },
+        {
+          "table": "adc_record_copy_request",
+          "column": "attempts",
+          "type": "integer",
+          "null": false
+        }
+      ],
+      "adc_pdf_job_lease": [
+        {
+          "table": "adc_pdf_job_lease",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_pdf_job_lease",
+          "column": "token",
+          "type": "uuid",
+          "null": false
+        },
+        {
+          "table": "adc_pdf_job_lease",
+          "column": "lease_until",
+          "type": "timestamp with time zone",
+          "null": false
+        },
+        {
+          "table": "adc_pdf_job_lease",
+          "column": "archive_submission_id",
+          "type": "bigint",
+          "null": true
+        },
+        {
+          "table": "adc_pdf_job_lease",
+          "column": "record_copy_request_id",
+          "type": "bigint",
+          "null": true
+        }
+      ]
+    },
+    "primary_keys": [
+      {
+        "table": "adc_archive_submission",
+        "name": "adc_archive_submission_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_record_copy_request",
+        "name": "adc_record_copy_request_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_pdf_job_lease",
+        "name": "adc_pdf_job_lease_pkey",
+        "columns": [
+          "id"
+        ]
+      }
+    ]
+  },
+  "e-stock-availability": {
+    "number": "4-39",
+    "title": "图 4-39　耗材目录与可用性记录",
+    "tables": {
+      "adc_stock_item": [
+        "id",
+        "clinic_id",
+        "code",
+        "name",
+        "unit"
+      ],
+      "adc_stock_item_availability": [
+        "id",
+        "item_id",
+        "is_active",
+        "revision"
+      ]
+    },
+    "foreign_keys": [
+      {
+        "table": "adc_stock_item_availability",
+        "name": "adc_stock_item_avail_item_id_326b7ef9_fk_adc_stock"
+      }
+    ],
+    "unique_keys": [
+      {
+        "table": "adc_stock_item",
+        "name": "stock_item_clinic_code_unique",
+        "columns": [
+          "clinic_id",
+          "code"
+        ]
+      },
+      {
+        "table": "adc_stock_item_availability",
+        "name": "adc_stock_item_availability_item_id_key",
+        "columns": [
+          "item_id"
+        ]
+      }
+    ],
+    "edge_details": [
+      {
+        "table": "adc_stock_item_availability",
+        "name": "adc_stock_item_avail_item_id_326b7ef9_fk_adc_stock",
+        "kind": "f",
+        "definition": "FOREIGN KEY (item_id) REFERENCES adc_stock_item(id) DEFERRABLE INITIALLY DEFERRED",
+        "columns": [
+          "item_id"
+        ],
+        "target": "adc_stock_item",
+        "target_columns": [
+          "id"
+        ],
+        "child_columns_nullable": [
+          false
+        ]
+      }
+    ],
+    "column_details": {
+      "adc_stock_item": [
+        {
+          "table": "adc_stock_item",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_stock_item",
+          "column": "clinic_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_stock_item",
+          "column": "code",
+          "type": "character varying(30)",
+          "null": false
+        },
+        {
+          "table": "adc_stock_item",
+          "column": "name",
+          "type": "character varying(100)",
+          "null": false
+        },
+        {
+          "table": "adc_stock_item",
+          "column": "unit",
+          "type": "character varying(16)",
+          "null": false
+        }
+      ],
+      "adc_stock_item_availability": [
+        {
+          "table": "adc_stock_item_availability",
+          "column": "id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_stock_item_availability",
+          "column": "item_id",
+          "type": "bigint",
+          "null": false
+        },
+        {
+          "table": "adc_stock_item_availability",
+          "column": "is_active",
+          "type": "boolean",
+          "null": false
+        },
+        {
+          "table": "adc_stock_item_availability",
+          "column": "revision",
+          "type": "integer",
+          "null": false
+        }
+      ]
+    },
+    "primary_keys": [
+      {
+        "table": "adc_stock_item",
+        "name": "adc_stock_item_pkey",
+        "columns": [
+          "id"
+        ]
+      },
+      {
+        "table": "adc_stock_item_availability",
+        "name": "adc_stock_item_availability_pkey",
+        "columns": [
+          "id"
+        ]
+      }
+    ]
+  }
+}
