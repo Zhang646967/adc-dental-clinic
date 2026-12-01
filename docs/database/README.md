@@ -1,5 +1,11 @@
 # 当前门诊数据库结构
 
+## 当前数据库结构基线
+
+当前仓库含 **112 份应用迁移**。面向正式报告的独立 PostgreSQL 17.8 实库快照记录了 **203 张 SQL 表、578 条外键**。报告收录 16 张物理 ER 图，其中 90 条外键逐列核对。[PostgreSQL 17.8 结构快照](../report-source/acceptance/astah/pg17.8-schema.json) · [物理 ER 关系清单](../report-source/acceptance/astah/er-views.json)
+
+## 历史结构观察 · `49c12740`
+
 运行版本 `49c12740` 在独立 PostgreSQL 17.11 数据库施用 `clinical.0024_examination_project_operating_mode` 后，按只读事务核对了 195 张 SQL 表、194 张 ORM 表、567 条物理外键和 181 项业务触发器。迁移日志共 114 条，其中 99 条属于应用，15 条属于 Django 框架。采集日期为 2026-11-28（UTC）。
 
 检查项目的 `operating_mode` 字段区分演练、门店启用和门店暂停状态。数据库约束限定三个取值。`operating_revision` 为非空、非负的大整数，门店启停后旧预览需要重新核对。两列位于既有项目表，原有服务、申请和报告外键继续沿用。[字段与约束](FIELD_CATALOG.md#adc_examination_project) · [检查与发布 ER](er_examination_release.svg) · [完整结构快照](schema_snapshot.json) · [正式门店开通](../../deployment/clinic/OPERATIONS.md#开通本店检查报告及复诊)
