@@ -1,11 +1,11 @@
 {
   "1": {
     "project": "门诊业务及岗位用例.asta",
-    "project_sha256": "559ed9e88b96760b1bfeb72fce54cd3e9a544e56345762408c8bebe0d3efad27",
-    "pdf_sha256": "9b54c7d7e91c1b5ab3ed317086a370201acdab09674a0d7354a392a1c26caf7f",
+    "project_sha256": "72481bb85e16a024aab7006b7c3e74be09db4a35a27f6854ec17ff9d1ffdc7c3",
+    "pdf_sha256": "65ca58d33059d364a6852065df6197f3ccb5d675cf372f9045a7774b4b4ef401",
     "kind": "business-use-case",
     "title": "门诊组织的患者业务用例",
-    "native_diagram": "图 2-1　门诊组织的患者业务用例",
+    "native_diagram": "门诊组织的患者业务用例",
     "goals": [
       {
         "actors": [
@@ -25,46 +25,128 @@
         ],
         "name": "获取病历副本"
       }
-    ]
+    ],
+    "planned_figure": "2-1",
+    "stage1_status": "审图候选"
+  },
+  "2": {
+    "project": "business.asta",
+    "project_sha256": "588a153a7cb1654ffbc698e5d9d81f92915158ce654d9668d3a202440653efd4",
+    "pdf_sha256": "027cbf3fe84b8118d51a0334cf1704f82709e138c2928a2e89ce51e1ebfeef85",
+    "kind": "business-sequence",
+    "title": "按预约办理到诊的改进业务序列",
+    "native_diagram": "按预约办理到诊（成功片段）",
+    "scope": "To-Be",
+    "planned_figure": "2-2",
+    "stage1_status": "审图候选"
+  },
+  "b-as-is": {
+    "project": "business.asta",
+    "project_sha256": "588a153a7cb1654ffbc698e5d9d81f92915158ce654d9668d3a202440653efd4",
+    "pdf_sha256": "0a7cb772ea5f5b62b9884c0a2145ed29c904edac68cf1b6676e62f5648ed7475",
+    "kind": "business-sequence",
+    "title": "案例所述的就诊服务序列（现状推演）",
+    "native_diagram": "案例所述的就诊服务（现状推演）",
+    "scope": "As-Is",
+    "planned_figure": "2-3",
+    "stage1_status": "审图候选"
+  },
+  "b-booking": {
+    "project": "business.asta",
+    "project_sha256": "588a153a7cb1654ffbc698e5d9d81f92915158ce654d9668d3a202440653efd4",
+    "pdf_sha256": "0ec067bfbe4242607c4c1356f411a339b9913acb078254b6ffa189bf6469c9d8",
+    "kind": "business-sequence",
+    "title": "电话接待与患者自助预约的改进业务序列",
+    "native_diagram": "电话接待与自助预约",
+    "scope": "To-Be",
+    "planned_figure": "2-4",
+    "stage1_status": "审图候选"
+  },
+  "b-waitlist": {
+    "project": "business.asta",
+    "project_sha256": "588a153a7cb1654ffbc698e5d9d81f92915158ce654d9668d3a202440653efd4",
+    "pdf_sha256": "3f921cc999da63e3942be3ddb036d87957ed4ec6e3ed75247024f77c76d7a84e",
+    "kind": "business-sequence",
+    "title": "候补、限时邀约与明确接受的改进业务序列",
+    "native_diagram": "候补邀约与患者答复",
+    "scope": "To-Be",
+    "planned_figure": "2-5",
+    "stage1_status": "审图候选"
+  },
+  "b-coordination": {
+    "project": "business.asta",
+    "project_sha256": "588a153a7cb1654ffbc698e5d9d81f92915158ce654d9668d3a202440653efd4",
+    "pdf_sha256": "e4550057e62e387b6ab14e92b3b293b0fc4bdd788e27c62e0ffbb1e9303a03d3",
+    "kind": "business-sequence",
+    "title": "出诊调整前的责任协调与独立复核",
+    "native_diagram": "出诊调整前的岗位协作",
+    "scope": "To-Be",
+    "planned_figure": "2-6",
+    "stage1_status": "审图候选"
+  },
+  "b-quarter": {
+    "project": "business.asta",
+    "project_sha256": "588a153a7cb1654ffbc698e5d9d81f92915158ce654d9668d3a202440653efd4",
+    "pdf_sha256": "669010a0ce92ad5b210848b7e3fa107b6708bcc84e084ee514f1abe2ff7d6ea8",
+    "kind": "business-sequence",
+    "title": "季度资料完整性核对及测算的改进业务序列",
+    "native_diagram": "季度成本与经营贡献核对",
+    "scope": "To-Be",
+    "planned_figure": "2-7",
+    "stage1_status": "审图候选"
+  },
+  "b-rx": {
+    "project": "business.asta",
+    "project_sha256": "588a153a7cb1654ffbc698e5d9d81f92915158ce654d9668d3a202440653efd4",
+    "pdf_sha256": "3788fff351485dde46b1d5d3402945a75f217260426ccf4019d406d9e1d42184",
+    "kind": "business-sequence",
+    "title": "门诊处方开具、独立审方与实际发退药",
+    "native_diagram": "处方开具、独立审方与实际发退药",
+    "scope": "To-Be",
+    "planned_figure": "2-8",
+    "stage1_status": "审图候选"
+  },
+  "b-advance": {
+    "project": "business.asta",
+    "project_sha256": "588a153a7cb1654ffbc698e5d9d81f92915158ce654d9668d3a202440653efd4",
+    "pdf_sha256": "0ad7defb8c6ebd773e440067a713bb6431b5b08e7949b702c817f56d598752bc",
+    "kind": "business-sequence",
+    "title": "预收抵扣申请与财务独立复核",
+    "native_diagram": "预收抵扣申请与独立复核",
+    "scope": "To-Be",
+    "planned_figure": "2-9",
+    "stage1_status": "审图候选"
+  },
+  "b-activation": {
+    "project": "business.asta",
+    "project_sha256": "588a153a7cb1654ffbc698e5d9d81f92915158ce654d9668d3a202440653efd4",
+    "pdf_sha256": "df78cca674df73af3344c467e33c2d1d46e17291b7840720fd66f109d8a97a1e",
+    "kind": "business-sequence",
+    "title": "门店能力启停的双人办理",
+    "native_diagram": "门店能力启停的双人审批",
+    "scope": "To-Be",
+    "planned_figure": "2-10",
+    "stage1_status": "审图候选"
+  },
+  "8": {
+    "project": "business.asta",
+    "project_sha256": "588a153a7cb1654ffbc698e5d9d81f92915158ce654d9668d3a202440653efd4",
+    "pdf_sha256": "cd126f5734d31bd765d7cbda0385e3c3cc5a651a2fe565d31eb13b4c60a9de64",
+    "kind": "business-sequence",
+    "title": "检查报告发布与本人复诊的改进业务序列",
+    "native_diagram": "检查报告发布与本人复诊",
+    "scope": "To-Be",
+    "planned_figure": "2-11",
+    "stage1_status": "审图候选"
   },
   "3": {
     "project": "门诊业务及岗位用例.asta",
-    "project_sha256": "559ed9e88b96760b1bfeb72fce54cd3e9a544e56345762408c8bebe0d3efad27",
-    "pdf_sha256": "8c3f00a8c1733c6e1aff83c4810da6d591b1e0fb82f45f34dd28059bbdc0a3e1",
+    "project_sha256": "72481bb85e16a024aab7006b7c3e74be09db4a35a27f6854ec17ff9d1ffdc7c3",
+    "pdf_sha256": "6780af7f6eac4420773c7229b4db84ff76d662499f9e4a760513c75dbc70d812",
     "kind": "system-use-case",
-    "title": "总体主线的系统用例",
-    "native_diagram": "图 3-1　三类系统执行者与本次验收用例",
+    "title": "全岗位系统用例概览",
+    "native_diagram": "全岗位系统用例概览",
     "goals": [
-      {
-        "actors": [
-          "患者"
-        ],
-        "name": "创建预约"
-      },
-      {
-        "actors": [
-          "患者"
-        ],
-        "name": "确认预约改期"
-      },
-      {
-        "actors": [
-          "患者"
-        ],
-        "name": "查阅检查报告"
-      },
-      {
-        "actors": [
-          "前台接待"
-        ],
-        "name": "查询本店预约"
-      },
-      {
-        "actors": [
-          "前台接待"
-        ],
-        "name": "核对就诊人档案"
-      },
       {
         "actors": [
           "前台接待"
@@ -75,29 +157,163 @@
         "actors": [
           "接诊医师"
         ],
-        "name": "记录临床检查"
+        "name": "确认检查版本"
       },
       {
         "actors": [
-          "接诊医师"
+          "审方药师"
         ],
-        "name": "制定治疗方案"
+        "name": "独立审核处方"
       },
       {
         "actors": [
-          "接诊医师"
+          "护理人员"
         ],
-        "name": "确认就诊结算"
+        "name": "登记护理执行"
+      },
+      {
+        "actors": [
+          "诊所店长"
+        ],
+        "name": "申请门店能力启停"
+      },
+      {
+        "actors": [
+          "连锁财务"
+        ],
+        "name": "独立审核收退款"
+      },
+      {
+        "actors": [
+          "总部运营"
+        ],
+        "name": "查阅门店经营指标"
+      },
+      {
+        "actors": [
+          "患者"
+        ],
+        "name": "创建预约"
+      },
+      {
+        "actors": [
+          "家庭预约代办人"
+        ],
+        "name": "办理受托预约"
+      },
+      {
+        "actors": [
+          "医疗代理人"
+        ],
+        "name": "核对受托治疗方案"
+      },
+      {
+        "actors": [
+          "独立复核店长"
+        ],
+        "name": "审批门店能力启停"
+      },
+      {
+        "actors": [
+          "独立复核财务"
+        ],
+        "name": "复核日结交接"
+      },
+      {
+        "actors": [
+          "独立审核医师"
+        ],
+        "name": "审核检查报告"
+      },
+      {
+        "actors": [
+          "技术管理员"
+        ],
+        "name": "登记基础目录"
       }
-    ]
+    ],
+    "case_references": [
+      {
+        "actor": "前台接待",
+        "goal": "登记实际到诊",
+        "case": "SU-06"
+      },
+      {
+        "actor": "接诊医师",
+        "goal": "确认检查版本",
+        "case": "SU-70"
+      },
+      {
+        "actor": "审方药师",
+        "goal": "独立审核处方",
+        "case": "SU-154"
+      },
+      {
+        "actor": "护理人员",
+        "goal": "登记护理执行",
+        "case": "SU-160"
+      },
+      {
+        "actor": "诊所店长",
+        "goal": "申请门店能力启停",
+        "case": "SU-166"
+      },
+      {
+        "actor": "连锁财务",
+        "goal": "独立审核收退款",
+        "case": "SU-45"
+      },
+      {
+        "actor": "总部运营",
+        "goal": "查阅门店经营指标",
+        "case": "SU-12"
+      },
+      {
+        "actor": "患者",
+        "goal": "创建预约",
+        "case": "SU-04"
+      },
+      {
+        "actor": "家庭预约代办人",
+        "goal": "办理受托预约",
+        "case": "SU-62"
+      },
+      {
+        "actor": "医疗代理人",
+        "goal": "核对受托治疗方案",
+        "case": "SU-128"
+      },
+      {
+        "actor": "独立复核店长",
+        "goal": "审批门店能力启停",
+        "case": "SU-166"
+      },
+      {
+        "actor": "独立复核财务",
+        "goal": "复核日结交接",
+        "case": "SU-49"
+      },
+      {
+        "actor": "独立审核医师",
+        "goal": "审核检查报告",
+        "case": "SU-149"
+      },
+      {
+        "actor": "技术管理员",
+        "goal": "登记基础目录",
+        "case": "SU-27"
+      }
+    ],
+    "planned_figure": "3-1",
+    "stage1_status": "审图候选"
   },
   "b-patient-use": {
     "project": "门诊业务及岗位用例.asta",
-    "project_sha256": "559ed9e88b96760b1bfeb72fce54cd3e9a544e56345762408c8bebe0d3efad27",
-    "pdf_sha256": "7f1e94eba0c1747aff345a287c5123f03a8cf78626f1f4826d5373db06d0671e",
+    "project_sha256": "72481bb85e16a024aab7006b7c3e74be09db4a35a27f6854ec17ff9d1ffdc7c3",
+    "pdf_sha256": "d624067ab1bf2ebabcec9aea51f1a1dd1a0c34a718244360a13c0155453d5e47",
     "kind": "system-use-case",
     "title": "预约与候补的系统用例",
-    "native_diagram": "图 3-2　预约与候补的系统用例",
+    "native_diagram": "预约与候补的系统用例",
     "goals": [
       {
         "actors": [
@@ -161,15 +377,17 @@
         ],
         "name": "发布候补邀约"
       }
-    ]
+    ],
+    "planned_figure": "3-2",
+    "stage1_status": "审图候选"
   },
   "b-coordination-use": {
     "project": "门诊业务及岗位用例.asta",
-    "project_sha256": "559ed9e88b96760b1bfeb72fce54cd3e9a544e56345762408c8bebe0d3efad27",
-    "pdf_sha256": "593ed8e501abad068c3664d0788225dd9fb06dadbbc897aaac3017658a7aa14e",
+    "project_sha256": "72481bb85e16a024aab7006b7c3e74be09db4a35a27f6854ec17ff9d1ffdc7c3",
+    "pdf_sha256": "e7fc25cdd927d9eea81f94d354d6876cdf925319c7ad1e86ba7d9bbc9a618bad",
     "kind": "system-use-case",
     "title": "出诊维护和协调责任的系统用例",
-    "native_diagram": "图 3-3　出诊维护和协调责任的系统用例",
+    "native_diagram": "出诊维护和协调责任的系统用例",
     "goals": [
       {
         "actors": [
@@ -220,15 +438,17 @@
         ],
         "name": "重新指派协调任务"
       }
-    ]
+    ],
+    "planned_figure": "3-3",
+    "stage1_status": "审图候选"
   },
   "b-ledger-use": {
     "project": "门诊业务及岗位用例.asta",
-    "project_sha256": "559ed9e88b96760b1bfeb72fce54cd3e9a544e56345762408c8bebe0d3efad27",
-    "pdf_sha256": "f043ff246d9920da94f5ca99a795c19da86e728db94739a6ef2cef33c7e08499",
+    "project_sha256": "72481bb85e16a024aab7006b7c3e74be09db4a35a27f6854ec17ff9d1ffdc7c3",
+    "pdf_sha256": "9310bc51a549a19ff04b47cd92d1bc7cadc72e15daf3ef6033de04b0b81aae85",
     "kind": "system-use-case",
     "title": "财务办理及总部经营查阅的系统用例",
-    "native_diagram": "图 3-4　财务办理及总部经营查阅的系统用例",
+    "native_diagram": "财务办理及总部经营查阅的系统用例",
     "goals": [
       {
         "actors": [
@@ -262,7 +482,7 @@
       },
       {
         "actors": [
-          "连锁财务"
+          "独立复核财务"
         ],
         "name": "复核日结交接"
       },
@@ -284,15 +504,17 @@
         ],
         "name": "比较月度经营报告"
       }
-    ]
+    ],
+    "planned_figure": "3-4",
+    "stage1_status": "审图候选"
   },
   "b-access-use": {
     "project": "门诊业务及岗位用例.asta",
-    "project_sha256": "559ed9e88b96760b1bfeb72fce54cd3e9a544e56345762408c8bebe0d3efad27",
-    "pdf_sha256": "184e29f1771269dfb3f046bc316b25bbfdfd3fb59e8a0cecc2dcc7399c8223bd",
+    "project_sha256": "72481bb85e16a024aab7006b7c3e74be09db4a35a27f6854ec17ff9d1ffdc7c3",
+    "pdf_sha256": "fa636eaf4b6b5a313bf2bbc3c6e474da410327be416701c36f6f770cf996576e",
     "kind": "system-use-case",
     "title": "工作身份与账号治理的系统用例",
-    "native_diagram": "图 3-5　工作身份与账号治理的系统用例",
+    "native_diagram": "工作身份与账号治理的系统用例",
     "goals": [
       {
         "actors": [
@@ -344,19 +566,21 @@
       },
       {
         "actors": [
-          "诊所店长"
+          "独立复核店长"
         ],
         "name": "审批门店能力启停"
       }
-    ]
+    ],
+    "planned_figure": "3-5",
+    "stage1_status": "审图候选"
   },
   "b-clinical-use": {
     "project": "门诊业务及岗位用例.asta",
-    "project_sha256": "559ed9e88b96760b1bfeb72fce54cd3e9a544e56345762408c8bebe0d3efad27",
-    "pdf_sha256": "aa8341eb344f09268582b61e5fbe28fb07a1524bd1b8677b2acfe14a7eefff31",
+    "project_sha256": "72481bb85e16a024aab7006b7c3e74be09db4a35a27f6854ec17ff9d1ffdc7c3",
+    "pdf_sha256": "6a7c1561ec288504be006569db8fc985518e4fe7bb02996eec5384b1033913e2",
     "kind": "system-use-case",
     "title": "临床接诊与检查报告的系统用例",
-    "native_diagram": "图 3-6　临床接诊与检查报告的系统用例",
+    "native_diagram": "临床接诊与检查报告的系统用例",
     "goals": [
       {
         "actors": [
@@ -424,15 +648,17 @@
         ],
         "name": "审核检查报告"
       }
-    ]
+    ],
+    "planned_figure": "3-6",
+    "stage1_status": "审图候选"
   },
   "b-medication-use": {
     "project": "门诊业务及岗位用例.asta",
-    "project_sha256": "559ed9e88b96760b1bfeb72fce54cd3e9a544e56345762408c8bebe0d3efad27",
-    "pdf_sha256": "38c643802fdc5af9d2754f00ba6e0e9dbaeebcc54f8b044643fa62c89b4dede8",
+    "project_sha256": "72481bb85e16a024aab7006b7c3e74be09db4a35a27f6854ec17ff9d1ffdc7c3",
+    "pdf_sha256": "bbd2322af765f7f7e1b6a685aa04beecf3d02c1a7d887ce4550d500213278de5",
     "kind": "system-use-case",
     "title": "门诊处方与护理执行的系统用例",
-    "native_diagram": "图 3-7　门诊处方与护理执行的系统用例",
+    "native_diagram": "门诊处方与护理执行的系统用例",
     "goals": [
       {
         "actors": [
@@ -466,31 +692,33 @@
       },
       {
         "actors": [
-          "临床护理"
+          "护理人员"
         ],
         "name": "登记护理执行"
       },
       {
         "actors": [
-          "临床护理"
+          "护理人员"
         ],
         "name": "记录护理异常"
       },
       {
         "actors": [
-          "临床护理"
+          "护理人员"
         ],
         "name": "登记实际用料"
       }
-    ]
+    ],
+    "planned_figure": "3-7",
+    "stage1_status": "审图候选"
   },
   "b-funds-use": {
     "project": "门诊业务及岗位用例.asta",
-    "project_sha256": "559ed9e88b96760b1bfeb72fce54cd3e9a544e56345762408c8bebe0d3efad27",
-    "pdf_sha256": "7920f6a36c70efbac9f8ca00ff671ed6c463315d43b0ab39e4a7008e349a9fc1",
+    "project_sha256": "72481bb85e16a024aab7006b7c3e74be09db4a35a27f6854ec17ff9d1ffdc7c3",
+    "pdf_sha256": "b19a124705cde0ef0f4875a3953aa38d65efc87a6b3e57146b533184a5385c47",
     "kind": "system-use-case",
     "title": "门诊结算与预收抵扣的系统用例",
-    "native_diagram": "图 3-8　门诊结算与预收抵扣的系统用例",
+    "native_diagram": "门诊结算与预收抵扣的系统用例",
     "goals": [
       {
         "actors": [
@@ -546,119 +774,352 @@
         ],
         "name": "复核账单退款"
       }
-    ]
+    ],
+    "planned_figure": "3-8",
+    "stage1_status": "审图候选"
+  },
+  "a-core-domain": {
+    "kind": "analysis-class",
+    "title": "核心域全景分析类图",
+    "native_diagram": "核心域全景分析类图",
+    "project": "structure-final.asta",
+    "project_sha256": "85b2bb241ac3516fae2292250ef0a2f106935577741c0dda102b06f8fd0e8b11",
+    "pdf_sha256": "226427c4a49e5cdf329c21ec0de482099624fca4bcefc1f55ed5166bbc3af45e",
+    "planned_figure": "4-1",
+    "stage1_status": "审图候选"
+  },
+  "4": {
+    "project": "structure-final.asta",
+    "project_sha256": "85b2bb241ac3516fae2292250ef0a2f106935577741c0dda102b06f8fd0e8b11",
+    "pdf_sha256": "d5f3ef2d99b917cd36a38d17c9a96c5480001779503f90efb196c723adecbe11",
+    "kind": "analysis-class",
+    "title": "患者、门诊、预约与检查记录的分析类图",
+    "native_diagram": "患者、门诊、预约与检查记录的分析类图",
+    "planned_figure": "4-2",
+    "stage1_status": "审图候选"
+  },
+  "5": {
+    "project": "analysis.asta",
+    "project_sha256": "f9314e2073b41955f98acd7ad4d1697504257c8e7748d76d2c2d3756e9446cf1",
+    "pdf_sha256": "a3085469dbe27bdf215460a630d66b3b1e53dbe0c834dc405afe037b2d65ec5e",
+    "kind": "analysis-sequence",
+    "title": "确认改期的分析序列",
+    "native_diagram": "确认预约改期",
+    "scope": "分析",
+    "planned_figure": "4-3",
+    "stage1_status": "审图候选"
+  },
+  "a-reschedule-classes": {
+    "project": "structure-final.asta",
+    "project_sha256": "85b2bb241ac3516fae2292250ef0a2f106935577741c0dda102b06f8fd0e8b11",
+    "pdf_sha256": "a7d1c6171652f33bea23c4209f8be7a6c49ea9af3b9581fbe366759d39dfc91a",
+    "kind": "analysis-class",
+    "title": "预约改期的职责与凭据",
+    "native_diagram": "预约改期的职责与凭据",
+    "planned_figure": "4-4",
+    "stage1_status": "审图候选"
+  },
+  "a-wait-result": {
+    "project": "analysis.asta",
+    "project_sha256": "f9314e2073b41955f98acd7ad4d1697504257c8e7748d76d2c2d3756e9446cf1",
+    "pdf_sha256": "c6d9f75e85b04e28c56045e9613ed940cbeaed506f0e2c5561555f2bcca770f7",
+    "kind": "analysis-sequence",
+    "title": "候补结果查询的分析序列",
+    "native_diagram": "查询候补结果",
+    "scope": "分析",
+    "planned_figure": "4-5",
+    "stage1_status": "审图候选"
+  },
+  "a-wait-classes": {
+    "project": "structure-final.asta",
+    "project_sha256": "85b2bb241ac3516fae2292250ef0a2f106935577741c0dda102b06f8fd0e8b11",
+    "pdf_sha256": "c8587fe2b0d8f5653af6e6daa3e811b7358e3db14b661ef5f995f5506d8ca927",
+    "kind": "analysis-class",
+    "title": "候补结果查阅的职责",
+    "native_diagram": "候补结果查阅的职责",
+    "planned_figure": "4-6",
+    "stage1_status": "审图候选"
+  },
+  "c-amendment-sequence": {
+    "project": "analysis.asta",
+    "project_sha256": "f9314e2073b41955f98acd7ad4d1697504257c8e7748d76d2c2d3756e9446cf1",
+    "pdf_sha256": "8930d9e645fba97f606a8d8740138db5178a411b7624b13f79866083781c8c0c",
+    "kind": "analysis-sequence",
+    "title": "归档后补正的分析序列图",
+    "native_diagram": "归档后补正及确认追加",
+    "scope": "分析",
+    "planned_figure": "4-7",
+    "stage1_status": "审图候选"
+  },
+  "c-amendment-classes": {
+    "project": "structure-final.asta",
+    "project_sha256": "85b2bb241ac3516fae2292250ef0a2f106935577741c0dda102b06f8fd0e8b11",
+    "pdf_sha256": "5d82f543598a8e05695130f798f648cca72d7d57d8fd7000009e6e3c6d933661",
+    "kind": "analysis-class",
+    "title": "归档补正与临床版本追加的职责",
+    "native_diagram": "归档补正与临床版本追加的职责",
+    "planned_figure": "4-8",
+    "stage1_status": "审图候选"
+  },
+  "a-record-confirm": {
+    "kind": "analysis-sequence",
+    "title": "记录并确认临床检查",
+    "native_diagram": "记录并确认临床检查",
+    "project": "analysis.asta",
+    "project_sha256": "f9314e2073b41955f98acd7ad4d1697504257c8e7748d76d2c2d3756e9446cf1",
+    "pdf_sha256": "d8dcee27a169205f6ce1b59cc81d99058d16ae28ff431b6fe5595538fe152fad",
+    "planned_figure": "4-9",
+    "stage1_status": "审图候选"
+  },
+  "a-review-record-classes": {
+    "kind": "analysis-class",
+    "title": "检查观察与确认版本的分析职责",
+    "native_diagram": "检查观察与确认版本的分析职责",
+    "project": "structure-final.asta",
+    "project_sha256": "85b2bb241ac3516fae2292250ef0a2f106935577741c0dda102b06f8fd0e8b11",
+    "pdf_sha256": "e952e4fdef726d07a8ef699675c2117ebd1705366ecd9c312a0b1238eb14c337",
+    "planned_figure": "4-10",
+    "stage1_status": "审图候选"
+  },
+  "a-prescription-dispense": {
+    "kind": "analysis-sequence",
+    "title": "独立审方与实际发药",
+    "native_diagram": "独立审方与实际发药",
+    "project": "analysis.asta",
+    "project_sha256": "f9314e2073b41955f98acd7ad4d1697504257c8e7748d76d2c2d3756e9446cf1",
+    "pdf_sha256": "4dccc92919db40c01d0456b4eb58d72d82e9408934b10939d3c92455bf3233cd",
+    "planned_figure": "4-11",
+    "stage1_status": "审图候选"
+  },
+  "a-review-dispense-classes": {
+    "kind": "analysis-class",
+    "title": "独立审方与实际发药的分析职责",
+    "native_diagram": "独立审方与实际发药的分析职责",
+    "project": "structure-final.asta",
+    "project_sha256": "85b2bb241ac3516fae2292250ef0a2f106935577741c0dda102b06f8fd0e8b11",
+    "pdf_sha256": "141bd7d817c42d53c9c5be8542192fd23a9b03358f931f17ca14bdd89f9b4272",
+    "planned_figure": "4-12",
+    "stage1_status": "审图候选"
+  },
+  "a-advance-review": {
+    "kind": "analysis-sequence",
+    "title": "登记预收抵扣与双人复核",
+    "native_diagram": "登记预收抵扣与双人复核",
+    "project": "analysis.asta",
+    "project_sha256": "f9314e2073b41955f98acd7ad4d1697504257c8e7748d76d2c2d3756e9446cf1",
+    "pdf_sha256": "f3170aa18d4857b9e861e6e955be8afa01e109731c9eefcfbf940e4aa158e711",
+    "planned_figure": "4-13",
+    "stage1_status": "审图候选"
+  },
+  "a-review-advance-classes": {
+    "kind": "analysis-class",
+    "title": "预收抵扣与独立复核的分析职责",
+    "native_diagram": "预收抵扣与独立复核的分析职责",
+    "project": "structure-final.asta",
+    "project_sha256": "85b2bb241ac3516fae2292250ef0a2f106935577741c0dda102b06f8fd0e8b11",
+    "pdf_sha256": "f4294cdb52bf62bd813a5f5b542b96509e17008ebf0dc571555b0c52e904774f",
+    "planned_figure": "4-14",
+    "stage1_status": "审图候选"
+  },
+  "a-report-followup": {
+    "kind": "analysis-sequence",
+    "title": "审核发布检查报告与预约复诊",
+    "native_diagram": "审核发布检查报告与预约复诊",
+    "project": "analysis.asta",
+    "project_sha256": "f9314e2073b41955f98acd7ad4d1697504257c8e7748d76d2c2d3756e9446cf1",
+    "pdf_sha256": "7b178d13de0a59dcf3705867157374ecb47436f59215b6829399bf4126205e00",
+    "planned_figure": "4-15",
+    "stage1_status": "审图候选"
+  },
+  "a-review-report-classes": {
+    "kind": "analysis-class",
+    "title": "检查报告发布与复诊的分析职责",
+    "native_diagram": "检查报告发布与复诊的分析职责",
+    "project": "structure-final.asta",
+    "project_sha256": "85b2bb241ac3516fae2292250ef0a2f106935577741c0dda102b06f8fd0e8b11",
+    "pdf_sha256": "4c52e2d99f87824b482b429506e1f38de94e08ab3701309b0d897c792e2ffa49",
+    "planned_figure": "4-16",
+    "stage1_status": "审图候选"
+  },
+  "c-plan-continuity": {
+    "project": "structure-final.asta",
+    "project_sha256": "85b2bb241ac3516fae2292250ef0a2f106935577741c0dda102b06f8fd0e8b11",
+    "pdf_sha256": "de907cf860c9e4145cbfe07003920e95a235df42ffb060382ea5878cdc5d9222",
+    "kind": "analysis-class",
+    "title": "治疗计划、实际处置与后续预约的分析类图",
+    "native_diagram": "治疗计划、实际处置与后续预约的分析类图",
+    "planned_figure": "4-17",
+    "stage1_status": "审图候选"
+  },
+  "a-notice-data": {
+    "project": "structure-final.asta",
+    "project_sha256": "85b2bb241ac3516fae2292250ef0a2f106935577741c0dda102b06f8fd0e8b11",
+    "pdf_sha256": "ec45be5a50552c2dc790dc92208fa9b5ac7ddc10df5e51c119e18addfead1922",
+    "kind": "analysis-class",
+    "title": "出诊协调、审计与站内通知的概念关联",
+    "native_diagram": "出诊协调、审计与站内通知的概念关联",
+    "planned_figure": "4-18",
+    "stage1_status": "审图候选"
   },
   "6": {
     "project": "门诊业务对象状态.asta",
-    "project_sha256": "871a327684879f0e084622608a8d4873dfaa658afdf6d7f4ea1ff691cd7fe0f6",
-    "pdf_sha256": "16d3e3e23f4a86dedb0c31c6809ec3f1155bfeefa450a1644df91812dae197f7",
+    "project_sha256": "929f36c208cd6e29870d4a19275a80b2d0e1f0613ddb44b138348194f0565d26",
+    "pdf_sha256": "8fa48282b25ee5b03eca3d7c1077f785e89500ee0fe657e885242179ccad2cb5",
     "kind": "state",
-    "title": "单条就诊记录的状态机",
-    "native_diagram": "就诊记录"
+    "title": "就诊预约的状态机",
+    "native_diagram": "就诊预约",
+    "planned_figure": "4-19",
+    "stage1_status": "审图候选"
   },
   "a-account-state": {
     "project": "门诊业务对象状态.asta",
-    "project_sha256": "871a327684879f0e084622608a8d4873dfaa658afdf6d7f4ea1ff691cd7fe0f6",
-    "pdf_sha256": "943d63016fd431545b5170831c87e4b03ef98f5b7fbf1cbd7ad4e86e41ef9aaf",
+    "project_sha256": "929f36c208cd6e29870d4a19275a80b2d0e1f0613ddb44b138348194f0565d26",
+    "pdf_sha256": "a0fadcebe777a0645a1695a00f17d83ec00ba190b9a88b2a4c4ba0e8ce908874",
     "kind": "state",
     "title": "账号访问状态及分阶段恢复",
-    "native_diagram": "员工账号"
+    "native_diagram": "系统账号",
+    "planned_figure": "4-20",
+    "stage1_status": "审图候选"
   },
   "a-exam-state": {
     "project": "门诊业务对象状态.asta",
-    "project_sha256": "871a327684879f0e084622608a8d4873dfaa658afdf6d7f4ea1ff691cd7fe0f6",
-    "pdf_sha256": "b96b6cf36798b25439141343e9f72860704b0520327efff17779d8c33a135251",
+    "project_sha256": "929f36c208cd6e29870d4a19275a80b2d0e1f0613ddb44b138348194f0565d26",
+    "pdf_sha256": "cfa92ba07cf64e98e6f7799de4ce2d7ed14829364fe0292fd218bea70f957a7b",
     "kind": "state",
     "title": "单份检查报告版本的审核、发布和撤回状态",
-    "native_diagram": "检查报告版本"
+    "native_diagram": "检查报告版本",
+    "planned_figure": "4-21",
+    "stage1_status": "审图候选"
   },
   "a-wait-state": {
     "project": "门诊业务对象状态.asta",
-    "project_sha256": "871a327684879f0e084622608a8d4873dfaa658afdf6d7f4ea1ff691cd7fe0f6",
-    "pdf_sha256": "337f4b4ceaa3e2af7d96987ad8d63b7545ebb7638d9e13e2ace559e7e2ef915b",
+    "project_sha256": "929f36c208cd6e29870d4a19275a80b2d0e1f0613ddb44b138348194f0565d26",
+    "pdf_sha256": "36f859150f7e15d43d46ab88fc0d73c9f75289fa1489bde01e09b4e72e3c79fd",
     "kind": "state",
     "title": "候补请求的状态机",
-    "native_diagram": "候补申请"
+    "native_diagram": "候补申请",
+    "planned_figure": "4-22",
+    "stage1_status": "审图候选"
   },
   "a-task-state": {
     "project": "门诊业务对象状态.asta",
-    "project_sha256": "871a327684879f0e084622608a8d4873dfaa658afdf6d7f4ea1ff691cd7fe0f6",
-    "pdf_sha256": "1538ce34352ba3829950c5ea858585266bcbe0b20a0edf47183b649f7bed58ba",
+    "project_sha256": "929f36c208cd6e29870d4a19275a80b2d0e1f0613ddb44b138348194f0565d26",
+    "pdf_sha256": "74e86be8bf31a18c74a35f6cd6d72f38a5eb57700e7cd9983128496c37ab2243",
     "kind": "state",
     "title": "出诊协调任务的状态机",
-    "native_diagram": "出诊协调任务"
+    "native_diagram": "出诊协调任务",
+    "planned_figure": "4-23",
+    "stage1_status": "审图候选"
   },
   "a-resource-state": {
     "project": "门诊业务对象状态.asta",
-    "project_sha256": "871a327684879f0e084622608a8d4873dfaa658afdf6d7f4ea1ff691cd7fe0f6",
-    "pdf_sha256": "9fb7e39b59e0685bd45495f1fba11b5fddfb339c3b11f3cd9a265d604708d081",
+    "project_sha256": "929f36c208cd6e29870d4a19275a80b2d0e1f0613ddb44b138348194f0565d26",
+    "pdf_sha256": "e81097e3d246d94231cddec82a3fc3cd8ae30fbfacd080a692c389027f27cef1",
     "kind": "state",
     "title": "资源协调事项的状态机",
-    "native_diagram": "资源协调事项"
+    "native_diagram": "资源协调事项",
+    "planned_figure": "4-24",
+    "stage1_status": "审图候选"
   },
   "a-improvement-state": {
     "project": "门诊业务对象状态.asta",
-    "project_sha256": "871a327684879f0e084622608a8d4873dfaa658afdf6d7f4ea1ff691cd7fe0f6",
-    "pdf_sha256": "a4a55fe0dd65ab0617363f6b88dc33ab75030678cbc35f11e7cc96d041dec905",
+    "project_sha256": "929f36c208cd6e29870d4a19275a80b2d0e1f0613ddb44b138348194f0565d26",
+    "pdf_sha256": "7dca677f6e5422e8054f28df51271ab8bb7ad72bf54a598816e726d079a7ebb9",
     "kind": "state",
     "title": "取消改进措施及独立复核的状态机",
-    "native_diagram": "预约取消改进措施"
+    "native_diagram": "预约取消改进措施",
+    "planned_figure": "4-25",
+    "stage1_status": "审图候选"
   },
   "a-recall-state": {
     "project": "门诊业务对象状态.asta",
-    "project_sha256": "871a327684879f0e084622608a8d4873dfaa658afdf6d7f4ea1ff691cd7fe0f6",
-    "pdf_sha256": "5349d16e838f4c9d3f40b332ceaf675fb76574bfb6e83948250b950a64e70085",
+    "project_sha256": "929f36c208cd6e29870d4a19275a80b2d0e1f0613ddb44b138348194f0565d26",
+    "pdf_sha256": "12f217a4dfa514934143f3785c51c0c122754f86f09aced86737f99b96917b2e",
     "kind": "state",
     "title": "复诊责任状态及实际完成依据",
-    "native_diagram": "复诊跟进责任"
+    "native_diagram": "复诊跟进责任",
+    "planned_figure": "4-26",
+    "stage1_status": "审图候选"
   },
   "a-qr-state": {
     "project": "门诊业务对象状态.asta",
-    "project_sha256": "871a327684879f0e084622608a8d4873dfaa658afdf6d7f4ea1ff691cd7fe0f6",
-    "pdf_sha256": "a9a3636222c5240a76ef3f10a273e28936e5c3c4ac7bb1d0a3927dff6fdf3249",
+    "project_sha256": "929f36c208cd6e29870d4a19275a80b2d0e1f0613ddb44b138348194f0565d26",
+    "pdf_sha256": "ebbe0acddaee0f3491d8d688fc06fbc470b64b9debcc6e3ef7920f498b576ca3",
     "kind": "state",
     "title": "网站扫码票据及领取状态",
-    "native_diagram": "网站扫码票据"
+    "native_diagram": "网站扫码票据",
+    "planned_figure": "4-27",
+    "stage1_status": "审图候选"
   },
   "a-reception-state": {
     "project": "门诊业务对象状态.asta",
-    "project_sha256": "871a327684879f0e084622608a8d4873dfaa658afdf6d7f4ea1ff691cd7fe0f6",
-    "pdf_sha256": "3fd959b00eba11dc9318bcde8dbc88d7dbec56b36a24656293b1a4d304ada571",
+    "project_sha256": "929f36c208cd6e29870d4a19275a80b2d0e1f0613ddb44b138348194f0565d26",
+    "pdf_sha256": "937c0a3ab32888eccdc3409de83ed8d997fa6e38ebedd150b5f30d841874ea48",
     "kind": "state",
     "title": "电话接待的状态与成约条件",
-    "native_diagram": "电话接待单"
+    "native_diagram": "电话接待单",
+    "planned_figure": "4-28",
+    "stage1_status": "审图候选"
   },
   "c-record-state": {
     "project": "门诊业务对象状态.asta",
-    "project_sha256": "871a327684879f0e084622608a8d4873dfaa658afdf6d7f4ea1ff691cd7fe0f6",
-    "pdf_sha256": "497cc192559ad5254156cdb0453696b196007134f0c2f5df1d8a318fe92c3536",
+    "project_sha256": "929f36c208cd6e29870d4a19275a80b2d0e1f0613ddb44b138348194f0565d26",
+    "pdf_sha256": "bbcc3c8ebcecd8ee474f0678cc1f9d23e04f1c120a68b4934d449fafc66176d5",
     "kind": "state",
     "title": "一次接诊的检查版本状态机",
-    "native_diagram": "临床检查记录"
+    "native_diagram": "检查记录",
+    "planned_figure": "4-29",
+    "stage1_status": "审图候选"
   },
   "c-lab-cycle": {
     "project": "门诊业务对象状态.asta",
-    "project_sha256": "871a327684879f0e084622608a8d4873dfaa658afdf6d7f4ea1ff691cd7fe0f6",
-    "pdf_sha256": "eae127d2d57a4f8321f859654e1132ec073f26b51ef72b95441c2fe1bba612da",
+    "project_sha256": "929f36c208cd6e29870d4a19275a80b2d0e1f0613ddb44b138348194f0565d26",
+    "pdf_sha256": "a6b5cf2079dad180c772e140fa21957699980ee00a5481471f853a891a694d4a",
     "kind": "state",
     "title": "加工请求送返和临床验收状态机",
-    "native_diagram": "加工请求"
+    "native_diagram": "加工请求",
+    "planned_figure": "4-30",
+    "stage1_status": "审图候选"
   },
   "c-consent-state": {
     "project": "门诊业务对象状态.asta",
-    "project_sha256": "871a327684879f0e084622608a8d4873dfaa658afdf6d7f4ea1ff691cd7fe0f6",
-    "pdf_sha256": "0dac315b32e2c94002b09f26c7a83fb0c8df0eef1b48e1b9922ef06d5689fe1b",
+    "project_sha256": "929f36c208cd6e29870d4a19275a80b2d0e1f0613ddb44b138348194f0565d26",
+    "pdf_sha256": "207c1712495a20956afa29b89a7734bfe83961cc9418c3afbaeb4b339064e7b4",
     "kind": "state",
     "title": "一份医疗告知版本的决定状态机",
-    "native_diagram": "医疗告知版本"
+    "native_diagram": "医疗告知版本",
+    "planned_figure": "4-31",
+    "stage1_status": "审图候选"
   },
   "c-copy-state": {
     "project": "门诊业务对象状态.asta",
-    "project_sha256": "871a327684879f0e084622608a8d4873dfaa658afdf6d7f4ea1ff691cd7fe0f6",
-    "pdf_sha256": "d79c2f9e8cf39791d89387f00e333ab547d9139c050718cc196e65ff77b40f60",
+    "project_sha256": "929f36c208cd6e29870d4a19275a80b2d0e1f0613ddb44b138348194f0565d26",
+    "pdf_sha256": "bb53389dd686221a3f2ba7a24c68838860bc1b3159b0ab174f3e800989254779",
     "kind": "state",
     "title": "病历副本申请、生成与交付响应状态机",
-    "native_diagram": "病历副本申请"
+    "native_diagram": "病历副本申请",
+    "planned_figure": "4-32",
+    "stage1_status": "审图候选"
+  },
+  "a-modules": {
+    "project": "structure-final.asta",
+    "project_sha256": "85b2bb241ac3516fae2292250ef0a2f106935577741c0dda102b06f8fd0e8b11",
+    "pdf_sha256": "9f232a9576e3d01de712286fb1a75b52fe99a07118e43685425ab52db832303d",
+    "kind": "dependency",
+    "title": "应用模块的职责与代表性依赖",
+    "native_diagram": "应用模块的职责与代表性依赖",
+    "planned_figure": "5-1",
+    "stage1_status": "审图候选"
+  },
+  "a-deployment": {
+    "project": "deployment-final.asta",
+    "project_sha256": "49cb3500a71d8a9a69cbbc2bf95a874d64c0f1e0158c36efe3bbee1d04ce0353",
+    "pdf_sha256": "90611fe4ff2a8438065e821abfa634ccc8457e198b3d0dab3186e1bdbb1913b3",
+    "kind": "deployment",
+    "title": "网页与患者小程序的部署关系",
+    "native_diagram": "网页与患者小程序的部署关系",
+    "planned_figure": "5-2",
+    "stage1_status": "审图候选"
   },
   "7": {
     "project": "physical-er.asta",
@@ -666,7 +1127,9 @@
     "pdf_sha256": "f89ef973f6831a6c88dc87fa794c9ed7035ff1e560207487d62d68e5e5f144a8",
     "kind": "physical-er",
     "title": "患者预约与临床版本的物理关系摘录",
-    "native_diagram": "图 4-4　患者预约与临床版本的物理关系摘录"
+    "native_diagram": "图 4-4　患者预约与临床版本的物理关系摘录",
+    "planned_figure": "5-3",
+    "stage1_status": "物理图原样保留"
   },
   "9": {
     "project": "physical-er.asta",
@@ -674,7 +1137,9 @@
     "pdf_sha256": "d1c64452fafcf20c8d89803e51b7fb10270d103a90edc2a04dca3d44965cfe76",
     "kind": "physical-er",
     "title": "检查申请、报告版本、发布与患者提醒的物理关系",
-    "native_diagram": "图 4-6　检查申请、报告版本、发布与患者提醒的物理关系"
+    "native_diagram": "图 4-6　检查申请、报告版本、发布与患者提醒的物理关系",
+    "planned_figure": "5-4",
+    "stage1_status": "物理图原样保留"
   },
   "e-reception": {
     "project": "physical-er.asta",
@@ -682,7 +1147,9 @@
     "pdf_sha256": "7a2df778c0364f27b13192e6f3e0169380d90130e5a496f5e56da0ea079e5ae0",
     "kind": "physical-er",
     "title": "电话接待、正式预约与出诊的物理关系",
-    "native_diagram": "图 4-26　电话接待、正式预约与出诊的物理关系"
+    "native_diagram": "图 4-26　电话接待、正式预约与出诊的物理关系",
+    "planned_figure": "5-5",
+    "stage1_status": "物理图原样保留"
   },
   "e-resource": {
     "project": "physical-er.asta",
@@ -690,7 +1157,9 @@
     "pdf_sha256": "da41e37e13f604a7ad4e1325c6f1a61fc8bc9e14c6a5fbc63239c697b1aa2a98",
     "kind": "physical-er",
     "title": "正式预约、候补邀约与诊疗资源占用",
-    "native_diagram": "图 4-27　正式预约、候补邀约与诊疗资源占用"
+    "native_diagram": "图 4-27　正式预约、候补邀约与诊疗资源占用",
+    "planned_figure": "5-6",
+    "stage1_status": "物理图原样保留"
   },
   "e-access": {
     "project": "physical-er.asta",
@@ -698,7 +1167,9 @@
     "pdf_sha256": "ee101a32b0bd72ee4f301251da0f033bc13a867e99d11e04e01987ec8586fe92",
     "kind": "physical-er",
     "title": "本人与预约代办的关系表",
-    "native_diagram": "图 4-28　本人与预约代办的关系表"
+    "native_diagram": "图 4-28　本人与预约代办的关系表",
+    "planned_figure": "5-7",
+    "stage1_status": "物理图原样保留"
   },
   "e-continuity": {
     "project": "physical-er.asta",
@@ -706,7 +1177,9 @@
     "pdf_sha256": "d5db35d1f4fe1fc71873ae0e892428ac49081d03b42be227da890d3ca2304005",
     "kind": "physical-er",
     "title": "确认检查、复诊指示、正式预约和跟进责任",
-    "native_diagram": "图 4-29　确认检查、复诊指示、正式预约和跟进责任"
+    "native_diagram": "图 4-29　确认检查、复诊指示、正式预约和跟进责任",
+    "planned_figure": "5-8",
+    "stage1_status": "物理图原样保留"
   },
   "e-finance": {
     "project": "physical-er.asta",
@@ -714,7 +1187,9 @@
     "pdf_sha256": "c1fa2cb98263ca9bb3949d3906ee89e9fbfe191dc715de6f5a20a4fa49701e8d",
     "kind": "physical-er",
     "title": "就诊账单、发布版本、收退款及对账凭据",
-    "native_diagram": "图 4-30　就诊账单、发布版本、收退款及对账凭据"
+    "native_diagram": "图 4-30　就诊账单、发布版本、收退款及对账凭据",
+    "planned_figure": "5-9",
+    "stage1_status": "物理图原样保留"
   },
   "e-advance": {
     "project": "physical-er.asta",
@@ -722,7 +1197,9 @@
     "pdf_sha256": "e2f7ef19a8fef575df1e84bc87a067b7799be0173be0414898404311da893fee",
     "kind": "physical-er",
     "title": "预收、抵扣明细与撤销的物理关系",
-    "native_diagram": "图 4-31　预收、抵扣明细与撤销的物理关系"
+    "native_diagram": "图 4-31　预收、抵扣明细与撤销的物理关系",
+    "planned_figure": "5-10",
+    "stage1_status": "物理图原样保留"
   },
   "e-medication": {
     "project": "physical-er.asta",
@@ -730,7 +1207,9 @@
     "pdf_sha256": "5c2f731b084de6626919c599e32506760e33911d12a33dfd3d660d58197385be",
     "kind": "physical-er",
     "title": "准确处方版本、独立审核及实际药费来源",
-    "native_diagram": "图 4-32　准确处方版本、独立审核及实际药费来源"
+    "native_diagram": "图 4-32　准确处方版本、独立审核及实际药费来源",
+    "planned_figure": "5-11",
+    "stage1_status": "物理图原样保留"
   },
   "e-nursing": {
     "project": "physical-er.asta",
@@ -738,7 +1217,9 @@
     "pdf_sha256": "a0f9ea554f6aa678417f66f37ee5a2d04e3c3d1ee0467c1440234710cfb76fc6",
     "kind": "physical-er",
     "title": "库存批次、实际发退药和护理执行的关系",
-    "native_diagram": "图 4-33　库存批次、实际发退药和护理执行的关系"
+    "native_diagram": "图 4-33　库存批次、实际发退药和护理执行的关系",
+    "planned_figure": "5-12",
+    "stage1_status": "物理图原样保留"
   },
   "e-archive": {
     "project": "physical-er.asta",
@@ -746,7 +1227,9 @@
     "pdf_sha256": "d42b204fa6f1857f2d2e009308068d0c717ea0755562da6276afd544552d3f22",
     "kind": "physical-er",
     "title": "固定归档包、申请范围和受控副本的物理关系",
-    "native_diagram": "图 4-34　固定归档包、申请范围和受控副本的物理关系"
+    "native_diagram": "图 4-34　固定归档包、申请范围和受控副本的物理关系",
+    "planned_figure": "5-13",
+    "stage1_status": "物理图原样保留"
   },
   "e-management": {
     "project": "physical-er.asta",
@@ -754,7 +1237,9 @@
     "pdf_sha256": "e563174bdc5af1f4054d45d2cf702e5079e7721c1be6ef2e43186d049251bc95",
     "kind": "physical-er",
     "title": "月度成本、设备事项、留存月报及分摊依据",
-    "native_diagram": "图 4-35　月度成本、设备事项、留存月报及分摊依据"
+    "native_diagram": "图 4-35　月度成本、设备事项、留存月报及分摊依据",
+    "planned_figure": "5-14",
+    "stage1_status": "物理图原样保留"
   },
   "e-module-activation": {
     "project": "physical-er.asta",
@@ -762,7 +1247,9 @@
     "pdf_sha256": "27cac591b1ea58ddb0c24b3e894974385548219631365352d158699a474a2532",
     "kind": "physical-er",
     "title": "门店业务能力启停与独立审批",
-    "native_diagram": "图 4-36　门店业务能力启停与独立审批"
+    "native_diagram": "图 4-36　门店业务能力启停与独立审批",
+    "planned_figure": "5-15",
+    "stage1_status": "物理图原样保留"
   },
   "e-mfa": {
     "project": "physical-er.asta",
@@ -770,7 +1257,9 @@
     "pdf_sha256": "571aebb54b48befbd7c121ed0dafac189ce1e32fb733731c56ee020238403e8b",
     "kind": "physical-er",
     "title": "双因素认证凭证与恢复码",
-    "native_diagram": "图 4-37　双因素认证凭证与恢复码"
+    "native_diagram": "图 4-37　双因素认证凭证与恢复码",
+    "planned_figure": "5-16",
+    "stage1_status": "物理图原样保留"
   },
   "e-pdf-leases": {
     "project": "physical-er.asta",
@@ -778,7 +1267,9 @@
     "pdf_sha256": "2dc85bc2dae64152f439c5f6a6dc28c3751ca1a9e77985aee2490468a708826f",
     "kind": "physical-er",
     "title": "归档及病历副本的文件生成租约",
-    "native_diagram": "图 4-38　归档及病历副本的文件生成租约"
+    "native_diagram": "图 4-38　归档及病历副本的文件生成租约",
+    "planned_figure": "5-17",
+    "stage1_status": "物理图原样保留"
   },
   "e-stock-availability": {
     "project": "physical-er.asta",
@@ -786,187 +1277,8 @@
     "pdf_sha256": "be9bbc54f7a518aed51c0e62a4c306ea65d1c18936fae4815188b5ea3d7363d5",
     "kind": "physical-er",
     "title": "耗材目录与可用性记录",
-    "native_diagram": "图 4-39　耗材目录与可用性记录"
-  },
-  "2": {
-    "project": "business.asta",
-    "project_sha256": "3f8eb272e65cac17aece4bc981d2066388878c61f176e8c262a792a930a557aa",
-    "pdf_sha256": "c42aeb319ba74c3eddce47920f7bea8c7ee74cb796e7c0b49f8ca79223baca31",
-    "kind": "business-sequence",
-    "title": "按预约办理到诊的改进业务序列",
-    "native_diagram": "按预约办理到诊（成功片段）",
-    "scope": "To-Be"
-  },
-  "b-as-is": {
-    "project": "business.asta",
-    "project_sha256": "3f8eb272e65cac17aece4bc981d2066388878c61f176e8c262a792a930a557aa",
-    "pdf_sha256": "14cd52f78c974eadbbc166131f28ca5624b407b703591644aa91afd0414943c3",
-    "kind": "business-sequence",
-    "title": "案例所述的就诊服务序列（现状推演）",
-    "native_diagram": "案例所述的就诊服务（现状推演）",
-    "scope": "As-Is"
-  },
-  "b-booking": {
-    "project": "business.asta",
-    "project_sha256": "3f8eb272e65cac17aece4bc981d2066388878c61f176e8c262a792a930a557aa",
-    "pdf_sha256": "0d25558e75fc0d15a2fbb7714b03f499376f4499201abb642f57a628b269efe9",
-    "kind": "business-sequence",
-    "title": "电话接待与患者自助预约的改进业务序列",
-    "native_diagram": "电话接待与自助预约",
-    "scope": "To-Be"
-  },
-  "b-waitlist": {
-    "project": "business.asta",
-    "project_sha256": "3f8eb272e65cac17aece4bc981d2066388878c61f176e8c262a792a930a557aa",
-    "pdf_sha256": "f12e3266c8ac871843bae5508f4de22a7189acebb083cf0c7bf807213d166527",
-    "kind": "business-sequence",
-    "title": "候补、限时邀约与明确接受的改进业务序列",
-    "native_diagram": "候补邀约与患者答复",
-    "scope": "To-Be"
-  },
-  "b-coordination": {
-    "project": "business.asta",
-    "project_sha256": "3f8eb272e65cac17aece4bc981d2066388878c61f176e8c262a792a930a557aa",
-    "pdf_sha256": "1a959dd25fdff92e64f82c6a105a94a183b8a0018fb232ad76d0e1e43e7f3c0b",
-    "kind": "business-sequence",
-    "title": "出诊调整前的责任协调与独立复核",
-    "native_diagram": "出诊调整前的岗位协作",
-    "scope": "To-Be"
-  },
-  "b-quarter": {
-    "project": "business.asta",
-    "project_sha256": "3f8eb272e65cac17aece4bc981d2066388878c61f176e8c262a792a930a557aa",
-    "pdf_sha256": "e2983ff47d138158dcb774378d977b3534923cd4e42ef0f71f9bdbd0d342f57d",
-    "kind": "business-sequence",
-    "title": "季度资料完整性核对及测算的改进业务序列",
-    "native_diagram": "季度成本与经营贡献核对",
-    "scope": "To-Be"
-  },
-  "8": {
-    "project": "business.asta",
-    "project_sha256": "3f8eb272e65cac17aece4bc981d2066388878c61f176e8c262a792a930a557aa",
-    "pdf_sha256": "cf1de124c734c83ab39d323002a5e1d8fe767e56490a5763bdcee43b14bc95d7",
-    "kind": "business-sequence",
-    "title": "检查报告发布与复诊回查的业务序列",
-    "native_diagram": "检查报告发布与本人复诊",
-    "scope": "To-Be"
-  },
-  "b-rx": {
-    "project": "business.asta",
-    "project_sha256": "3f8eb272e65cac17aece4bc981d2066388878c61f176e8c262a792a930a557aa",
-    "pdf_sha256": "d3df53aa3a07f9dd37ca97cfdc2484eec0618df9dcceac68626c1fab6cfc1c3f",
-    "kind": "business-sequence",
-    "title": "门诊处方开具、独立审方与实际发退药",
-    "native_diagram": "处方开具、独立审方与实际发退药",
-    "scope": "To-Be"
-  },
-  "b-advance": {
-    "project": "business.asta",
-    "project_sha256": "3f8eb272e65cac17aece4bc981d2066388878c61f176e8c262a792a930a557aa",
-    "pdf_sha256": "71a8fb054bcc6b071782bef050dd4acec67f61ea0ad0b071fe39b5d65ff53b6c",
-    "kind": "business-sequence",
-    "title": "预收抵扣申请与财务独立复核",
-    "native_diagram": "预收抵扣申请与独立复核",
-    "scope": "To-Be"
-  },
-  "b-activation": {
-    "project": "business.asta",
-    "project_sha256": "3f8eb272e65cac17aece4bc981d2066388878c61f176e8c262a792a930a557aa",
-    "pdf_sha256": "1771caee2303e854b493cc2ccf1b709511eb7687d2990cb2c7367200e4d74c8e",
-    "kind": "business-sequence",
-    "title": "门店能力启停的双人办理",
-    "native_diagram": "门店能力启停的双人审批",
-    "scope": "To-Be"
-  },
-  "5": {
-    "project": "analysis.asta",
-    "project_sha256": "7c72825e8273d3c6ce1c781aca094ae2a838011908a6d2dfc30b9c8a5aaf37c4",
-    "pdf_sha256": "3fc178295f1d982750b0aac5e1d0c60479a1a84a9bb38a45607a99f4d8820a84",
-    "kind": "analysis-sequence",
-    "title": "确认改期的分析序列",
-    "native_diagram": "确认预约改期",
-    "scope": "分析"
-  },
-  "a-wait-result": {
-    "project": "analysis.asta",
-    "project_sha256": "7c72825e8273d3c6ce1c781aca094ae2a838011908a6d2dfc30b9c8a5aaf37c4",
-    "pdf_sha256": "093df581b894fa94d06b2aed2676e982888a81d220406c533e5ed10903adca12",
-    "kind": "analysis-sequence",
-    "title": "候补结果查询的分析序列",
-    "native_diagram": "查询候补结果",
-    "scope": "分析"
-  },
-  "c-amendment-sequence": {
-    "project": "analysis.asta",
-    "project_sha256": "7c72825e8273d3c6ce1c781aca094ae2a838011908a6d2dfc30b9c8a5aaf37c4",
-    "pdf_sha256": "b320d727c23678da28b69f71127ed20a20bca74426e47bf357928edef1b65b4a",
-    "kind": "analysis-sequence",
-    "title": "归档后补正的分析序列图",
-    "native_diagram": "归档后补正及确认追加",
-    "scope": "分析"
-  },
-  "4": {
-    "project": "structure-final.asta",
-    "project_sha256": "25c4727a1a260e6a4a14b23489f2f5a4606c88498833874e87599f1254aa6049",
-    "pdf_sha256": "754fe0f6f6b3bf8bdb4512816f3363d18eca9d1441f4a7f5adc2fd1d31ea94c4",
-    "kind": "analysis-class",
-    "title": "患者、门诊、预约与检查记录的分析类图",
-    "native_diagram": "患者、门诊、预约与检查记录的分析类图"
-  },
-  "a-reschedule-classes": {
-    "project": "structure-final.asta",
-    "project_sha256": "25c4727a1a260e6a4a14b23489f2f5a4606c88498833874e87599f1254aa6049",
-    "pdf_sha256": "4264a7e04b9061d857a8b348675e5f68a3fbc0392b816a93621d66a3559dbb9c",
-    "kind": "analysis-class",
-    "title": "预约改期的职责与凭据",
-    "native_diagram": "预约改期的职责与凭据"
-  },
-  "a-wait-classes": {
-    "project": "structure-final.asta",
-    "project_sha256": "25c4727a1a260e6a4a14b23489f2f5a4606c88498833874e87599f1254aa6049",
-    "pdf_sha256": "a5e0e0b4c7f739b29af53d2f46f7b023f2dbdc1d0d961cd32671228c59c62369",
-    "kind": "analysis-class",
-    "title": "候补结果查阅的职责",
-    "native_diagram": "候补结果查阅的职责"
-  },
-  "c-amendment-classes": {
-    "project": "structure-final.asta",
-    "project_sha256": "25c4727a1a260e6a4a14b23489f2f5a4606c88498833874e87599f1254aa6049",
-    "pdf_sha256": "8ede20ace16aff12b915bc612c09d9cef1b0513b9a9acdc107d3fb2bc477a554",
-    "kind": "analysis-class",
-    "title": "归档补正与临床版本追加的职责",
-    "native_diagram": "归档补正与临床版本追加的职责"
-  },
-  "c-plan-continuity": {
-    "project": "structure-final.asta",
-    "project_sha256": "25c4727a1a260e6a4a14b23489f2f5a4606c88498833874e87599f1254aa6049",
-    "pdf_sha256": "9992d553baa49b8e543e158934963ff8b9880957eb524ee18f0f14b6e09ffe49",
-    "kind": "analysis-class",
-    "title": "治疗计划、实际处置与后续预约的分析类图",
-    "native_diagram": "治疗计划、实际处置与后续预约的分析类图"
-  },
-  "a-notice-data": {
-    "project": "structure-final.asta",
-    "project_sha256": "25c4727a1a260e6a4a14b23489f2f5a4606c88498833874e87599f1254aa6049",
-    "pdf_sha256": "df65c0fef31e2c66228aaf1656b251dc489a6e48c68ba2fd95352e5c1ff7f369",
-    "kind": "analysis-class",
-    "title": "出诊协调、审计与站内通知的概念关联",
-    "native_diagram": "出诊协调、审计与站内通知的概念关联"
-  },
-  "a-modules": {
-    "project": "structure-final.asta",
-    "project_sha256": "25c4727a1a260e6a4a14b23489f2f5a4606c88498833874e87599f1254aa6049",
-    "pdf_sha256": "017f8d50ae36544299d5c9536b2264a89627ea79f94c0d48a411e7e0be259065",
-    "kind": "dependency",
-    "title": "应用模块的职责与代表性依赖",
-    "native_diagram": "应用模块的职责与代表性依赖"
-  },
-  "a-deployment": {
-    "project": "deployment-final.asta",
-    "project_sha256": "d5dfd29bed7a93dd0682d6fe0a21abf0e66c2f54ce134604fa0c7da8fe688426",
-    "pdf_sha256": "5f1a8f0ebdf96e91f363c2eb50ec7ee7264fe7e3029ca74a9acc21392458ada1",
-    "kind": "deployment",
-    "title": "网页与患者小程序的部署关系",
-    "native_diagram": "网页与患者小程序的部署关系"
+    "native_diagram": "图 4-39　耗材目录与可用性记录",
+    "planned_figure": "5-18",
+    "stage1_status": "物理图原样保留"
   }
 }

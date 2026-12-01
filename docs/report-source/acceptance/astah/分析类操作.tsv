@@ -1,0 +1,61 @@
+class	operation	parameters	return_type	kind	diagram_ids
+候补申请	读取候补结果	查询时刻:日期时间	候补进展	call	a-wait-result
+候补结果页	提示无权查阅		void	call	a-wait-result
+候补结果页	查询候补进展		void	call	a-wait-result
+出诊时段	核对可约	安排:时间区间	可约结果	call	5
+发药记录	登记实际发药	数量:数量|批次:药品批次	发药记录	create	a-prescription-dispense
+处方版本	核对可发数量	数量:数量	void	call	a-prescription-dispense
+处方版本	核对独立审方资格	审方人:药师	void	call	a-prescription-dispense
+处方版本	登记审方决定	结论:审方结论	void	call	a-prescription-dispense
+复诊指示	核对预约范围	新时段:出诊时段	void	call	a-report-followup
+就诊授权	核对查阅资格	申请人:患者|当前就诊人:患者	查阅决定	call	a-wait-result
+就诊预约	办理预约替代	新时段:出诊时段|原因:说明	改期结果	call	5
+就诊预约	建立后继预约	新时段:出诊时段	就诊预约	create	5
+就诊预约	建立复诊预约	新时段:出诊时段	就诊预约	create	a-report-followup
+就诊预约	标记改期替代		void	call	5
+归档补正	实施获准补正		void	call	c-amendment-sequence
+归档补正	登记补正申请	原档:归档文书|草稿:补正草稿	归档补正	create	c-amendment-sequence
+归档补正	记入审核决定	结论:审核结论	void	call	c-amendment-sequence
+报告与复诊页	展示预约结果	预约:就诊预约	void	call	a-report-followup
+报告与复诊页	查阅本人报告		void	call	a-report-followup
+报告与复诊页	确认预约复诊	新时段:出诊时段	void	call	a-report-followup
+报告工作台	发布检查报告	安排:报告后续安排	void	call	a-report-followup
+报告工作台	确认独立审核	结论:审核结论	void	call	a-report-followup
+接诊	确认检查	草稿:检查草稿	void	call	a-record-confirm
+接诊	记录检查观察	观察:检查观察	void	call	a-record-confirm
+改期核对页	提示改期未成	原因:说明	void	call	5
+改期核对页	确认预约改期	新时段:出诊时段	void	call	5
+检查工作台	保存检查观察	观察:检查观察	void	call	a-record-confirm
+检查工作台	展示确认版本	版本:检查记录版本	void	call	a-record-confirm
+检查工作台	提示补充并保留草稿	缺项:核对结果	void	call	a-record-confirm
+检查工作台	确认检查内容		void	call	a-record-confirm
+检查报告版本	发布获准版本	安排:报告后续安排	void	call	a-report-followup
+检查报告版本	核对当前可查阅	本人:患者	报告查阅结果	call	a-report-followup
+检查报告版本	登记审核结论	结论:审核结论	void	call	a-report-followup
+检查草稿	核对完整性		核对结果	call	a-record-confirm
+检查草稿	记入检查和牙位	观察:检查观察	void	call	a-record-confirm
+检查记录	办理临床版本追加	获准草稿:补正草稿	void	call	c-amendment-sequence
+检查记录版本	建立确认版本	草稿:检查草稿	检查记录版本	create	a-record-confirm
+检查记录版本	建立补正确认版	获准草稿:补正草稿	检查记录版本	create	c-amendment-sequence
+站内提醒	产生报告提醒	版本:检查报告版本	站内提醒	create	a-report-followup
+结算单	核对待付余额	金额:金额	核对结果	call	a-advance-review
+药事工作台	确认实际发药	数量:数量|批次:药品批次	void	call	a-prescription-dispense
+药事工作台	确认独立审方	结论:审方结论	void	call	a-prescription-dispense
+药品批次	扣减本次发药	数量:数量	void	call	a-prescription-dispense
+药品批次	核对批次可发量	数量:数量	void	call	a-prescription-dispense
+补正办理页	发起归档补正	原档:归档文书|草稿:补正草稿	void	call	c-amendment-sequence
+补正办理页	确认独立审核结论	结论:审核结论	void	call	c-amendment-sequence
+补正办理页	确认追加临床版本		void	call	c-amendment-sequence
+资源占用	释放原占用		void	call	5
+资源占用	锁定新时段	安排:时间区间	资源占用	create	5
+预收凭据	核对可用余额	金额:金额	核对结果	call	a-advance-review
+预收凭据	独立核对入账	经办人:财务人员	void	call	a-advance-review
+预收凭据	登记预收凭据	金额:金额	预收凭据	create	a-advance-review
+预收办理页	展示原待付未变		void	call	a-advance-review
+预收办理页	申请预收抵扣	金额:金额	void	call	a-advance-review
+预收办理页	登记实际预收	金额:金额	void	call	a-advance-review
+预收办理页	确认独立复核	结论:复核结论	void	call	a-advance-review
+预收办理页	确认独立记账		void	call	a-advance-review
+预收抵扣	提出抵扣申请	金额:金额	预收抵扣	create	a-advance-review
+预收抵扣	登记独立复核	结论:复核结论	void	call	a-advance-review
+预收抵扣	确立生效抵扣		void	call	a-advance-review

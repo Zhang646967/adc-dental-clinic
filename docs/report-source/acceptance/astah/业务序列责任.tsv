@@ -1,55 +1,99 @@
 2	按预约办理到诊（成功片段）	To-Be
-2	患者	前台接待	办理到诊	就诊编号、患者编号	call
-2	前台接待	ADC口腔门诊信息系统	查询本店预约	就诊编号	call
-2	前台接待	前台接待	核对就诊人	完整患者编号	call
-2	前台接待	ADC口腔门诊信息系统	登记实际到诊	就诊编号	call
+2	患者	前台接待	办理到诊	预约及患者编号	call
+2	前台接待	ADC口腔门诊信息系统	登记实际到诊	预约及核对凭据	call
+2	ADC口腔门诊信息系统	前台接待	到诊状态与候诊安排		return
+2	前台接待	患者	告知登记结果及候诊安排		return
 b-as-is	案例所述的就诊服务（现状推演）	As-Is
-b-as-is	患者	前台接待	安排电话预约	就诊需求、期望时间	call
-b-as-is	患者	前台接待	办理到店接待	就诊人、预约时间	call
-b-as-is	前台接待	前台接待	核对纸面预约记录		call
-b-as-is	患者	接诊医师	诊查口腔情况	现有症状	call
+b-as-is	患者	前台接待	请求预约	症状、期望时间	call
+b-as-is	前台接待	前台接待	人工翻查	纸质排班本	call
+b-as-is	前台接待	患者	告知手工登记的到店时间		return
+b-as-is	患者	前台接待	报到候诊	姓名、预约时段	call
+b-as-is	前台接待	患者	复问既往资料与身份线索	纸质病历档案	call
+b-as-is	患者	前台接待	补充资料以辨认患者		return
+b-as-is	前台接待	患者	告知候诊安排		call
+b-as-is	前台接待	接诊医师	交接患者及现有资料	纸质病历档案	call
+b-as-is	接诊医师	患者	追问交接资料缺项	本次主诉	call
+b-as-is	患者	接诊医师	补述未交接信息		return
+b-as-is	接诊医师	患者	说明本次诊查结果		call
 b-booking	电话接待与自助预约	To-Be
-b-booking	患者	前台接待	安排电话预约	服务、时间偏好	call
+b-booking	患者	前台接待	请求电话预约	服务、时间偏好	call
 b-booking	前台接待	ADC口腔门诊信息系统	登记电话接待	来电需求	call
 b-booking	前台接待	ADC口腔门诊信息系统	查询可约时段	服务、日期	call
+b-booking	ADC口腔门诊信息系统	前台接待	候选时段与医师		return
 b-booking	前台接待	患者	核对拟约安排	门店、医师、时间	call
+b-booking	患者	前台接待	明确同意该时段		return
 b-booking	前台接待	ADC口腔门诊信息系统	确认接待预约	接待事项、所选时段	call
+b-booking	ADC口腔门诊信息系统	前台接待	正式预约编号		return
+b-booking	前台接待	患者	告知正式预约编号与时间		call
 b-booking	患者	ADC口腔门诊信息系统	查询可约时段	门店、服务、日期	call
+b-booking	ADC口腔门诊信息系统	患者	候选时段与医师		return
 b-booking	患者	ADC口腔门诊信息系统	创建预约	本人所选时段	call
+b-booking	ADC口腔门诊信息系统	患者	正式预约编号		return
 b-waitlist	候补邀约与患者答复	To-Be
-b-waitlist	患者	ADC口腔门诊信息系统	登记候补申请	可接受日期与服务	call
+b-waitlist	患者	ADC口腔门诊信息系统	登记候补申请	服务、日期	call
+b-waitlist	ADC口腔门诊信息系统	患者	候补申请编号		return
 b-waitlist	前台接待	ADC口腔门诊信息系统	发布候补邀约	拟约时段与期限	call
+b-waitlist	ADC口腔门诊信息系统	前台接待	邀约及有效期限		return
 b-waitlist	患者	ADC口腔门诊信息系统	查询候补进展		call
+b-waitlist	ADC口腔门诊信息系统	患者	当前状态与答复期限		return
 b-waitlist	患者	ADC口腔门诊信息系统	接受候补邀约	所选邀约	call
-b-waitlist	患者	ADC口腔门诊信息系统	查询候补进展		call
+b-waitlist	ADC口腔门诊信息系统	患者	预约编号或冲突原因		return
 b-coordination	出诊调整前的岗位协作	To-Be
+b-coordination	时间	前台接待	排班复查时点到达		call
 b-coordination	前台接待	ADC口腔门诊信息系统	暂停新增接收	未来出诊	call
-b-coordination	前台接待	ADC口腔门诊信息系统	发起协调任务	未来出诊与办理期限	call
+b-coordination	前台接待	ADC口腔门诊信息系统	发起协调任务	出诊与办理期限	call
 b-coordination	前台接待	ADC口腔门诊信息系统	认领协调任务		call
 b-coordination	前台接待	ADC口腔门诊信息系统	查阅出诊影响	当前出诊	call
-b-coordination	前台接待	前台接待	核对已完成的联系事项		call
+b-coordination	ADC口腔门诊信息系统	前台接待	有关联的预约与邀约		return
+b-coordination	前台接待	前台接待	核对已经联络的事项		call
 b-coordination	前台接待	ADC口腔门诊信息系统	提交协调结果	核对事实	call
 b-coordination	诊所店长	ADC口腔门诊信息系统	复核协调任务	事实及复核决定	call
+b-coordination	ADC口腔门诊信息系统	诊所店长	已通过或退回复查		return
 b-quarter	季度成本与经营贡献核对	To-Be
-b-quarter	连锁财务	ADC口腔门诊信息系统	确认季度成本	人员名单、逐人成本	call
+b-quarter	时间	连锁财务	季度资料核对时点到达		call
+b-quarter	连锁财务	ADC口腔门诊信息系统	确认季度成本	人员、逐人成本	call
+b-quarter	ADC口腔门诊信息系统	连锁财务	确认口径及缺项		return
 b-quarter	总部运营	ADC口腔门诊信息系统	核对季度贡献	季度	call
+b-quarter	ADC口腔门诊信息系统	总部运营	缺项或已核对贡献		return
+b-rx	处方开具、独立审方与实际发退药	To-Be
+b-rx	患者	接诊医师	请求本次诊疗	当前症状	call
+b-rx	接诊医师	ADC口腔门诊信息系统	开具门诊处方	病历、处方	call
+b-rx	审方药师	ADC口腔门诊信息系统	独立审核处方	处方版本与决定	call
+b-rx	ADC口腔门诊信息系统	审方药师	审核通过或退回		return
+b-rx	患者	发药药师	领取本次药品	处方凭据	call
+b-rx	发药药师	ADC口腔门诊信息系统	确认药事调配	版本、明细	call
+b-rx	发药药师	ADC口腔门诊信息系统	登记实际发药	批次、数量	call
+b-rx	ADC口腔门诊信息系统	发药药师	保留实际发药凭据		return
+b-rx	发药药师	患者	交付药品及发药凭据		call
+b-rx	患者	发药药师	退回本次所领药品	原发药凭据	call
+b-rx	发药药师	ADC口腔门诊信息系统	登记实际退药	原凭据、量	call
+b-rx	ADC口腔门诊信息系统	发药药师	保留实际退药凭据		return
+b-rx	发药药师	患者	交付退药结果凭据		call
+b-advance	预收抵扣申请与独立复核	To-Be
+b-advance	患者	前台接待	提出使用预收款	本次账单	call
+b-advance	前台接待	ADC口腔门诊信息系统	申请预收抵扣	账单、金额	call
+b-advance	ADC口腔门诊信息系统	前台接待	待复核抵扣申请		return
+b-advance	连锁财务	ADC口腔门诊信息系统	复核预收抵扣	同一申请、独立决定	call
+b-advance	ADC口腔门诊信息系统	连锁财务	生效或维持原余额		return
+b-advance	前台接待	患者	告知复核结果与应付余额		call
+b-activation	门店能力启停的双人审批	To-Be
+b-activation	时间	申请店长	门店能力核对时点到达		call
+b-activation	申请店长	ADC口腔门诊信息系统	申请门店能力启停	能力、理由	call
+b-activation	ADC口腔门诊信息系统	申请店长	待审批申请		return
+b-activation	复核店长	ADC口腔门诊信息系统	审批门店能力启停	同一申请与结论	call
+b-activation	ADC口腔门诊信息系统	复核店长	能力状态与审批记录		return
 8	检查报告发布与本人复诊	To-Be
+8	患者	接诊医师	申请查阅检查结果	本次检查	call
 8	接诊医师	ADC口腔门诊信息系统	提交检查报告	准确报告版本	call
 8	独立审核医师	ADC口腔门诊信息系统	审核检查报告	版本、结论	call
+8	ADC口腔门诊信息系统	独立审核医师	保留独立审核决定		return
 8	接诊医师	ADC口腔门诊信息系统	发布检查报告	版本与指示	call
+8	ADC口腔门诊信息系统	接诊医师	建立本人报告提醒		return
 8	患者	ADC口腔门诊信息系统	查看报告提醒		call
-8	患者	ADC口腔门诊信息系统	查阅检查报告	当前发布版本	call
+8	ADC口腔门诊信息系统	患者	本人报告发布提醒		return
+8	患者	ADC口腔门诊信息系统	查阅检查报告	当前发布版	call
+8	ADC口腔门诊信息系统	患者	已发布正文与复诊指示		return
 8	患者	ADC口腔门诊信息系统	预约报告复诊	版本、时段	call
+8	ADC口腔门诊信息系统	患者	复诊预约编号与时间		return
 8	前台接待	ADC口腔门诊信息系统	查阅复诊预约	原就诊编号	call
-b-rx	处方开具、独立审方与实际发退药	To-Be
-b-rx	接诊医师	ADC口腔门诊信息系统	开具门诊处方	病历、处方	call
-b-rx	审方药师	ADC口腔门诊信息系统	独立审核处方	版本及审方决定	call
-b-rx	发药药师	ADC口腔门诊信息系统	确认药事调配	版本、调配明细	call
-b-rx	发药药师	ADC口腔门诊信息系统	登记实际发药	发药批次与数量	call
-b-rx	发药药师	ADC口腔门诊信息系统	登记实际退药	原凭据、退回量	call
-b-advance	预收抵扣申请与独立复核	To-Be
-b-advance	前台接待	ADC口腔门诊信息系统	申请预收抵扣	当前账单、可抵扣金额	call
-b-advance	连锁财务	ADC口腔门诊信息系统	复核预收抵扣	同一申请、独立决定	call
-b-activation	门店能力启停的双人审批	To-Be
-b-activation	申请店长	ADC口腔门诊信息系统	申请门店能力启停	能力、目标、理由	call
-b-activation	复核店长	ADC口腔门诊信息系统	审批门店能力启停	同一申请、复核结论	call
+8	ADC口腔门诊信息系统	前台接待	关联复诊约及状态		return

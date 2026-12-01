@@ -1,20 +1,17 @@
-# 系统报告与模型
+# 课程报告与模型源文件
 
-[系统验收报告（PDF）](../../课程报告/课程报告_张加良_8210241102.pdf)　｜　[岗位入口与阅读顺序](../../课程报告/README.md)　｜　[图集](acceptance/门诊模型.pdf)　｜　[逐图核对](acceptance/逐图核对.md)
+[课程报告（PDF）](../../课程报告/课程报告_张加良_8210241102.pdf)　｜　[阅读路线](../../课程报告/README.md)　｜　[逐图核对](acceptance/逐图核对.md)
 
-现行报告为六章正文，另列用例规约与工程版本索引。正文围绕门诊业务、岗位需求、系统设计和办理结果展开。可通过 PDF 的章节目录和图目录定位正文及全部 47 张模型图。附录 A 至 C 收录 176 项统一六栏的用例规约，附录 D 单列共享校验 SF-01，可按书签查阅前置条件、正常路径、扩展路径和办理结果。
+报告按愿景、业务建模、需求规约、领域分析、系统与数据设计、实现与交付验证六章编排。目录、图目录、表目录和书签均可定位。正文使用 69 张已复审的 Astah 原生矢量模型图，其中包括 16 张物理 ER 图。附录 A 至 C 保留 176 项编号规约，附录 D 收录共享校验 SF-01。附录 E 给出版本、实测和历史资料的索引。
 
-| 查阅内容 | 来源 |
+| 查阅内容 | 源文件 |
 | --- | --- |
-| 六章文字、岗位规约与操作结果 | [正文及各专题的源文件](acceptance/README.md#来源与重建) |
-| 业务用例、业务序列、系统用例、分析类、分析序列、状态机和物理 ER | [draw.io 可编辑模型](acceptance/门诊模型.drawio) |
-| 患者改期、前台同名档案、病历及检查报告复诊实景 | [岗位画面](acceptance/screens/) · [检查报告与复诊核对记录](../evidence_site_examination/chain.json) |
-| 各项业务用例编号 | [完整索引](acceptance/用例目录.json) |
-| 数据库字段和约束 | [数据库目录](../database/README.md) · [本报告的关系核对](acceptance/核对物理关系.sql) |
-| 报告编排、证据范围与 PDF 重建 | [编排说明](acceptance/README.md) |
+| 愿景、业务建模与用例 | [第一至三章](acceptance/正文.md) |
+| 分析、设计与交付 | [第四章](acceptance/rb_domain.md) · [第五章](acceptance/rb_design.md) · [第六章](acceptance/rb_delivery.md) |
+| 图、工程及对应关系 | [Astah 工程](acceptance/astah/) · [原生模型清单](acceptance/astah/models.json) · [单页矢量图](acceptance/figures/) |
+| 规约与编号 | [用例源稿](REPORT.md) · [编号索引](acceptance/用例目录.json) |
+| 实测来源与截图 | [附录 E](acceptance/engineering_index.md) · [历史观察数据](acceptance/验收记录.json) · [公网截图索引](acceptance/screens/rb-public-evidence.json) |
+| 物理数据与外键 | [PostgreSQL 17.8 目录快照](acceptance/astah/pg17.8-schema.json) · [16 张关系图的逐列范围](acceptance/astah/er-views.json) |
+| 排版与重建 | [重建和核验说明](acceptance/README.md) |
 
-先前各版的正文、用例详规和分项修订资料在本目录留存，反映各自交付时点。现行 PDF 使用 `acceptance/` 下的正文和图源，用例规约以本目录的[系统用例](REPORT.md)为依据。早期详细设计留存于 [历史源稿](report_source.json)。[逐图核对表](acceptance/逐图核对.md)列出正文图的确切页码和原版图号，并链接 44 张专题物理关系图。
-
-[原课程文稿（封存 Word）](../../history/report/原课程文稿_历史版.docx)保留原文件。现行版本的可编辑来源为上表中的六章正文、业务索引和 draw.io 分页图源。
-
-[历史 299 页版本](https://github.com/Zhang646967/adc-dental-clinic/blob/043b2d633bae7b75f8cb68ea444ec2cffc2653ab/%E8%AF%BE%E7%A8%8B%E6%8A%A5%E5%91%8A/%E8%AF%BE%E7%A8%8B%E6%8A%A5%E5%91%8A_%E5%BC%A0%E5%8A%A0%E8%89%AF_8210241102.pdf)保留各阶段的原图和编排。
+历次图件和证据按交付时点留存。[旧版图集](acceptance/门诊模型.pdf)、[历史源稿](report_source.json)和[原课程文稿](../../history/report/原课程文稿_历史版.docx)用于追溯。旧版 286 页 PDF 可查阅 fd60494d 的版本记录。

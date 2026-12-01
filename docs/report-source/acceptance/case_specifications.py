@@ -11,8 +11,8 @@ GROUPS = (
     ("D", "公共校验规则／共享子功能"),
 )
 USE_CASE_FIELDS = (
-    "执行者与触发", "前置条件", "基本路径", "替代与异常路径",
-    "成功结果与数据效果", "最低保证与权限边界",
+    "执行者与触发", "涉众及其利益", "前置条件", "成功保证", "最小保证",
+    "主成功场景", "扩展与异常分支", "特殊需求",
 )
 SHARED_FIELDS = ("调用关系", "适用输入与前置条件", "检验行为", "结果与最低保证")
 LAST_USE_CASE = 177
@@ -21,6 +21,8 @@ USE_CASE_IDS = tuple(f"SU-{number:02d}" for number in range(1, LAST_USE_CASE + 1
 CASE_HEADING = re.compile(r"^#### ((?:SU-\d{2,3}|SF-01))[ \u3000]+([^\n]+)$", re.M)
 APPENDIX_HEADING = re.compile(r"^## 附录 ([A-D])　([^\n]+)$", re.M)
 CAPTION = re.compile(r"^表([A-D])-(\d+) ((?:SU-\d{2,3}|SF-01))　(.+)规约$", re.M)
+STEP = re.compile(r"([1-9]\d*)\. (\S.+)")
+EXTENSION = re.compile(r"([1-9]\d*)([a-z])\. (\S.+)")
 
 
 def _group(identifier):
@@ -43,12 +45,43 @@ def _case_rows(case, identifier):
         name, separator, content = line.removeprefix("|").removesuffix("|").partition("|")
         if not separator or not content.strip():
             raise ValueError(f"{identifier} has an incomplete field")
-        rows.append([name.strip(), content.strip()])
+        name = name.strip()
+        # Keep the editable source's scope label while printing the shorter guarantee term.
+        if name == "最低保证与权限边界":
+            name = "最小保证"
+        rows.append([name, content.strip().replace("<br>", "\n")])
 
     expected = SHARED_FIELDS if identifier == SHARED_CASE else USE_CASE_FIELDS
     if tuple(name for name, _ in rows) != expected:
         raise ValueError(f"{identifier} has missing, duplicate, or out-of-order fields")
+    if identifier != SHARED_CASE:
+        validate_case_fields(identifier, dict(rows))
     return rows
+
+
+def validate_case_fields(identifier, fields):
+    interests = fields["涉众及其利益"].splitlines()
+    if len(interests) < 2 or len(set(interests)) != len(interests):
+        raise ValueError(f"{identifier} must record distinct interests of at least two stakeholders")
+    steps = fields["主成功场景"].splitlines()
+    if len(steps) < 2:
+        raise ValueError(f"{identifier} must have a numbered actor–system scenario")
+    for number, text in enumerate(steps, 1):
+        match = STEP.fullmatch(text)
+        if not match or int(match[1]) != number:
+            raise ValueError(f"{identifier} has a missing or invalid success step {number}")
+    anchors = {}
+    for text in fields["扩展与异常分支"].splitlines():
+        match = EXTENSION.fullmatch(text)
+        if not match or int(match[1]) > len(steps):
+            raise ValueError(f"{identifier} has an invalid extension anchor: {text}")
+        step = int(match[1])
+        expected = chr(ord("a") + anchors.get(step, 0))
+        if match[2] != expected:
+            raise ValueError(f"{identifier} extension at step {step} expected branch {expected}")
+        anchors[step] = anchors.get(step, 0) + 1
+    if not anchors:
+        raise ValueError(f"{identifier} must document at least one conditional result")
 
 
 def read_cases(source, index):
@@ -90,16 +123,7 @@ def read_cases(source, index):
 
 
 def formatted_rows(entries):
-    steps = re.compile(r"(?:\s+|(?<=[。；]))(?=\d{1,2}(?:）|\.\s))")
-    return [["规约栏目", "办理内容"]] + [
-        [
-            name,
-            "\n".join(steps.split(value.replace(" / ", " "))) if name == "基本路径"
-            else value.replace(" / ", "\n") if name == "替代与异常路径"
-            else value,
-        ]
-        for name, value in entries
-    ]
+    return [["规约栏目", "办理内容"], *entries]
 
 
 def specification_tables(specification, make_table, width, available_height):
