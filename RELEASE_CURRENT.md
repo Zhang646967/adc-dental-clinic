@@ -7,6 +7,8 @@
 - 69 张 Astah 原生矢量 UML／ER 图来自 7 份可编辑的 `.asta` 工程。16 张物理 ER 图逐列核对 PostgreSQL 17.8 的 90 条外键。[逐图核对](docs/report-source/acceptance/逐图核对.md) · [Astah 图源清单](docs/report-source/acceptance/astah/README.md)
 - 14 张公网实景截图经脱敏与像素核验。正文展示关键用例规约，附录收录 176 项标准系统用例规约及共享校验 SF-01。
 
+320 页定稿的归档校验、正式 PDF 核验和 Ubuntu 独立重建均已通过。[ADC document integrity](https://github.com/Zhang646967/adc-dental-clinic/actions/runs/46634107573)
+
 下方保留 `fd60494d` 的 286 页报告及应用 `e309b8ef` 的当期验收记录。
 
 # 全岗位公网体验与课程定稿验收 · 2026 年 11 月 30 日

@@ -25,6 +25,6 @@
 - [数据库结构](docs/database/README.md) · [项目文档索引](docs/README.md)
 - [预约与排班](scheduling/) · [病历与诊疗](clinical/) · [患者服务](portal/) · [微信小程序](clients/wechat/)
 - [系统验证记录](https://github.com/Zhang646967/adc-dental-clinic/actions) · [历次版本](https://github.com/Zhang646967/adc-dental-clinic/tags)
-- 应用 `e309b8ef` 的全绿记录 · [ADC validation](https://github.com/Zhang646967/adc-dental-clinic/actions/runs/46420108375) · [ADC document integrity](https://github.com/Zhang646967/adc-dental-clinic/actions/runs/46420108650)
+- 应用 `e309b8ef` 的全绿记录 · [ADC validation](https://github.com/Zhang646967/adc-dental-clinic/actions/runs/46420108375) · 320 页定稿复核 · [ADC document integrity](https://github.com/Zhang646967/adc-dental-clinic/actions/runs/46634107573)
 
 </details>
