@@ -21,6 +21,7 @@ USE_CASE_IDS = tuple(f"SU-{number:02d}" for number in range(1, LAST_USE_CASE + 1
 CASE_HEADING = re.compile(r"^#### ((?:SU-\d{2,3}|SF-01))[ \u3000]+([^\n]+)$", re.M)
 APPENDIX_HEADING = re.compile(r"^## 附录 ([A-D])　([^\n]+)$", re.M)
 CAPTION = re.compile(r"^表([A-D])-(\d+) ((?:SU-\d{2,3}|SF-01))　(.+)规约$", re.M)
+ACTOR_AND_TRIGGER = re.compile(r"[^\s；。][^；。\n]*；[^\s；。][^；。\n]{5,}。")
 STEP = re.compile(r"([1-9]\d*)\. (\S.+)")
 EXTENSION = re.compile(r"([1-9]\d*)([a-z])\. (\S.+)")
 
@@ -60,6 +61,8 @@ def _case_rows(case, identifier):
 
 
 def validate_case_fields(identifier, fields):
+    if not ACTOR_AND_TRIGGER.fullmatch(fields["执行者与触发"]):
+        raise ValueError(f"{identifier} must state an actor and a concrete trigger as 执行者；触发事件。")
     interests = fields["涉众及其利益"].splitlines()
     if len(interests) < 2 or len(set(interests)) != len(interests):
         raise ValueError(f"{identifier} must record distinct interests of at least two stakeholders")

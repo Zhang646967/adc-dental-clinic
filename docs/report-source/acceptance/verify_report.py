@@ -241,8 +241,9 @@ def verify_references(sections, inventory):
     insist(figure_counts == {2: 11, 3: 8, 4: 32, 5: 18, 6: 14},
            f"Wrong figure count by chapter: {figure_counts}")
     for kind, ch in {(kind, ch) for kind, ch, _ in captions}:
-        actual = sorted(n for k, c, n in captions if k == kind and c == ch)
-        insist(actual == list(range(1, len(actual) + 1)), f"{kind} {ch}: non-contiguous numbers")
+        actual = [n for k, c, n in captions if k == kind and c == ch]
+        insist(actual == list(range(1, len(actual) + 1)),
+               f"{kind} {ch}: caption numbers must be consecutive in body order, got {actual}")
     for kind, ch, n in re.findall(r"([图表])\s+(\d+)-(\d+)(?!\d)", body):
         insist((kind, int(ch), int(n)) in captions, f"Unresolved body reference: {kind} {ch}-{n}")
     case_ids = {case["id"] for case in read_json("用例目录.json")}
@@ -264,6 +265,23 @@ def destination_index(reader, destination):
 def links(reader, start, end, *, kind="/Dest"):
     return [annot.get_object()[kind] for page in reader.pages[start:end] for annot in page.get("/Annots", [])
             if kind in annot.get_object()]
+
+
+def verify_directory_order(name, entries, contents, start):
+    """Check the printed page numbers as well as the actual destinations."""
+    numbered = [(match[2], caption, target) for caption, target in entries
+                if (match := CAPTION_NUMBER.match(caption))]
+    rows = [compact_label(line) for line in contents.splitlines() if CAPTION_NUMBER.match(line)]
+    insist(len(rows) == len(numbered), f"{name}: a numbered directory row is missing or duplicated")
+    previous = {}
+    for (chapter, caption, target), row in zip(numbered, rows):
+        match = re.fullmatch(re.escape(compact_label(caption)) + r"·*(\d+)", row)
+        insist(match, f"{name}: printed entry is missing or out of order: {caption}")
+        page_number = int(match[1])
+        insist(page_number >= previous.get(chapter, 0),
+               f"{name}: page number goes back from {previous.get(chapter)} to {page_number} at {caption}")
+        insist(page_number == target - start + 1, f"{name}: incorrect printed page number at {caption}")
+        previous[chapter] = page_number
 
 
 def verify_navigation(reader, pages, outline, sections, case_destinations, engineering_start):
@@ -294,7 +312,9 @@ def verify_navigation(reader, pages, outline, sections, case_destinations, engin
     ):
         insist([destination_index(reader, target) for target in targets] == [page for _, page in entries],
                f"{name}: a link reaches the wrong page")
-        contents = compact_label("".join(pages[begin:end]))
+        directory = "\n".join(pages[begin:end])
+        verify_directory_order(name, entries, directory, start)
+        contents = compact_label(directory)
         for caption, page in entries:
             label = compact_label(caption)
             insist(label in contents and label in compact_label(pages[page]),
@@ -322,7 +342,7 @@ def verify_appendix(reader, pages, appendix_start, engineering_start, outline):
         case_text = compact_label("".join(pages[first:last]))
         required = [case["title"], *[name for name, _ in case["rows"]]]
         for name, value in case["rows"]:
-            if name in {"主成功场景", "扩展与异常分支"}:
+            if name in {"执行者与触发", "主成功场景", "扩展与异常分支"}:
                 required.extend(value.splitlines())
         for marker in required:
             insist(compact_label(marker) in case_text, f"{case['id']}: missing printed field or branch: {marker[:45]}")
@@ -407,6 +427,7 @@ def verify(path):
         "appendix_pages": len(pages) - appendix_start, "contents_links": chapter_links,
         "diagram_links": figure_links, "table_links": table_links, "body_tables": body_table_count,
         "editable_vector_figures": len(inventory), "physical_er": 16, "snapshot_checked_foreign_keys": foreign_keys,
+        "unnumbered_vector_figures": len(inventory),
         "system_case_specifications": len(case_destinations) - 1, "shared_validation_specifications": 1,
         "verified_screen_images": len(screen_pages), "screen_pages": sorted(set(screen_pages)),
         "embedded_chinese_fonts": cjk_fonts,

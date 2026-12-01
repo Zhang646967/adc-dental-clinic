@@ -17,6 +17,7 @@ from verify_report import legal_fk_edges
 HERE = Path(__file__).resolve().parent
 ASTAH = HERE / 'astah'
 SIGNED_HASH = 'd36b4d1ac3e8f55f333fbaba1c4a665bf6acfc98619b909123ab649470634a1d'
+FIGURE_NUMBER = re.compile(r'图\s*\d+\s*[-‐‑‒–—−]\s*\d+')
 
 
 def load(path):
@@ -48,6 +49,8 @@ def verify_assets(inventory):
         doc = PdfReader(pdf)
         assert len(doc.pages) == 1 and not doc.pages[0].images, key
         raw_text = doc.pages[0].extract_text()
+        numbered_title = FIGURE_NUMBER.search(normalize('NFKC', raw_text))
+        assert numbered_title is None, f'{pdf.name}: hard-coded figure number {numbered_title[0]}'
         extracted = compact(raw_text)
         assert extracted and '\ufffd' not in extracted, key
         text[key] = extracted
@@ -136,6 +139,7 @@ def main(baseline_pdf=None):
     assert foreign_keys == 90
     result = {
         'standalone_vector_models': len(inventory),
+        'unnumbered_vector_models': len(text),
         'review_candidates': sum(entry['stage1_status'] == '审图候选' for entry in inventory.values()),
         'native_projects_with_entity_store': 7,
         'exact_business_message_matches': 34,

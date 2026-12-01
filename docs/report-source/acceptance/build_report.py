@@ -518,7 +518,7 @@ def register_fonts(override=None):
 
 def build(destination, fonts):
     # ReportLab's CJK defaults omit widely used full-width Chinese punctuation.
-    terminal = "".join(dict.fromkeys(textsplit.ALL_CANNOT_START + "，；：？！》）”’"))
+    terminal = "".join(dict.fromkeys(textsplit.ALL_CANNOT_START + "．，；：？！》）”’"))
     textsplit.ALL_CANNOT_START = paragraph.ALL_CANNOT_START = terminal
     print("Body font:", register_fonts(fonts))
     pages = report_pages()
