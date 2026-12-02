@@ -45,11 +45,18 @@ def _allergy(visit):
                     and patient.allergy_status in ('KNOWN', 'NO_KNOWN'))
     badges = []
     if patient.allergy_status == 'KNOWN':
-        badges.append(('danger', '已知过敏'))
+        names = list(patient.allergy_links.filter(is_active=True).order_by('allergy__name', 'allergy_id')
+                     .values_list('allergy__name', flat=True))
+        label = '已知过敏'
+        if names:
+            label += '：' + '、'.join(names[:3])
+        if len(names) > 3:
+            label += f' 等 {len(names)} 项'
+        badges.append(('danger', label, '、'.join(names) if len(names) > 3 else ''))
     if not reviewed:
-        badges.append(('warn', '尚未复核过敏史'))
+        badges.append(('warn', '尚未复核过敏史', ''))
     elif patient.allergy_status == 'NO_KNOWN':
-        badges.append(('ok', '已核对无已知过敏'))
+        badges.append(('ok', '已核对无已知过敏', ''))
     return badges
 
 

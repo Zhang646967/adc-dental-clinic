@@ -36,7 +36,7 @@
           <a href="{% url 'system_entry' %}">ADC 口腔</a>
         {% endif %}
       </div>
-      {% if staff_shell %}<button class="secondary command-open" type="button" data-command-open aria-haspopup="dialog" aria-controls="staff-command-palette" hidden>快捷跳转 <kbd>⌘K</kbd></button>{% endif %}
+      {% if staff_shell %}<button class="secondary command-open" type="button" data-command-open aria-haspopup="dialog" aria-controls="staff-command-palette" hidden>快捷跳转 <kbd data-command-key>Ctrl+K</kbd></button>{% endif %}
       {% if staff_quick_links %}<nav class="desk-shortcuts" aria-label="快捷查询">
         {% for link in staff_quick_links %}<a href="{{ link.url }}">{{ link.label }}</a>{% endfor %}
       </nav>{% endif %}
@@ -47,8 +47,12 @@
           <div class="desk-account-links">
             {% if workspace_can_switch_role %}<a href="{% url 'select_role' %}" data-switch>切换身份</a>{% endif %}
             <a href="{% url 'public_home' %}">患者服务网站</a>
-            {% if not adc_read_only %}
+            {% if shared_experience_password %}
+              <span>共用体验账号由门店统一维护密码</span>
+            {% elif not adc_read_only %}
               <a href="{% url 'own_password_change' %}">修改我的密码</a>
+            {% endif %}
+            {% if not adc_read_only %}
               <a href="{% url 'mfa_enroll' %}">动态口令与恢复码</a>
             {% endif %}
             <form method="post" action="{% url 'logout' %}">{% csrf_token %}{% workspace_token %}<button class="quiet" type="submit">退出</button></form>
@@ -57,8 +61,9 @@
       {% endif %}
     </header>
     {% if staff_shell %}
-      <dialog id="staff-command-palette" class="staff-command" aria-labelledby="staff-command-title">
+      <dialog id="staff-command-palette" class="staff-command" aria-labelledby="staff-command-title" aria-describedby="staff-command-hint">
         <div class="command-heading"><h2 id="staff-command-title">快捷跳转</h2><button type="button" class="secondary" data-command-close>关闭</button></div>
+        <p id="staff-command-hint">按 <kbd data-command-key>Ctrl+K</kbd> 或 <kbd>/</kbd> 唤起。</p>
         <label for="staff-command-query">搜索当前岗位入口</label>
         <input id="staff-command-query" type="search" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="staff-command-options" autocomplete="off">
         <p role="status" aria-live="polite"></p>

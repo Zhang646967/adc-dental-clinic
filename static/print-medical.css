@@ -58,7 +58,7 @@
   [data-medical-print] :is(.panel, .report-version, .clinical-history, tr, .medical-print-signature) {
     break-inside: avoid;
   }
-  [data-medical-print] :is(.report-version, .report-card:has(.report-text), .bill-paper) {
+  [data-medical-print] :is(.report-version, .report-card:has(.report-text), .bill-paper, .document-body) {
     break-inside: auto;
   }
   [data-medical-print] :is(h1, h2, h3, caption) { break-after: avoid; }

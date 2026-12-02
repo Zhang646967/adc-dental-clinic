@@ -11,8 +11,8 @@
   </div>
   <div class="patient-safety-alerts">
     {% if safety.same_name %}<span class="status-badge status-danger" data-safety-same-name><span aria-hidden="true">⚠</span> 同名患者 · 请核对完整编号</span>{% endif %}
-    {% for tone, label in safety.allergy_badges %}
-      <span class="status-badge status-{{ tone }}" data-safety-allergy="{{ tone }}">{{ label }}</span>
+    {% for tone, label, full_list in safety.allergy_badges %}
+      <span class="status-badge status-{{ tone }}" data-safety-allergy="{{ tone }}"{% if full_list %} title="{{ full_list }}" aria-label="已知过敏：{{ full_list }}"{% endif %}>{{ label }}</span>
     {% endfor %}
   </div>
   <ol class="patient-safety-steps" role="list" aria-label="本次就诊阶段">

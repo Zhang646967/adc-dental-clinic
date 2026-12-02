@@ -9,7 +9,11 @@
       <strong>{{ user.username }}</strong>
       {% if workspace_role != 'PATIENT' or patient_medical %}<a href="{% url 'patient_account' %}">我的账号</a>{% endif %}
       {% if workspace_can_switch_role %}<a href="{% url 'select_role' %}" data-switch>切换身份</a>{% endif %}
-      <a href="{% url 'own_password_change' %}">修改密码</a>
+      {% if shared_experience_password %}
+        <span>共用体验账号由门店统一维护密码</span>
+      {% elif not adc_read_only %}
+        <a href="{% url 'own_password_change' %}">修改密码</a>
+      {% endif %}
       <form method="post" action="{% url 'logout' %}">{% csrf_token %}{% workspace_token %}<button class="button quiet" type="submit">退出</button></form>
     </div>
   </details>

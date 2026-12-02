@@ -20,6 +20,10 @@
 .calendar-board { min-width: 0; margin-block: 1.3rem; }
 .calendar-board h2 { margin-block-end: .15rem; }
 .calendar-board p { margin-block-start: .25rem; }
+.calendar-board-title-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1rem; }
+.calendar-board-release-control { display: inline-flex; align-items: center; gap: .55rem; min-block-size: 2.75rem; cursor: pointer; }
+.calendar-board-release-control input { margin: 0; flex: none; }
+.calendar-board-release-control[hidden], .calendar-card[hidden] { display: none; }
 .calendar-board-scroll {
   inline-size: 100%;
   max-inline-size: 100%;
@@ -70,6 +74,8 @@
 .calendar-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; }
 .calendar-card-time { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .calendar-card-patient { font-weight: 700; }
+.calendar-card-tail { padding-block: 0; }
+.calendar-board-measuring .calendar-card { box-sizing: border-box; inline-size: 14rem; }
 .calendar-card .status-badge { padding-block: 0; }
 .calendar-card-info { --calendar-card-bg: var(--status-info-bg); --calendar-card-border: var(--status-info-border); --calendar-card-ink: var(--status-info-ink); }
 .calendar-card-warn { --calendar-card-bg: var(--status-warn-bg); --calendar-card-border: var(--status-warn-border); --calendar-card-ink: var(--status-warn-ink); }

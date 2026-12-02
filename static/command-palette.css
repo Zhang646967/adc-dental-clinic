@@ -11,7 +11,10 @@
 .staff-command [role="status"] { margin: .5rem 0; }
 [data-clinical-phrases], [data-barcode-finder] { margin-block: .8rem; }
 [data-clinical-phrases] .phrase-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
-[data-barcode-code].barcode-match { outline: 2px solid var(--adc-accent, #16695c); outline-offset: -2px; background: var(--status-info-bg); }
+@media screen {
+  [data-barcode-code] { box-sizing: border-box; padding: .75rem; border-radius: .55rem; overflow-wrap: anywhere; }
+  [data-barcode-code].barcode-match { outline: 2px solid var(--adc-accent, #16695c); outline-offset: -2px; background: var(--status-info-bg); }
+}
 [data-barcode-finder] input { box-sizing: border-box; max-width: 100%; }
 @media print { .command-open, .staff-command, [data-clinical-phrases], [data-barcode-finder] { display: none !important; } }
 .command-open[hidden], [data-clinical-phrases][hidden], [data-barcode-finder][hidden] { display: none; }

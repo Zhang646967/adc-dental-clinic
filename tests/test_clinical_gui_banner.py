@@ -111,17 +111,21 @@ class ClinicalBannerTests(BannerAssertions, ExaminationFixture, TransactionTestC
                          patient_version=self.v.patient.allergy_info_version, status='KNOWN',
                          allergy_ids=[allergy.pk])
         known = self.read_banner(self.staff, 'clinical_encounter', self.v.pk)
-        self.assertIn('已知过敏', known.text)
+        self.assertIn('已知过敏：PRIVATE_ALLERGEN', known.text)
         self.assertIn('status-danger', known.classes)
         self.assertNotIn('尚未复核过敏史', known.text)
-        self.assertNotIn('PRIVATE_ALLERGEN', known.text)
+        for client, route in ((self.front_web, 'clinical_encounter'), (self.web, 'portal_visit')):
+            with self.subTest(without_clinical_banner=route):
+                response = client.get(reverse(route, args=[self.v.pk]))
+                self.assertFalse(BannerHTML(response).found)
+                self.assertNotIn(b'PRIVATE_ALLERGEN', response.content)
         other = Allergy.objects.create(code='GUI-ALLERGY-NEW', name='PRIVATE_OTHER_ALLERGEN')
         patient = Patient.objects.get(pk=self.v.patient_id)
         update_allergies(actor=self.front, patient_id=patient.pk, clinic_id=self.a.pk,
                          expected_version=patient.allergy_info_version, status='KNOWN',
                          allergy_ids=[allergy.pk, other.pk])
         changed = self.read_banner(self.staff, 'clinical_encounter', self.v.pk)
-        self.assertIn('已知过敏', changed.text)
+        self.assertIn('已知过敏：PRIVATE_ALLERGEN、PRIVATE_OTHER_ALLERGEN', changed.text)
         self.assertIn('尚未复核过敏史', changed.text)
 
     def test_doctor_core_pages_render_and_links_stay_within_clinical_scope(self):

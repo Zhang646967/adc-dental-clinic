@@ -6,14 +6,17 @@
   if (!scope) return;
   const input = finder.querySelector('input');
   const status = finder.querySelector('[role="status"]');
-  const rows = [...scope.querySelectorAll('[data-barcode-code]')];
+  const normalize = code => code.trim().toLowerCase();
+  const rows = [...scope.querySelectorAll('[data-barcode-code]')].map(row => ({
+    row, code: normalize(row.dataset.barcodeCode),
+  }));
   let timer;
-  function locate() {
+  function locate(reselect = false) {
     clearTimeout(timer);
-    const code = input.value.trim();
+    const code = normalize(input.value);
     const found = [];
-    for (const row of rows) {
-      const matches = Boolean(code) && row.dataset.barcodeCode === code;
+    for (const {row, code: rowCode} of rows) {
+      const matches = Boolean(code) && rowCode === code;
       row.classList.toggle('barcode-match', matches);
       if (matches) found.push(row);
     }
@@ -23,6 +26,7 @@
     if (disclosure) disclosure.open = true;
     found[0].scrollIntoView({block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
     status.textContent = '已定位 ' + found.length + ' 条匹配记录。';
+    if (reselect) input.select();
   }
   input.addEventListener('input', () => {
     clearTimeout(timer);
@@ -32,7 +36,7 @@
     if (event.key === 'Enter') {
       event.preventDefault();
       event.stopPropagation();
-      if (!event.isComposing) locate();
+      if (!event.isComposing) locate(true);
     }
   });
   finder.hidden = false;

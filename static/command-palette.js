@@ -61,6 +61,11 @@
     const match = matches[i];
     if (match) location.assign(match.href);
   }
+  const platform = navigator.userAgentData?.platform || navigator.platform || navigator.userAgent || '';
+  const isMac = /mac/i.test(platform);
+  const shortcutLabel = isMac ? '⌘K' : 'Ctrl+K';
+  for (const key of document.querySelectorAll('[data-command-key]')) key.textContent = shortcutLabel;
+  trigger.setAttribute('aria-keyshortcuts', isMac ? 'Meta+K /' : 'Control+K /');
   trigger.hidden = false;
   trigger.addEventListener('click', open);
   dialog.querySelector('[data-command-close]').addEventListener('click', () => dialog.close());

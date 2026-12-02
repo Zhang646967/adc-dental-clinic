@@ -93,6 +93,9 @@
       {% if report_unread_count != None %}
         <a href="{% url 'portal_report_notices' %}"><strong>检查报告</strong><span>{% if report_unread_count %}{{ report_unread_count }} 条未读提醒{% else %}查看报告与提醒{% endif %}</span></a>
       {% endif %}
+      {% if can_view_funds or patient_medical %}
+        <a href="{% url 'portal_plans' %}" data-plan-shortcut><strong>治疗方案</strong><span>查看治疗步骤与进度</span></a>
+      {% endif %}
       {% if can_view_funds %}
         <a href="{% url 'portal_billing' %}"><strong>账单与预存</strong><span>核对结算和余额</span></a>
       {% endif %}
@@ -105,7 +108,6 @@
   <nav class="portal-more" aria-labelledby="other-patient-services">
     <a href="{% url 'portal_appointments' %}?queue=history">{% if can_view_funds %}就诊记录{% else %}预约记录{% endif %}</a>
     <a href="{% url 'waitlist' %}">我的候补{% if waiting_count %}（{{ waiting_count }}）{% endif %}</a>
-    {% if can_view_funds or patient_medical %}<a href="{% url 'portal_plans' %}">治疗方案</a>{% endif %}
     {% if can_view_funds %}
       <a href="{% url 'portal_history' %}">健康自述</a>
       <a href="{% url 'clinical_referrals' %}">跨店转诊</a>

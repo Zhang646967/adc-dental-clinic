@@ -95,6 +95,8 @@ function enhanceDentalChart(chart) {
   const form = scope.querySelector('form[data-dental-fields]');
   const defaultForm = scope.querySelector('form[data-dental-default]');
   const defaultText = defaultForm?.elements.namedItem(defaultForm.dataset.dentalDefault);
+  const noteForms = [...scope.querySelectorAll('form[data-dental-note]')].filter(note =>
+    note.closest('[data-dental-scope]') === scope);
   let mode = chart.dataset.dentalMode;
   let selected = null;
   let surfaces = new Set();
@@ -103,9 +105,9 @@ function enhanceDentalChart(chart) {
   const updateMarkers = () => {
     const additions = {};
     const sources = [...scope.querySelectorAll('[data-dental-source]')].map(source => [source.dataset.dentalSource, source.textContent]);
-    for (const source of scope.querySelectorAll('form[data-dental-note]')) {
+    for (const source of noteForms) {
       const existing = source.elements.namedItem(source.dataset.dentalNote);
-      if (existing) sources.push(['finding', existing.defaultValue]);
+      if (existing) sources.push(['finding', existing.value]);
     }
     for (const [kind, value] of sources) {
       if (!Object.hasOwn(MARKS, kind)) continue;
@@ -192,6 +194,15 @@ function enhanceDentalChart(chart) {
     updateSelection();
   });
   if (!editable) return;
+  let markerRefresh;
+  for (const note of noteForms) note.addEventListener('input', event => {
+    if (event.target !== note.elements.namedItem(note.dataset.dentalNote)) return;
+    clearTimeout(markerRefresh);
+    markerRefresh = setTimeout(() => {
+      updateMarkers();
+      updateSelection();
+    }, 120);
+  });
   scope.addEventListener('focusin', event => {
     if (!textTarget(scope, event.target)) return;
     field = event.target;

@@ -1,7 +1,13 @@
 <section class="calendar-board" data-calendar-board data-from-minute="{{ board.first }}"
   data-to-minute="{{ board.last }}"{% if board.today %} data-current-minute="{{ board.current_minute }}"{% endif %}
   aria-labelledby="calendar-board-title">
-  <h2 id="calendar-board-title">{{ selected_day|date:'n月j日' }}时间轴</h2>
+  <div class="calendar-board-title-row">
+    <h2 id="calendar-board-title">{{ selected_day|date:'n月j日' }}时间轴</h2>
+    <label class="calendar-board-release-control" data-calendar-release-control hidden>
+      <input type="checkbox" data-calendar-hide-released>
+      隐藏已取消／已改期记录
+    </label>
+  </div>
   <p id="calendar-board-help" class="muted">北京时间。按医师与已安排的诊室分列，横向滚动查看其他安排。</p>
   <noscript><p class="muted">以下按医师列出安排。出诊维护、候补与调班入口见列表视图。</p></noscript>
   <div class="calendar-board-scroll" role="region" aria-labelledby="calendar-board-title" aria-describedby="calendar-board-help" tabindex="0">
@@ -37,7 +43,7 @@
                     <strong class="calendar-card-time">{{ visit.start|date:'H:i' }}–{{ visit.end|date:'H:i' }}</strong>
                     <span class="status-badge status-{{ visit.tone }}">{{ visit.label }}</span>
                   </span>
-                  <span class="calendar-card-patient">{{ visit.name }}{% if visit.same_name %} <span class="status-badge status-danger">同名</span>{% endif %}</span>
+                  <span class="calendar-card-patient">{{ visit.name }}{% if visit.same_name %} <span class="status-badge status-danger">同名</span> <span class="mono-id calendar-card-tail">尾段 {{ visit.number_tail }}</span>{% endif %}</span>
                   <span>{{ visit.service|default:"预约项目未登记" }}{% if visit.room %} · {{ visit.room }}{% endif %}</span>
                   {% if visit.arrival %}<span>{% if visit.waiting_minutes is not None %}已候诊 {{ visit.waiting_minutes }} 分钟{% else %}到诊 {{ visit.arrival|date:'H:i' }}{% endif %}</span>{% endif %}
                 </a>

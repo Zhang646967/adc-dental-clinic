@@ -3,6 +3,7 @@ from collections import defaultdict
 from datetime import timedelta
 
 from django.db.models import Count, Exists, OuterRef, Prefetch, Q
+from django.db.models.functions import Right
 
 from adc_core.rules import BUSINESS_TZ, CLOSED_STATUSES, OCCUPYING_STATUSES, STATUS_LABELS
 from coordination.models import WaitOffer
@@ -122,8 +123,10 @@ def _board_visits(clinic_id, slot_ids, begin, end):
     visits = Visit.objects.filter(clinic_id=clinic_id, availability_slot_id__in=slot_ids,
                                   scheduled_start__lt=end, scheduled_end__gt=begin)
     same_name = active_same_names_in_clinic(clinic_id, name=OuterRef('patient__name'), patient_id=OuterRef('patient_id'))
-    visits = with_record_start(visits).annotate(same_name=Exists(same_name)).values(
-        'pk', 'visit_no', 'availability_slot_id', 'dentist_id', 'scheduled_start',
+    visits = with_record_start(visits).annotate(
+        same_name=Exists(same_name), number_tail=Right('patient__patient_no', 8),
+    ).values(
+        'pk', 'number_tail', 'availability_slot_id', 'dentist_id', 'scheduled_start',
         'scheduled_end', 'status', 'attended_at', 'record_started_at', 'patient__name', 'same_name',
     ).order_by('scheduled_start', 'pk')
     return list(visits)
@@ -189,6 +192,7 @@ def day_board(clinic_id, day, rows, observed_at):
         arrival = visit['attended_at'] if status == 'CHECKED_IN' else None
         lane['visits'].append({
             'id': visit['pk'], 'name': visit['patient__name'], 'same_name': visit['same_name'],
+            'number_tail': visit['number_tail'],
             'start': visit['scheduled_start'], 'end': visit['scheduled_end'], 'room': room, 'room_id': plan.get('room_id'),
             'service': plan.get('snapshot__service__name') or plan.get('service__name'),
             'status': status, 'tone': STATUS_TONES[status],

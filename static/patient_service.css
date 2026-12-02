@@ -141,6 +141,9 @@
 .portal-search-tabs a { padding: .65rem 1rem; border: 1px solid #d4e2db; border-radius: .65rem; text-decoration: none; background: #fff; }
 .portal-search-tabs a[aria-current="page"] { border-color: #14685d; background: #e2eee7; font-weight: 700; }
 @media (max-width: 680px) {
+  .patient-header.portal-header { position: relative; }
+  .portal-account-menu { position: static; }
+  .portal-account-menu[open] > div { inset-inline-end: 1rem; }
   .patient-nav.portal-nav { justify-content: space-between; gap: .25rem; }
   .portal-nav a { flex: 1 0 auto; }
 }

@@ -53,15 +53,23 @@ ROLE_OPTIONS = {
     'finance_review': ('staff', '复核财务', 'FINANCE'),
 }
 EXPERIENCE_COPY = {
-    'FRONT_DESK': ('门店接诊', '前台接待', '核对预约、登记到诊，安排门店出诊。', '看排班时间轴和同名患者提示。'),
-    'DENTIST': ('门店接诊', '接诊医师', '从接诊清单完成检查并核对治疗方案。', '打开 FDI 牙位图，查看诊椅旁的沟通视图。'),
-    'PHARMACIST': ('门店接诊', '审方／发药药师', '审查处方，并核对调配及发药记录。', '从待审处方进入原单，再核对发药队列。'),
-    'NURSE': ('门店接诊', '临床护理', '按在诊流程核对和记录护理执行。', '从在诊队列打开护理执行记录。'),
-    'MANAGER': ('门店与连锁管理', '诊所店长', '安排门店运营并核对能力启停。', '查看待复核申请，核对变更前后的差异。'),
-    'FINANCE': ('门店与连锁管理', '连锁财务', '独立核对收退款、对账和日结。', '核对待复核收款项目及原始凭据。'),
-    'HQ': ('门店与连锁管理', '总部运营', '查阅连锁门店的授权汇总。', '比较各门店的运营数据。'),
-    'SYSADMIN': ('门店与连锁管理', '技术管理员', '维护员工账号与授权范围。', '核对独立账号、岗位和授权记录。'),
-    'PATIENT': ('患者服务', '患者端', '查看预约、就诊记录和本人获准查阅的报告。', '看首页下一次就诊主卡和未读报告提醒。'),
+    'front': ('门店接诊', '前台接待', '核对预约、登记到诊，安排门店出诊。', '看排班时间轴和同名患者提示。'),
+    'dentist': ('门店接诊', '接诊医师', '从接诊清单完成检查并核对治疗方案。', '打开 FDI 牙位图，查看诊椅旁的沟通视图。'),
+    'pharmacist': ('门店接诊', '审方／发药药师', '审查处方，并核对调配及发药记录。', '从待审处方进入原单，再核对发药队列。'),
+    'nurse': ('门店接诊', '临床护理', '按在诊流程核对和记录护理执行。', '从在诊队列打开护理执行记录。'),
+    'manager': ('门店与连锁管理', '诊所店长', '安排门店运营并核对能力启停。', '查看待复核申请，核对变更前后的差异。'),
+    'finance': ('门店与连锁管理', '连锁财务', '独立核对收退款、对账和日结。', '核对待复核收款项目及原始凭据。'),
+    'hq': ('门店与连锁管理', '总部运营', '查阅连锁门店的授权汇总。', '比较各门店的运营数据。'),
+    'technical': ('门店与连锁管理', '技术管理员', '维护员工账号与授权范围。', '核对独立账号、岗位和授权记录。'),
+    'owner': ('患者服务', '患者端', '查看预约、就诊记录和本人获准查阅的报告。', '看首页下一次就诊主卡和未读报告提醒。'),
+    'delegate': ('患者服务', '预约代办', '协助所选就诊人在获授权门店办理预约、改期与候补。',
+                 '选定就诊人后，核对琥珀色代办横幅、授权门店预约及临床和费用信息的隔离。'),
+    'medical': ('患者服务', '医疗代理', '在授权范围内查阅治疗方案和医疗告知，并提交代理意见。',
+                '选定就诊人后，核对琥珀色代理横幅、指定方案进度及费用清单隔离。'),
+    'manager_review': ('双人复核体验账号', '复核店长', '使用独立主管账号复核门店能力启停与运营审批。',
+                       '对照同一待复核申请的版本、状态与四眼复核入口。'),
+    'finance_review': ('双人复核体验账号', '复核财务', '使用独立财务账号复核收退款、预收抵扣与日结交接。',
+                       '对照同一待核对日结单，核对发起人与复核人职责分离。'),
 }
 EXPERIENCE_KEYS = ('front', 'dentist', 'pharmacist', 'nurse', 'manager', 'finance', 'hq', 'technical',
                    'owner', 'delegate', 'medical', 'manager_review', 'finance_review')
@@ -157,6 +165,14 @@ def require_personal_password(user):
         raise PermissionDenied('此岗位使用共用体验账号，密码由门店统一维护。')
 
 
+def _shared_experience_password(user):
+    try:
+        require_personal_password(user)
+    except PermissionDenied:
+        return True
+    return False
+
+
 def assigned_to(role, user):
     if set(available_roles(user)) != {ROLE_OPTIONS[role][2]}:
         return False
@@ -241,17 +257,12 @@ def _experience_cards(request):
         user = eligible_account(key, entry)
         if user is None or not _password_matches(user, entry['password']):
             continue
-        channel, alias, role = ROLE_OPTIONS[key]
-        group, label, purpose, highlight = EXPERIENCE_COPY[role]
+        channel, _, role = ROLE_OPTIONS[key]
+        group, label, purpose, highlight = EXPERIENCE_COPY[key]
         clinic = _experience_clinic(user, role, entry)
         if role in CLINIC_ROLES and clinic is None:
             continue
         review = key in REVIEW_KEYS
-        if review:
-            group = '双人复核体验账号'
-            highlight = '用独立账号核对另一位经办人提交的申请。'
-        if review or key in ('delegate', 'medical'):
-            label = alias
         scope = clinic.name if clinic else (
             '本人接诊范围' if role == 'DENTIST' else '所选就诊人与授权范围' if role == 'PATIENT'
             else '账号与技术授权' if role == 'SYSADMIN' else '连锁授权范围'
@@ -270,7 +281,10 @@ def experience_context(request):
     match = getattr(request, 'resolver_match', None)
     if not request.user.is_authenticated and (match is None or match.url_name not in ACTIVE_VIEW):
         return {}
-    return {'experience_roles': SimpleLazyObject(lambda: _experience_cards(request))}
+    result = {'experience_roles': SimpleLazyObject(lambda: _experience_cards(request))}
+    if request.user.is_authenticated:
+        result['shared_experience_password'] = SimpleLazyObject(lambda: _shared_experience_password(request.user))
+    return result
 
 
 @sensitive_variables()

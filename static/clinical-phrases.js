@@ -11,19 +11,18 @@
       return field instanceof HTMLTextAreaElement && field.form === form && names.includes(field.name) &&
         field.isConnected && !field.matches(':disabled, [readonly]');
     }
-    if (![...form.elements].some(eligible)) continue;
+    const firstTarget = [...form.elements].find(eligible);
+    if (!firstTarget) continue;
     drawer.dataset.ready = 'true';
     drawer.hidden = false;
     function update(field) {
-      target = eligible(field) ? field : null;
-      for (const button of buttons) button.disabled = !target;
-      status.textContent = target ? '插入到「' + (target.labels[0]?.textContent.trim() || '当前记录栏') + '」的光标处。' :
-        '先将光标放在要填写的记录栏。';
+      target = field;
+      for (const button of buttons) button.disabled = false;
+      status.textContent = '插入到「' + (target.labels[0]?.textContent.trim() || '当前记录栏') + '」的光标处。';
     }
-    update(null);
-    document.addEventListener('focusin', ({target: field}) => {
-      if (drawer.contains(field)) return;
-      update(field);
+    update(firstTarget);
+    form.addEventListener('focusin', ({target: field}) => {
+      if (eligible(field)) update(field);
     });
     drawer.addEventListener('click', event => {
       const button = event.target.closest('button[data-phrase]');
