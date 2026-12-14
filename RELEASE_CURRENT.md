@@ -1,3 +1,11 @@
+# 专业岗位 UX 增强与纯仓库评委查验优化 · 2026 年 12 月
+
+当前主线应用基线为 [`v1.1.0-ux-polish`](https://github.com/Zhang646967/adc-dental-clinic/releases/tag/v1.1.0-ux-polish)（提交 `99698cf9753fe5faa00ee14b4171bd84a2559081`）；320 页课程项目报告与 112 份数据库迁移仍与课程定稿 [`v1.0.0-course-final`](https://github.com/Zhang646967/adc-dental-clinic/releases/tag/v1.0.0-course-final)（`edf2591fa9a5ec24af99dd1e03d1ebf0dfd52718`）保持逐字节一致。
+
+- **8 项专业岗位 UX 优化**（`99698cf9`）：临床安全横幅直出有效过敏原、FDI 牙位图随草稿实时联动与临床短语自动绑定、确认版门诊病历本地黑白 A4 打印、前台排班同名尾八位与释放卡折叠、护理/药师连续扫码定位与卡片留白、店长/财务/总部高频入口重排、跨平台 `Ctrl+K` / `⌘K` 与 390 px 账号菜单防裁切、患者与医疗代理治疗方案入口及双端权限隔离。
+- **应用全绿验证**：PostgreSQL 17.8 四分片 **2,636 项（零跳过）**、**1,242 项静态检查**及 **569 项微信小程序检查**全部通过。[ADC validation](https://github.com/Zhang646967/adc-dental-clinic/actions/runs/46920002511) · [ADC document integrity](https://github.com/Zhang646967/adc-dental-clinic/actions/runs/46920001964)
+- **微信小程序纯仓库查验补强**：基于当前主线 `99698cf9` 在本机隔离 PostgreSQL 17.8 合成演示库通过官方微信开发者工具（iPhone 12/13 Pro 390 px、基础库 3.18.1）实跑截取 **8 张脱敏原生界面截图**（[`docs/wechat-screenshots/`](docs/wechat-screenshots/)），并更新根目录 [README.md](README.md)、[微信小程序查验说明](clients/wechat/README.md) 与 [全岗位体验指南](docs/TEACHER_WALKTHROUGH.md)。本次文档补强零业务代码变更、零迁移变更、零报告 PDF 变更。
+
 # UMLChina B 档课程报告定稿 · 2026 年 12 月 1 日
 
 本次仅修订课程报告与仓库文档。应用代码和香港公网体验实例的运行基线仍为 `e309b8effcc7268ce77fc2be82dbebd4a483ffca`。

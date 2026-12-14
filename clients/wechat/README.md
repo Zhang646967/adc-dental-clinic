@@ -1,37 +1,78 @@
-# ADC 口腔患者小程序
+# ADC 口腔患者小程序（查验与运行说明）
 
-这是原生微信小程序项目，包含 31 个页面，与网站共用账号、患者授权、资源排班和预约数据。患者从主页、预约、就诊、我的进入相应业务。员工使用独立的网站工作台。
+这是原生微信小程序项目，包含 31 个页面，与网站共用账号体系、患者授权、资源排班、诊疗记录和预约数据。患者从「主页 / 预约 / 就诊 / 我的」四个底部标签进入全部患者侧业务；门诊员工使用独立的网站工作台。
 
-- 「费用查询」可查看已发布结算单，再进入对应版本与收退款明细。
-- 「检查报告」从原就诊打开已发布的报告版本，按当前安排显示可用的复诊入口。
-- 「报告与复诊」列出报告发布、更正和撤回提醒。可回到原就诊，并有明确的已读操作。
+> **说明**：因课程项目未申请微信企业认证发布主体，本小程序未上架微信真机扫码体验，而是通过**微信开发者工具实跑截图 + 569 项云端自动化验证 + 官方离线编译 + 本地开发者工具一键导出包**完整交付。同源患者与代理业务亦可在[公网体验入口](https://lijiahao.duckdns.org/experience/)免安装核验。
 
-C6 从「就诊 → 其他就诊服务 → 我的预收与资金流水」及本人账单可进入资金流水，按门店查看已记账预收、有效抵扣、撤销与退款。 [资金口径与授权](../../docs/C6_PATIENT_ADVANCES.md)
+## 实跑界面截图（微信开发者工具 390 px · 基础库 3.18.1）
 
-P1新增门店详情、医师列表与详情，支持先选门店或先选医师后继续原预约、就诊人切换、改期与候补。[选诊试用](../../docs/P1_TRIAL_GUIDE.md) · [验证边界](../../docs/evidence_p1/README.md)。
+以下 8 张截图基于当前主线提交 `99698cf9` 在本机隔离 PostgreSQL 17.8 合成演示库（8 城 20 家虚构门店、60 名虚构医师）中通过官方微信开发者工具实跑截取，全部数据为虚构演示资料：
 
-## 本机运行
+| 1. 访客主页与 20 家门店目录 | 2. 接诊医师名录与选医筛选 | 3. 预约选时段（按日期／按医师） | 4. 患者本人「我的就诊」 |
+| :---: | :---: | :---: | :---: |
+| <img src="../../docs/wechat-screenshots/01-discovery-directory.png" width="185" alt="访客主页与20家门店目录" /> | <img src="../../docs/wechat-screenshots/02-dentists-directory.png" width="185" alt="接诊医师名录与选医筛选" /> | <img src="../../docs/wechat-screenshots/03-booking-slots.png" width="185" alt="预约选时段" /> | <img src="../../docs/wechat-screenshots/04-visits-home.png" width="185" alt="患者本人我的就诊" /> |
 
-1. 确认本机合成后端的实际地址和应用版本。以下命令以端口 18000 为示例，演练时替换为指定的隔离后端地址。
-2. 用微信开发者工具导入包含 `project.config.json` 的目录。游客 AppID `touristappid` 用于本机调试。
-3. 使用私下分配的合成患者账号，从登录页展开账号密码入口。本人资料由前台核验后获得对应的办理权限。
+| 5. 预约与到诊详情 | 6. 检查报告与复诊提醒 | 7. 已发布检查报告详情 | 8. 预约代办权限隔离 |
+| :---: | :---: | :---: | :---: |
+| <img src="../../docs/wechat-screenshots/05-visit-detail.png" width="185" alt="预约与到诊详情" /> | <img src="../../docs/wechat-screenshots/06-report-notices.png" width="185" alt="检查报告与复诊提醒" /> | <img src="../../docs/wechat-screenshots/07-examination-report.png" width="185" alt="已发布检查报告详情" /> | <img src="../../docs/wechat-screenshots/08-proxy-delegate-isolation.png" width="185" alt="预约代办权限隔离" /> |
 
-导出一个独立、可导入的项目目录：
+对照图 4 与图 8 可见：切换为「预约代办」后，页面顶部显示琥珀色受托就诊人横幅（`预约代办 · 仅限授权门店预约`），并自动隐藏患者本人的检查报告、治疗方案与账单预存入口（服务端接口亦返回 403 拒绝）。
+
+## 31 个原生页面功能结构
+
+页面注册清单见 [`miniprogram/app.json`](miniprogram/app.json)，按四个底部标签及业务链路组织：
+
+| 入口分区 | 代表页面 | 核心能力 |
+| --- | --- | --- |
+| **主页（门店与医师发现）** | `discovery`、`clinic`、`dentists`、`dentist` | 定位找附近门店（支持拒绝定位降级手选城市）、门店详情、60 名医师筛选、本人下一次就诊主卡 |
+| **预约（选服务与时段）** | `services`、`service`、`booking`、`confirm`、`waitlist`、`waitjoin`、`offer` | 选服务/门店/医师查号、普通预约与改期前后对照确认、候补登记与限时邀约明确接受 |
+| **就诊（诊疗、报告与费用）** | `home`、`visit`、`report-notices`、`examination`、`plans`、`plan`、`consent`、`billing`、`invoice`、`funds`、`history`、`referrals`、`record-copies`、`help` | 到诊安排与就诊记录、检查报告发布/更正/撤回提醒及版本回查、治疗方案进度与医疗告知决定、账单与收退款明细、从「就诊 → 其他就诊服务 → 我的预收与资金流水」核对预收抵扣与退款（[资金口径与授权](../../docs/C6_PATIENT_ADVANCES.md)）、健康自述、跨店转诊与病历副本申请 |
+| **我的（账号与代理授权）** | `account`、`login`、`web-login`、`enrollment`、`patients`、`medical-authorizations` | 账号登录/MFA/扫码确认、本人建档关联申请、多就诊人切换、预约代办与医疗代理分级隔离 |
+
+## 三种查验方式
+
+### 1. 免安装核验（直接看仓库与云端 CI）
+
+- **实跑界面与测试报告**：查看上方 8 张截图，以及 [320 页课程项目报告](../../课程报告/课程报告_张加良_8210241102.pdf) 第 6.3 节（含 375/390/430 屏宽三档字号实测与跨端一致性数据）。
+- **云端 CI 自动化验真**：查看 GitHub Actions 全绿记录 [ADC validation](https://github.com/Zhang646967/adc-dental-clinic/actions/runs/46920002511) 中 `Verify native mini-program source and transport` 步骤（全部 569 项通过）。
+
+### 2. 10 秒命令行复验（仅需 Node.js）
+
+在仓库根目录执行以下命令，无需安装微信开发者工具或数据库即可验证 31 页源码结构、WXML 事件绑定、WXSS 规范、会话/就诊人切换防串台、代理越权拒绝、字号缩放及页面处理器合约（共 569 项）：
+
+```sh
+node scripts/verify_wechat.cjs
+```
+
+### 3. 本地运行与开发者工具导入
+
+如需在**微信开发者工具**模拟器中交互体验全部 31 个页面：
+
+1. **启动本机合成演示后端**（以 macOS Docker 为例，监听 `http://127.0.0.1:18000`，详见 [本机安装指南](../../docs/MACOS.md)）：
+
+```sh
+./RC_MACOS.sh prepare
+./RC_MACOS.sh new-demo --synthetic-empty-only
+./RC_MACOS.sh start
+```
+
+2. **导出独立、无凭据的可导入小程序目录**：
 
 ```sh
 python3 scripts/prepare_wechat.py --output /tmp/ADC微信小程序 --api-base http://127.0.0.1:18000
 ```
 
-本地关闭域名检查适用于开发工具模拟器。手机访问使用已核验的固定 HTTPS。统一入口和账号获取方式见[仓库首页](../../README.md)。
+3. **导入微信开发者工具并登录**：
+   - 用微信开发者工具导入 `/tmp/ADC微信小程序`（包含 `project.config.json`）。
+   - 未登录工具时默认使用游客 AppID `touristappid` 且已关闭域名校验；若工具已登录微信账号，可在导入弹窗点选「测试号」并在详情中勾选「不校验合法域名」。
+   - 从登录页展开「原账号登录」，使用本机 `.rc/private/demo-credentials.txt` 中生成的合成患者账号密码登录即可体验全部页面。
 
-## 微信和短信能力
+## 微信登录、短信与正式发布边界
 
-微信登录按后端实际配置启用。真实短信可用时才显示相应登录入口。平台联调使用实际 AppID、私有 AppSecret 和经过验收的 HTTPS，结果与游客编译及历史开发版联调分别记录。 [WorkBuddy 部署交接](../../docs/WORKBUDDY_MINIPROGRAM_HANDOFF.md)
-
-有正式 AppID 和已批准的 HTTPS 后端后，可生成开启域名校验的体验版配置：
+微信一键登录与真实短信均按后端实际配置按需启用，未配置凭据时不展示虚假入口。获得正式企业小程序 AppID 及经备案的 HTTPS 根域名后，可生成开启域名校验的体验版工程目录：
 
 ```sh
 python3 scripts/prepare_wechat.py --mode experience --appid wx0123456789abcdef --api-base https://YOUR-APPROVED-HOST --output /tmp/adc-mini-experience
 ```
 
-这条命令只生成项目，不上传微信、不配置平台，也不证明真机可运行。服务必须由授权主管配置资源并发布；小程序不会创建治疗事实、自动收款或越过前台身份核验。
+该命令仅生成不含密钥的工程配置，不自动上传微信、不配置平台白名单，也不等同于真机已上架验收。小程序不会创建临床治疗事实、自动扣款或绕过前台身份核验。[返回仓库首页](../../README.md) · [选诊设计说明](../../docs/P1_TRIAL_GUIDE.md)
