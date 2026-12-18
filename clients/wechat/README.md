@@ -4,13 +4,13 @@
 
 > **说明**：因课程项目未申请微信企业认证发布主体，本小程序未上架微信真机扫码体验，而是通过**微信开发者工具实跑截图 + CI 云端自动化验证（750 项静态/结构/传输检查 + 22 组行为套件 638 项用例）+ 本机微信开发者工具官方 `wcc`/`wcsc` 离线编译 + 本地开发者工具一键导出包**完整交付。同源患者与代理业务亦可在[公网体验入口](https://lijiahao.duckdns.org/experience/)免安装核验。
 
-## 实跑界面截图（微信开发者工具 390 px · 基础库 3.18.1）
+## 实跑界面截图（微信开发者工具 390 px · 基础库 3.18.2）
 
-以下 8 张截图基于当前主线提交 `99698cf9` 在本机隔离 PostgreSQL 17.8 合成演示库（8 城 20 家虚构门店、60 名虚构医师）中通过官方微信开发者工具实跑截取，全部数据为虚构演示资料：
+以下 8 张截图基于 `832cabfa`（`v1.2.0-final-polished`）在公网 12 岗位实机（PostgreSQL 17.8 合成演示库，8 城 20 家虚构门店、60 名虚构医师）中通过官方微信开发者工具实跑截取，全部数据为虚构演示资料：
 
-| 1. 访客主页与 20 家门店目录 | 2. 接诊医师名录与选医筛选 | 3. 预约选时段（按日期／按医师） | 4. 患者本人「我的就诊」 |
+| 1. 访客主页与 20 家门店目录 | 2. 接诊医师名录与选医筛选 | 3. 预约选时段（按日期／按医师） | 4. 患者端「我的就诊」 |
 | :---: | :---: | :---: | :---: |
-| <img src="../../docs/wechat-screenshots/01-discovery-directory.png" width="185" alt="访客主页与20家门店目录" /> | <img src="../../docs/wechat-screenshots/02-dentists-directory.png" width="185" alt="接诊医师名录与选医筛选" /> | <img src="../../docs/wechat-screenshots/03-booking-slots.png" width="185" alt="预约选时段" /> | <img src="../../docs/wechat-screenshots/04-visits-home.png" width="185" alt="患者本人我的就诊" /> |
+| <img src="../../docs/wechat-screenshots/01-discovery-directory.png" width="185" alt="访客主页与20家门店目录" /> | <img src="../../docs/wechat-screenshots/02-dentists-directory.png" width="185" alt="接诊医师名录与选医筛选" /> | <img src="../../docs/wechat-screenshots/03-booking-slots.png" width="185" alt="预约选时段" /> | <img src="../../docs/wechat-screenshots/04-visits-home.png" width="185" alt="患者端我的就诊" /> |
 
 | 5. 预约与到诊详情 | 6. 检查报告与复诊提醒 | 7. 已发布检查报告详情 | 8. 预约代办权限隔离 |
 | :---: | :---: | :---: | :---: |
@@ -34,7 +34,7 @@
 ### 1. 免安装核验（直接看仓库与云端 CI）
 
 - **实跑界面与测试报告**：查看上方 8 张仓库归档实跑截图（`docs/wechat-screenshots/`），以及 [课程项目报告](../../课程报告/课程报告_张加良_8210241102.pdf) 第 6.3 节（含 375/390/430 屏宽四档字号实测表与跨端一致性核验数据；完整高清实跑截图以仓库归档为准）。
-- **云端 CI 自动化验真**：查看 GitHub Actions 全绿记录 [ADC validation](https://github.com/Zhang646967/adc-dental-clinic/actions/runs/46920002511) 中 `Verify native mini-program source and transport` 步骤（CI 云端执行 `node scripts/verify_wechat.cjs`，自动覆盖 **750 项静态/结构/传输检查 + 22 组行为套件 638 项用例**；因云端 runner 未预装微信开发者工具，CI 默认不运行官方离线编译，输出 `compiler.status="not_run"`）。
+- **云端 CI 自动化验真**：查看 GitHub Actions 最新全绿记录 [ADC validation (`50341635259`)](https://github.com/Zhang646967/adc-dental-clinic/actions/runs/50341635259) 中 `Verify native mini-program source and transport` 步骤（CI 云端执行 `node scripts/verify_wechat.cjs`，自动覆盖 **750 项静态/结构/传输检查 + 22 组行为套件 638 项用例**；因云端 runner 未预装微信开发者工具，CI 默认不运行官方离线编译，输出 `compiler.status="not_run"`）。
 
 ### 2. 10 秒命令行复验（仅需 Node.js；本机可选官方离线编译）
 
@@ -54,7 +54,7 @@ ADC_WECHAT_COMPILER_DIR="/Applications/wechatwebdevtools.app/Contents/Resources/
 
 如需在**微信开发者工具**模拟器中交互体验全部 31 个页面：
 
-1. **启动本机合成演示后端**（以 macOS Docker 为例，监听 `http://127.0.0.1:18000`，详见 [本机安装指南](../../docs/MACOS.md)）：
+1. **启动本机合成演示后端**（以 macOS Docker 为例，监听 `http://127.0.0.1:18000`，详见 [本机安装指南](../../docs/MACOS.md#first-run)）：
 
 ```sh
 ./RC_MACOS.sh prepare

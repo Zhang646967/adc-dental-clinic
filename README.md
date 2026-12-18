@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | **1. 官方《软件方法》课程报告** | **322 页**终稿（前置 13 + 正文与参考文献 120 + 附录 189；`6,352,615` B）+ **69 张 Astah 原生矢量图**（含 `图 5-19`，16 张物理 ER 核对 PG 17.8 的 90 条外键）+ **18 张逐像素核验实景截图**（14 Web + 4 小程序，`图 6-1..图 6-18`）+ **176 项用例规约 + SF-01**（`SU-01..SU-177`，跳号 `SU-20`）；34 主目录／87 图目录／218 表目录／220 书签 | [仓库直览 PDF](课程报告/课程报告_张加良_8210241102.pdf) · [报告导览](课程报告/README.md) · [最新 Release `v1.2.0-final-polished` 直下](https://github.com/Zhang646967/adc-dental-clinic/releases) · [首次冻结定稿 `v1.0.0`](https://github.com/Zhang646967/adc-dental-clinic/releases/tag/v1.0.0-course-final) |
 | **2. 公网 12 岗位实景体验** | 免注册一键切岗（不开放 `SYSADMIN`），每日自动刷新当日排班与满格演示样本，**有效开放至 `2027-01-31 23:59`（北京时间）**；到期可本机 Docker 一键复现 | [公网体验入口](https://lijiahao.duckdns.org/experience/) · [全岗位体验指南](docs/TEACHER_WALKTHROUGH.md) |
-| **3. 自动化 CI 全绿验证** | **PostgreSQL 17.8 四分片 `130` 模块 / `2,644` 项（661×4，零跳过）+ 静态与契约检查 `1,251` 项 + 原生微信小程序 `750` 项静态与结构检查 + `22` 组行为套件 `638` 项用例**（合计 `4,645` 项主检 / 含行为套件 `5,283` 项；官方离线编译 31 WXML / 11 WXSS 全过） | [GitHub Actions](https://github.com/Zhang646967/adc-dental-clinic/actions) · [版本与验证基线](RELEASE_CURRENT.md) |
+| **3. 自动化 CI 全绿验证** | **PostgreSQL 17.8 四分片 `130` 模块 / `2,644` 项（661×4，零跳过）+ 静态与契约检查 `1,251` 项 + 原生微信小程序 `750` 项静态与结构检查 + `22` 组行为套件 `638` 项用例**（合计 `4,645` 项主检 / 含行为套件 `5,283` 项；官方离线编译 31 WXML / 11 WXSS 全过） | [ADC validation (`50341635259`)](https://github.com/Zhang646967/adc-dental-clinic/actions/runs/50341635259) · [ADC document integrity (`50341635167`)](https://github.com/Zhang646967/adc-dental-clinic/actions/runs/50341635167) · [版本与验证基线](RELEASE_CURRENT.md) |
 | **4. 数据库与原生小程序工程** | **112 份应用迁移**（+ 15 份 Django 内置迁移 = 127 迁移）、**203 张 SQL 表 / 578 条 SQL 外键**、53 份 PG 触发器迁移；**31 页原生微信小程序** 10 秒零依赖复验 | [数据库结构](docs/database/README.md) · [微信小程序查验](clients/wechat/README.md) · [最新 Release](https://github.com/Zhang646967/adc-dental-clinic/releases) |
 
 门诊首页的「全岗位体验中心」提供 **12 个公网入口**：`门店接诊` 4 岗、`门店与连锁管理` 3 岗、`患者服务` 3 岗、`双人复核体验账号` 2 岗。
@@ -38,7 +38,7 @@
 | :---: | :---: | :---: | :---: |
 | <img src="docs/wechat-screenshots/01-discovery-directory.png" width="185" alt="小程序主页与20家门店目录" /> | <img src="docs/wechat-screenshots/04-visits-home.png" width="185" alt="小程序患者端我的就诊" /> | <img src="docs/wechat-screenshots/07-examination-report.png" width="185" alt="小程序已发布检查报告" /> | <img src="docs/wechat-screenshots/08-proxy-delegate-isolation.png" width="185" alt="小程序预约代办权限隔离" /> |
 
-- **免安装查验**：查看全部 8 张微信开发者工具实跑截图与 31 页清单见 [微信小程序查验说明](clients/wechat/README.md)；跨端字号与实测数据见课程报告第 6.3 节；云端自动化验真见 [GitHub Actions](https://github.com/Zhang646967/adc-dental-clinic/actions)（基线全绿记录 [ADC validation](https://github.com/Zhang646967/adc-dental-clinic/actions/runs/46920002511)）。
+- **免安装查验**：查看全部 8 张微信开发者工具实跑截图与 31 页清单见 [微信小程序查验说明](clients/wechat/README.md)；跨端字号与实测数据见课程报告第 6.3 节；云端自动化验真见最新全绿记录 [ADC validation (`50341635259`)](https://github.com/Zhang646967/adc-dental-clinic/actions/runs/50341635259) 与 [GitHub Actions](https://github.com/Zhang646967/adc-dental-clinic/actions)。
 - **10 秒命令行复验**（仅需 Node.js）：clone 仓库后执行 `node scripts/verify_wechat.cjs`，即可本地复现全部 **`750` 项静态／结构校验 + `22` 组行为套件 `638` 项用例**（含页面处理器、权限拦截与传输合约）；若本机已安装微信开发者工具，传入 `ADC_WECHAT_COMPILER_DIR` 还可同步复现 31 页 WXML / 11 份 WXSS 官方离线编译。
 - **微信开发者工具本地运行**：按 [本地运行与导入步骤](clients/wechat/README.md#3-本地运行与开发者工具导入) 启动本机演示后端并执行 `python3 scripts/prepare_wechat.py` 导出无凭据工程，即可用微信开发者工具导入体验全部 31 页。
 
@@ -52,6 +52,6 @@
 - **安装与运维**：[Linux 机构安装与恢复](deployment/clinic/OPERATIONS.md) · [本机 Docker 快速启动](docs/MACOS.md#first-run) · [历史 C5 部署演练](docs/C5_UNIFIED_DEPLOYMENT.md) · [部署目录说明](deployment/README.md)
 - **数据与文档**：[数据库结构（203 表 / 578 外键）](docs/database/README.md) · [字段目录](docs/database/FIELD_CATALOG.md) · [外键清单](docs/database/RELATIONSHIPS.md) · [项目文档索引](docs/README.md) · [版本与验收基线](RELEASE_CURRENT.md)
 - **核心代码模块**：[预约与排班](scheduling/) · [病历与诊疗](clinical/) · [财务与对账](finance/) · [耗材与护理](supplies/) · [患者服务](portal/) · [微信小程序（31 页）](clients/wechat/README.md)
-- **验证与发布记录**：[GitHub Actions 全部记录](https://github.com/Zhang646967/adc-dental-clinic/actions) · [历次 Release](https://github.com/Zhang646967/adc-dental-clinic/releases) · 基线全绿存档 [ADC validation (`46920002511`)](https://github.com/Zhang646967/adc-dental-clinic/actions/runs/46920002511) · [ADC document integrity (`49231712733`)](https://github.com/Zhang646967/adc-dental-clinic/actions/runs/49231712733)
+- **验证与发布记录**：[GitHub Actions 全部记录](https://github.com/Zhang646967/adc-dental-clinic/actions) · [历次 Release](https://github.com/Zhang646967/adc-dental-clinic/releases) · `v1.2.0-final-polished` 双 CI 全绿记录 [ADC validation (`50341635259`)](https://github.com/Zhang646967/adc-dental-clinic/actions/runs/50341635259) · [ADC document integrity (`50341635167`)](https://github.com/Zhang646967/adc-dental-clinic/actions/runs/50341635167)
 
 </details>
