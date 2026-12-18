@@ -87,6 +87,7 @@
   }
   [data-medical-print] :is(h2, h3) { margin-bottom: 2mm; }
   [data-medical-print] .panel { margin: 3mm 0; padding: 3mm; border-radius: 0; }
+  [data-medical-print] .medical-print-safety { border: 1.5pt solid #000 !important; }
   [data-medical-print] .medical-print-heading {
     margin-bottom: 4mm;
     padding-bottom: 3mm;

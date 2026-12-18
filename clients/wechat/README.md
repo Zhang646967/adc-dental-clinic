@@ -2,7 +2,7 @@
 
 这是原生微信小程序项目，包含 31 个页面，与网站共用账号体系、患者授权、资源排班、诊疗记录和预约数据。患者从「主页 / 预约 / 就诊 / 我的」四个底部标签进入全部患者侧业务；门诊员工使用独立的网站工作台。
 
-> **说明**：因课程项目未申请微信企业认证发布主体，本小程序未上架微信真机扫码体验，而是通过**微信开发者工具实跑截图 + 569 项云端自动化验证 + 官方离线编译 + 本地开发者工具一键导出包**完整交付。同源患者与代理业务亦可在[公网体验入口](https://lijiahao.duckdns.org/experience/)免安装核验。
+> **说明**：因课程项目未申请微信企业认证发布主体，本小程序未上架微信真机扫码体验，而是通过**微信开发者工具实跑截图 + CI 云端自动化验证（750 项静态/结构/传输检查 + 22 组行为套件 638 项用例）+ 本机微信开发者工具官方 `wcc`/`wcsc` 离线编译 + 本地开发者工具一键导出包**完整交付。同源患者与代理业务亦可在[公网体验入口](https://lijiahao.duckdns.org/experience/)免安装核验。
 
 ## 实跑界面截图（微信开发者工具 390 px · 基础库 3.18.1）
 
@@ -16,7 +16,7 @@
 | :---: | :---: | :---: | :---: |
 | <img src="../../docs/wechat-screenshots/05-visit-detail.png" width="185" alt="预约与到诊详情" /> | <img src="../../docs/wechat-screenshots/06-report-notices.png" width="185" alt="检查报告与复诊提醒" /> | <img src="../../docs/wechat-screenshots/07-examination-report.png" width="185" alt="已发布检查报告详情" /> | <img src="../../docs/wechat-screenshots/08-proxy-delegate-isolation.png" width="185" alt="预约代办权限隔离" /> |
 
-对照图 4 与图 8 可见：切换为「预约代办」后，页面顶部显示琥珀色受托就诊人横幅（`预约代办 · 仅限授权门店预约`），并自动隐藏患者本人的检查报告、治疗方案与账单预存入口（服务端接口亦返回 403 拒绝）。
+对照图 4 与图 8 可见：切换为「预约代办」后，全部 16 个代办可访问页面（含 `services`、`service`、`help` 及就诊/预约链路）顶部统一显示琥珀色受托就诊人横幅（`预约代办 · 仅限授权门店预约`），匿名访客不会看到就诊人切换栏，并自动隐藏患者本人的检查报告、治疗方案与账单预存入口（服务端接口亦返回 403 拒绝）。全量 31/31 个页面均已配置独立中文导航栏标题（`navigationBarTitleText`）。
 
 ## 31 个原生页面功能结构
 
@@ -33,15 +33,21 @@
 
 ### 1. 免安装核验（直接看仓库与云端 CI）
 
-- **实跑界面与测试报告**：查看上方 8 张截图，以及 [320 页课程项目报告](../../课程报告/课程报告_张加良_8210241102.pdf) 第 6.3 节（含 375/390/430 屏宽三档字号实测与跨端一致性数据）。
-- **云端 CI 自动化验真**：查看 GitHub Actions 全绿记录 [ADC validation](https://github.com/Zhang646967/adc-dental-clinic/actions/runs/46920002511) 中 `Verify native mini-program source and transport` 步骤（全部 569 项通过）。
+- **实跑界面与测试报告**：查看上方 8 张仓库归档实跑截图（`docs/wechat-screenshots/`），以及 [课程项目报告](../../课程报告/课程报告_张加良_8210241102.pdf) 第 6.3 节（含 375/390/430 屏宽四档字号实测表与跨端一致性核验数据；完整高清实跑截图以仓库归档为准）。
+- **云端 CI 自动化验真**：查看 GitHub Actions 全绿记录 [ADC validation](https://github.com/Zhang646967/adc-dental-clinic/actions/runs/46920002511) 中 `Verify native mini-program source and transport` 步骤（CI 云端执行 `node scripts/verify_wechat.cjs`，自动覆盖 **750 项静态/结构/传输检查 + 22 组行为套件 638 项用例**；因云端 runner 未预装微信开发者工具，CI 默认不运行官方离线编译，输出 `compiler.status="not_run"`）。
 
-### 2. 10 秒命令行复验（仅需 Node.js）
+### 2. 10 秒命令行复验（仅需 Node.js；本机可选官方离线编译）
 
-在仓库根目录执行以下命令，无需安装微信开发者工具或数据库即可验证 31 页源码结构、WXML 事件绑定、WXSS 规范、会话/就诊人切换防串台、代理越权拒绝、字号缩放及页面处理器合约（共 569 项）：
+在仓库根目录执行以下命令，无需安装微信开发者工具或数据库即可验证 31 页源码结构、31 页独立导航标题、全量 11 个 WXSS 样式表、WXML 全量 `bind*` 事件绑定与静态样式类、搜索框 `class="input"`、16 页受托横幅一致性和访客防护、会话/Cookie/就诊人切换防串台、代理越权拒绝、基础库 3.x 字号缩放兼容及页面处理器合约（共 **750 项静态/结构检查 + 22 组行为套件 638 项用例**）：
 
 ```sh
 node scripts/verify_wechat.cjs
+```
+
+如本机已安装微信开发者工具（macOS 默认内置 `wcc`/`wcsc`），可传入 `ADC_WECHAT_COMPILER_DIR` 同步执行**微信官方离线语法编译**（已实测 `wxml_pages=31, wxss_files=11` 全部通过）：
+
+```sh
+ADC_WECHAT_COMPILER_DIR="/Applications/wechatwebdevtools.app/Contents/Resources/app.asar.unpacked/node_modules/wcc-exec" node scripts/verify_wechat.cjs
 ```
 
 ### 3. 本地运行与开发者工具导入

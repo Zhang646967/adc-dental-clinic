@@ -24,6 +24,7 @@ server {
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-Proto https;
         proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-ADC-Client-IP $remote_addr;
         proxy_set_header Connection '';
         proxy_read_timeout 35s;
         proxy_pass http://web:8000;
@@ -33,6 +34,7 @@ server {
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-Proto https;
         proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-ADC-Client-IP $remote_addr;
         proxy_set_header Connection '';
         proxy_read_timeout 35s;
         proxy_pass http://web:8000;

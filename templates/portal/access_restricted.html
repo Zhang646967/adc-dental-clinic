@@ -1,0 +1,18 @@
+{% extends 'portal/base.html' %}
+{% block title %}当前授权范围提示 · ADC 口腔{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>当前授权范围暂不支持查看此页面</h1>
+  <p role="alert">{{ problem }}</p>
+  <p>预约代办仅限授权门店的预约与候补办理；医疗代理仅限指定治疗方案与医疗告知。如需办理本人业务或其他就诊人事项，请切换就诊人或由患者本人登录查看。</p>
+  {% include 'release/request_reference.html' %}
+  <div class="actions">
+    <a class="button" href="{% url 'portal_subjects' %}">切换就诊人</a>
+    {% if patient_medical %}
+    <a class="button secondary" href="{% url 'portal_plans' %}">返回授权治疗方案</a>
+    {% else %}
+    <a class="button secondary" href="{% url 'portal_home' %}">返回患者服务中心</a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

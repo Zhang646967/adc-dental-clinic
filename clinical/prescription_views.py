@@ -21,6 +21,7 @@ from clinical.prescription_access import active_duties, pharmacist, prescriber, 
 from clinical.prescription_forms import PrescriptionConfirmForm, PrescriptionDecisionForm, PrescriptionForm, PrescriptionItems
 from clinical.prescription_models import Prescription, PrescriptionDecision, PrescriptionDuty, PrescriptionVersion
 from clinical.prescription_payload import catalogue_for
+from patients.selectors import has_active_same_name_in_clinic
 from scheduling.models import Visit
 from workspaces.views import select_clinic
 
@@ -168,9 +169,17 @@ def detail(request, pk):
                     return _preview(request, data, token, visit=case.visit, version=version)
         else:
             status = 400
+    patient = case.visit.patient
+    patient_allergy_names = (
+        list(patient.allergy_links.filter(is_active=True).order_by('allergy__name', 'allergy_id')
+             .values_list('allergy__name', flat=True))
+        if patient.allergy_status == 'KNOWN' else []
+    )
     return clinical_render(request, 'clinical/prescription_detail.html', dict(
         case=case, visit=case.visit, version=version, versions=versions, current=current,
-        confirmed_allergy=cmd.submitted_allergy_snapshot(version) if editable else None,
+        confirmed_allergy=cmd.submitted_allergy_snapshot(version),
+        patient_allergy_names=patient_allergy_names,
+        patient_same_name=has_active_same_name_in_clinic(patient, case.visit.clinic_id),
         pharmacist=is_pharmacist, editable=editable, form=form, history=case_history(version),
         can_dispense=is_pharmacist and dispensing.enabled(case.visit.clinic_id) and active_duties(
             request.user.pk, PrescriptionDuty.Kind.DISPENSE).filter(clinic_id=case.visit.clinic_id).exists(),

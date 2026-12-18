@@ -3,7 +3,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db.models import Q, Sum
+from django.db.models import Exists, OuterRef, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
@@ -14,6 +14,7 @@ from adc_core.http_support import EXPECTED_ERRORS, add_error
 from clinical.pharmacy_models import DispenseMovement
 from clinical.plan_models import PerformedProcedure
 from equipment.forms import ExplicitProposalForm
+from patients.selectors import active_same_names_in_clinic
 from scheduling.models import Visit
 from supplies import nursing, stock
 from supplies.access import duties, nurse, require_enabled, warehouse
@@ -156,6 +157,8 @@ def nursing_queue(request):
         visits=visits.filter(nursing_executions__isnull=False).exclude(status='CHECKED_IN').distinct()
     else:
         visits=visits.filter(status='CHECKED_IN',patient__is_active=True)
+    same_name=active_same_names_in_clinic(clinic,name=OuterRef('patient__name'),patient_id=OuterRef('patient_id'))
+    visits=visits.annotate(same_name=Exists(same_name))
     return render(request,'supplies/nursing_queue.html',dict(
         page=_page(visits.order_by('-attended_at','-pk'),request),past=past,
         can_release=NursingDuty.Kind.STERILITY in kinds,

@@ -11,3 +11,4 @@
 .compare-details .compare-fact { margin: 4rpx 0; overflow-wrap: anywhere; }
 .reschedule-summary .changed-duration { color: #764b13; font-weight: 600; }
 .compare-details .checkout-id { overflow-wrap: anywhere; }
+.compare-disclosure { width: 100%; margin: 4rpx 0 12rpx; }

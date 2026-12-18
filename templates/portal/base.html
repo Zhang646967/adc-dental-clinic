@@ -24,9 +24,9 @@
   {% if workspace_role == 'PATIENT' and not patient_medical %}
     {% with route=request.resolver_match.url_name %}
     <a href="{% url 'portal_home' %}"{% if route == 'portal_home' %} aria-current="page"{% endif %}>主页</a>
-    <a href="{% url 'portal_slots' %}"{% if route == 'portal_slots' or route == 'portal_confirm' %} aria-current="page"{% endif %}>预约</a>
-    <a href="{% url 'portal_appointments' %}"{% if route == 'portal_appointments' or route == 'portal_visit' or route == 'waitlist' or route == 'portal_billing' %} aria-current="page"{% endif %}>就诊</a>
-    <a href="{% url 'patient_account' %}"{% if route == 'patient_account' %} aria-current="page"{% endif %}>我的</a>
+    <a href="{% url 'portal_slots' %}"{% if route == 'portal_slots' or route == 'portal_confirm' or route == 'portal_booking_result' %} aria-current="page"{% endif %}>预约</a>
+    <a href="{% url 'portal_appointments' %}"{% if route == 'portal_appointments' or route == 'portal_visit' or route == 'portal_reschedule' or route == 'portal_cancel' or route == 'waitlist' or route == 'wait_offer' or route == 'portal_billing' or route == 'portal_invoice' or route == 'portal_funds' or route == 'portal_plans' or route == 'portal_plan' or route == 'portal_plan_decision' or route == 'portal_consent' or route == 'portal_report_notices' or route == 'portal_examination' or route == 'portal_history' or route == 'portal_record_copies' or route == 'portal_record_copy_new' or route == 'portal_record_copy' or route == 'portal_record_copy_confirm' or route == 'clinical_referrals' or route == 'clinical_referral_detail' %} aria-current="page"{% endif %}>就诊</a>
+    <a href="{% url 'patient_account' %}"{% if route == 'patient_account' or route == 'patient_enrollment_new' or route == 'patient_enrollment_edit' or route == 'portal_subjects' or route == 'portal_medical_authorizations' or route == 'portal_medical_proxy' or route == 'own_password_change' or route == 'patient_sms_bind' %} aria-current="page"{% endif %}>我的</a>
     {% endwith %}
   {% else %}
     {% for item in workspace_nav %}<a href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.label }}</a>{% endfor %}

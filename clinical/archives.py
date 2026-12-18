@@ -47,7 +47,7 @@ def lock_source(visit_id):
     visit=Visit.objects.select_for_update(of=('self',)).select_related('patient','clinic','dentist').get(pk=visit_id)
     Patient.objects.select_for_update().get(pk=visit.patient_id)
     encounter=ClinicalEncounter.objects.select_for_update().get(visit=visit)
-    list(ClinicalDocument.objects.select_for_update().filter(encounter=encounter))
+    list(ClinicalDocument.objects.select_for_update().filter(encounter=encounter).order_by('pk'))
     return visit,encounter
 
 

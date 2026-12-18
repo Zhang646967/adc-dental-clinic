@@ -267,7 +267,7 @@
 .portal-home-attention p { margin: .2rem 0 0; color: var(--adc-muted); }
 .portal-home-attention a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; }
 
-.portal-home-layout .portal-shortcut-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.portal-home-layout .portal-shortcut-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
 .portal-home-layout .portal-shortcut-grid a {
   padding: .95rem 1rem;
   border-color: var(--adc-border);

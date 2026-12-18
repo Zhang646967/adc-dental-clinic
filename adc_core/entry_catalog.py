@@ -120,8 +120,16 @@ def render_entry(routes, *, standalone=False, root=None):
         assets += '<script defer>' + (root / 'static/system_entry.js').read_text(encoding='utf-8') + '</script>'
     else:
         assets = '<link rel="stylesheet" href="/static/system_entry.css"><script defer src="/static/system_entry.js"></script>'
+    standalone_banner = (
+        '<aside class="standalone-notice" role="note" aria-label="本地与在线评审说明">'
+        '<strong>本机离线入口说明：</strong>'
+        '本文件仅供本机 Docker 启动后（<code>127.0.0.1:18000</code>）使用；'
+        '在线评审请直接打开公网 12 岗位体验入口 <code>https://lijiahao.duckdns.org/experience/</code>'
+        '（有效至 2027-01-31）与仓库首页 <code>README.md</code>。'
+        '</aside>'
+    ) if standalone else ''
     return Template((root / 'templates/entry/index.html').read_text(encoding='utf-8')).substitute(
-        assets=assets, scenarios="\n".join(cards),
+        assets=assets, standalone_banner=standalone_banner, scenarios="\n".join(cards),
         patient_link=link('portal_login', '进入患者服务 →', 'entry-button'),
         staff_link=link('login', '进入员工工作台 →', 'entry-button entry-button-light'),
         workspace_link=link('dashboard', '回到当前工作台 →'),

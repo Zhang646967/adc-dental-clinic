@@ -53,6 +53,28 @@ def _canonical_ip(value):
     return getattr(ip, 'ipv4_mapped', None) or ip
 
 
+def client_ip(request, *, missing_remote_default='', strict=False):
+    raw_peer = request.META.get('REMOTE_ADDR', missing_remote_default)
+    try:
+        peer = _canonical_ip(raw_peer)
+    except ValueError:
+        if strict:
+            raise
+        return 'unknown'
+    address = str(peer)
+    # G4 keeps the web port off the host and overwrites the header at its TLS
+    # proxy. A public direct peer cannot override its address with a header.
+    if getattr(settings, 'SECURE_PROXY_SSL_HEADER', None) and peer.is_private:
+        header = request.META.get('HTTP_X_ADC_CLIENT_IP')
+        if header:
+            try:
+                address = str(_canonical_ip(header))
+            except ValueError:
+                if strict:
+                    raise
+    return address
+
+
 @sensitive_variables()
 def _scope(request, credentials=None):
     username, password = credentials if credentials is not None else (
@@ -65,19 +87,7 @@ def _scope(request, credentials=None):
     if len(username) > 150:
         return None
     username = normalize('NFKC', username).casefold()
-    try:
-        peer = _canonical_ip(request.META.get('REMOTE_ADDR', ''))
-    except ValueError:
-        address = 'unknown'
-    else:
-        address = str(peer)
-        # G4 keeps the web port off the host and overwrites the header at its TLS
-        # proxy. A public direct peer cannot override its address with a header.
-        if settings.SECURE_PROXY_SSL_HEADER and peer.is_private:
-            try:
-                address = str(_canonical_ip(request.META.get('HTTP_X_ADC_CLIENT_IP', '')))
-            except ValueError:
-                pass
+    address = client_ip(request)
     return salted_hmac('adc.password-login.v1', f'{username}\0{address}', algorithm='sha256').hexdigest()[:48]
 
 

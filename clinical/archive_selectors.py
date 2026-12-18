@@ -82,9 +82,10 @@ def worklist(actor):
 
 
 def summary(actor):
-    ctx=require_active(actor,('FRONT_DESK','MANAGER','HQ'))
+    require_active(actor,('FRONT_DESK','MANAGER','HQ'))
+    ctx=actor._adc_workspace
     heads=ClinicalArchive.objects.all()
-    if actor._adc_workspace.role!='HQ':heads=heads.filter(encounter__visit__clinic_id__in=clinic_ids(actor,roles=('FRONT_DESK','MANAGER')))
+    if ctx.role!='HQ':heads=heads.filter(encounter__visit__clinic_id__in=clinic_ids(actor,roles=('FRONT_DESK','MANAGER')))
     counts=heads.values('encounter__visit__clinic__name').annotate(total=Count('pk',distinct=True),
         archived_total=Count('pk',filter=Q(packages__submission__kind='ARCHIVE'),distinct=True),
         pending_total=Count('pk',filter=Q(submissions__state='PENDING'),distinct=True),
@@ -94,4 +95,11 @@ def summary(actor):
         pending=Exists(ArchiveSubmission.objects.filter(archive_id=OuterRef('pk'),state='PENDING')),
         generation_failed=Exists(ArchiveSubmission.objects.filter(archive_id=OuterRef('pk'),state='FAILED')),
         review_owner=Subquery(ArchiveSubmission.objects.filter(archive_id=OuterRef('pk'),state__in=['PENDING','APPROVED','FAILED']).order_by('-number').values('assigned_reviewer__user__username')[:1]))
-    return dict(counts=counts,front_rows=heads.select_related('encounter__visit','responsible').order_by('due_at','pk') if actor._adc_workspace.role=='FRONT_DESK' else [],now=timezone.now())
+    can_verify_record_copies = False
+    if ctx.role == 'FRONT_DESK' and ctx.clinic_id:
+        from accounts.models import RoleAssignment
+        can_verify_record_copies = RoleAssignment.objects.filter(
+            user=actor, role='FRONT_DESK', clinic_id=ctx.clinic_id,
+            scope_kind='CLINIC', is_active=True, can_verify_record_copies=True, clinic__is_active=True,
+        ).exists()
+    return dict(counts=counts,front_rows=heads.select_related('encounter__visit','responsible').order_by('due_at','pk') if ctx.role=='FRONT_DESK' else [],can_verify_record_copies=can_verify_record_copies,now=timezone.now())

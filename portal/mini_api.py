@@ -171,6 +171,7 @@ def mfa_verify(request):
         return response
     if not verified:
         return result(request, status=400, code='MFA_INVALID', message='密码或验证码不正确，或验证码已使用。')
+    request.session.cycle_key()
     complete_login_workspace(request, 'PATIENT')
     return result(request, session_data(request))
 
@@ -178,7 +179,7 @@ def mfa_verify(request):
 def visit_data(visit, *, actor=None, now=None):
     now = now or timezone.now()
     plan = current_plan(visit)
-    contact=(plan.snapshot.get('public_clinic') if plan else None) or dict(name=visit.clinic.name,address=visit.clinic.postal_address,phone=visit.clinic.phone)
+    contact=(plan.snapshot.get('public_clinic') if plan else None) or visit.clinic.public_contact
     successor = Visit.objects.filter(replaces_visit_id=visit.pk, patient_id=visit.patient_id).values_list('pk', flat=True).first()
     return dict(id=visit.pk, visit_no=visit.visit_no, clinic_id=visit.clinic_id, clinic=contact['name'],
         dentist=visit.dentist.name, start=visit.scheduled_start.isoformat(), end=visit.scheduled_end.isoformat(),

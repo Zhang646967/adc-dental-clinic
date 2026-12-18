@@ -111,6 +111,5 @@ Page({
     if(!Number.isSafeInteger(id)||id<=0)return;
     this.setData({rows:this.data.rows.map(row=>row.id===id?Object.assign({},row,{open:!row.open}):row)});
   },
-  book() { navigation.navigateTo({url:'/pages/services/index'}); },
-  async logout() { try { await api.signOut(); getApp().globalData.bookingIntent=null;navigation.reLaunch({url:'/pages/discovery/index'}); } catch(e) { showError(this,e,{separateRequestId:true}); } }
+  book() { navigation.navigateTo({url:'/pages/services/index'}); }
 });

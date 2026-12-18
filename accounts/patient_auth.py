@@ -10,6 +10,7 @@ from django.views.decorators.debug import sensitive_variables
 from accounts.models import UserAccount
 from accounts.external_models import AccountPhone,ExternalIdentity,SmsChallenge
 from accounts.external_identity import _account_actor,_record
+from accounts.password_limits import client_ip
 from accounts import auth_providers
 from adc_core.commands import business_errors
 from adc_core.rules import RuleError
@@ -60,6 +61,8 @@ def exchange_identity(*,provider,app_id,subject,existing_user=None,existing_pass
         if any(has_live_credentials(u) for u in users.values()):raise PermissionDenied('真实认证账号不能使用演示验证码。')
     if existing_user is not None:
         user=users[existing_user.pk]
+        from portal.course_roles import require_personal_password
+        require_personal_password(user)
         from portal.policies import has_patient_account
         if not user.is_active or not has_patient_account(user) or (binding_actor is None and not user.check_password(existing_password or '')):
             raise PermissionDenied('原患者账号核对未通过，请重新登录。')
@@ -96,11 +99,14 @@ def request_sms(*,request,phone,purpose,confirmed,captcha_key=''):
     if confirmed is not True:raise RuleError('请同意使用此号码接收验证码并办理本人账号。')
     if not caps['sms_enabled']:raise RuleError('短信注册尚未开通，请使用账号密码登录。')
     phone=phone_number(phone);user=None
-    if purpose=='BIND':_account_actor(request.user);user=request.user
+    if purpose=='BIND':
+        _account_actor(request.user)
+        from portal.course_roles import require_personal_password
+        require_personal_password(request.user)
+        user=request.user
     elif purpose!='LOGIN':raise RuleError('验证码用途无效。')
     session=session_key(request,create=True)
-    address=request.META.get('HTTP_X_ADC_CLIENT_IP') if getattr(settings,'SECURE_PROXY_SSL_HEADER',None) else None
-    try:address=str(ipaddress.ip_address(address or request.META.get('REMOTE_ADDR','127.0.0.1')))
+    try:address=client_ip(request,missing_remote_default='127.0.0.1',strict=True)
     except ValueError:raise RuleError('无法确认访问来源，请稍后重试。') from None
     ip=digest('ip:'+address);now=timezone.now();code=f'{secrets.randbelow(1000000):06d}';pk=uuid4()
     if settings.ADC_SMS_PROVIDER=='cloudbase' and phone not in settings.ADC_SMS_ALLOWED_TEST_PHONES:
@@ -171,6 +177,8 @@ def confirm_sms(*,request,challenge,phone,code,purpose,confirmed):
 @sensitive_variables()
 def bind_wechat_phone(*,actor,code,confirmed):
     writable();_account_actor(actor)
+    from portal.course_roles import require_personal_password
+    require_personal_password(actor)
     if confirmed is not True:raise RuleError('请确认授权微信手机号用于本人账号联络和登录。')
     if not ExternalIdentity.objects.filter(user=actor,provider='WECHAT_MINI',app_id=settings.ADC_WECHAT_MINI_APP_ID).exists():
         raise RuleError('请先登录并绑定当前小程序微信身份，再授权手机号。')

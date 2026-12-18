@@ -23,7 +23,8 @@
 .calendar-board-title-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1rem; }
 .calendar-board-release-control { display: inline-flex; align-items: center; gap: .55rem; min-block-size: 2.75rem; cursor: pointer; }
 .calendar-board-release-control input { margin: 0; flex: none; }
-.calendar-board-release-control[hidden], .calendar-card[hidden] { display: none; }
+.calendar-board-release-status { font-size: .85rem; }
+.calendar-board-release-control[hidden], .calendar-board-release-status[hidden], .calendar-card[hidden] { display: none; }
 .calendar-board-scroll {
   inline-size: 100%;
   max-inline-size: 100%;

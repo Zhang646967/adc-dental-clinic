@@ -252,16 +252,23 @@ def navigation(request):
             try:
                 basis=selected_proxy(user)
                 data.update(patient_subject=basis.proxy.patient.name,patient_delegated=True,patient_medical=True,
-                    patient_capacity=basis.proxy.get_kind_display()+' · '+basis.proxy.clinic.name,workspace_scope='独立医疗授权')
+                    patient_capacity=basis.proxy.get_kind_display()+' · '+basis.proxy.clinic.public_contact['name'],workspace_scope='独立医疗授权')
                 routes=[('portal_medical_authorizations','医疗事项'),('portal_subjects','选择就诊人'),('portal_plans','授权步骤')]
                 if ctx.patient_grant_id:routes.extend([('portal_appointments','当前患者预约'),('waitlist','当前患者候补')])
-                data['workspace_nav']=[dict(url=reverse(n),label=label,active=False) for n,label in routes]
+                medical_active={
+                    'portal_medical_authorizations':{'portal_medical_authorizations','portal_medical_proxy'},
+                    'portal_subjects':{'portal_subjects'},
+                    'portal_plans':{'portal_plans','portal_plan','portal_plan_decision','portal_consent'},
+                    'portal_appointments':{'portal_appointments','portal_visit','portal_reschedule','portal_cancel'},
+                    'waitlist':{'waitlist','wait_offer'},
+                }
+                data['workspace_nav']=[dict(url=reverse(n),label=label,active=page in medical_active.get(n,{n})) for n,label in routes]
                 return data
             except (PermissionDenied,RuleError):return data
         try:
             access=patient_access(user)
             data.update(patient_subject=access.patient.name,patient_delegated=access.delegated,
-                patient_capacity=(access.source.relationship.get_kind_display()+' · '+access.source.relationship.clinic.name) if access.delegated else '本人',
+                patient_capacity=(access.source.relationship.get_kind_display()+' · '+access.source.relationship.clinic.public_contact['name']) if access.delegated else '本人',
                 workspace_scope='预约代办' if access.delegated else '本人资料')
             if access.delegated:
                 data['workspace_nav']=[item for item in data['workspace_nav'] if item['url'] not in (reverse('clinical_referrals'),reverse('portal_history'),reverse('portal_plans'))]

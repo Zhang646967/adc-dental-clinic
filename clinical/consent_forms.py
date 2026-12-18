@@ -17,14 +17,23 @@ class ConsentActionForm(forms.Form):
     occurred_at = forms.DateTimeField(label='纸质决定实际时间', required=False, widget=forms.DateTimeInput(attrs={'type': 'datetime-local'}))
     paper_verified = forms.BooleanField(label='已核对指定决定人纸质原件、对应版本和实际时间；本操作没有代点账号', required=False)
 
-    def __init__(self, *args, doctor=False, proxy=False, **kwargs):
+    def __init__(self, *args, doctor=False, proxy=False, proxy_kind=None, **kwargs):
         super().__init__(*args, **kwargs)
         if doctor:
             self.fields['action'].choices = [('PUBLISH', '确认告知／重新告知'), ('ANSWER', '答复具体问题')] + self.fields['action'].choices
         else:
             for key in ('proxy_version','proxy_verified','identity_reference', 'self_qualified', 'amendment_reason', 'reply_to', 'paper', 'reference', 'occurred_at', 'paper_verified'):
                 self.fields.pop(key)
-        if proxy:self.fields['action'].choices=[(k,v.replace('本人','医疗代理')) for k,v in self.fields['action'].choices]
+        if proxy:
+            agreed_label = '代理同意（基于监护医疗授权）' if proxy_kind == 'GUARDIAN' else '代理同意（基于书面医疗授权）'
+            proxy_labels = {
+                'QUESTION': '代理提问',
+                'AGREED': agreed_label,
+                'DECLINED': '代理拒绝',
+                'DEFERRED': '代理暂缓',
+                'WITHDRAWN': '代理撤回同意',
+            }
+            self.fields['action'].choices = [(k, proxy_labels.get(k, v.replace('本人', '医疗代理'))) for k, v in self.fields['action'].choices]
 
     def values(self):
         values = dict(self.cleaned_data);action = values.pop('action');version = values.pop('version', None)

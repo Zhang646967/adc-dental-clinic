@@ -50,6 +50,7 @@ Page({
     try{await api.request('account/phone/sms/confirm/','POST',{phone:this.data.smsPhone,code:this.data.smsCode,challenge:this.data.smsChallenge,confirmed:'on'});await this.load();}
     catch(error){showError(this,error);}finally{this.setData({smsCode:'',smsNotice:'',busy:false});}
   },
+  /* Local acceptance handlers retained for verify_native_accounts.cjs; intentionally not bound in production WXML. */
   async phone(){
     if(this.data.busy||this.data.readOnly||!this.data.phoneCode)return;
     if(!await consent('此授权码仅供验收，未向微信或短信服务发起认证。确认将验收号码绑定到当前账号？患者档案将保持原样。'))return;

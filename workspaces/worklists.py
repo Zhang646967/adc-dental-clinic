@@ -6,7 +6,8 @@ changes a visit, offer, task, invoice, cost, permission or notification.
 from urllib.parse import urlencode
 
 from django.core.exceptions import PermissionDenied
-from django.db.models import Count, Q, F
+from django.db.models import Count, Exists, OuterRef, Q, F
+from django.db.models.functions import Right
 from django.urls import reverse
 from django.utils import timezone
 
@@ -17,6 +18,7 @@ from coordination.models import CoordinationTask, WaitOffer, WaitRequest
 from coordination.presentation import active_offers
 from finance.models import Quarter
 from finance.selectors import _quarter_work_rows
+from patients.selectors import active_same_names_in_clinic
 from scheduling.models import AvailabilitySlot,Visit
 from scheduling.selectors import visible_visits
 from scheduling.worklists import arrival_handoffs, visit_queue
@@ -48,7 +50,9 @@ def _visit_item(visit, *, metadata=False):
 def _handoff_item(visit, role):
     doctor = role == 'DENTIST'
     return {'title': visit.patient.name, 'detail': f'{visit.clinic.name} · {visit.dentist.name}',
-            'visit_no': visit.visit_no, 'when': visit.attended_at, 'record_started_at': visit.record_started_at,
+            'visit_no': visit.visit_no, 'patient_no_tail': getattr(visit, 'patient_no_tail', ''),
+            'same_name': bool(getattr(visit, 'same_name', False)),
+            'when': visit.attended_at, 'record_started_at': visit.record_started_at,
             'url': reverse('care_workspace' if doctor else 'visit_detail', args=[visit.pk]),
             'action': '进入接诊' if doctor else '核对到诊'}
 
@@ -72,6 +76,90 @@ def _correction_group(actor, *, finance):
                                'action': '核对账单版本'},
                   _url('corrections', queue='review' if finance else 'open'),
                   '按申请时间先后跟进；旧账单继续保留，申请人与审核人必须不同。')
+
+
+def _finance_pending_groups(actor):
+    from equipment.models import EquipmentCostAmendment
+    from finance.advance_models import AdvanceAllocation, AdvanceAllocationReversal
+    from finance.cash_models import CashEntry
+    from finance.daily_models import DailyClose
+
+    daily_rows = DailyClose.objects.filter(
+        state='PENDING', next_version__isnull=True,
+    ).exclude(prepared_by_id=actor.pk).select_related('clinic', 'prepared_by').order_by('business_date', 'prepared_at', 'pk')
+    cash_rows = CashEntry.objects.filter(
+        state='PENDING',
+    ).exclude(prepared_by_id=actor.pk).select_related('clinic', 'prepared_by').order_by('prepared_at', 'pk')
+    alloc_rows = AdvanceAllocation.objects.filter(
+        state='PENDING',
+    ).exclude(prepared_by_id=actor.pk).select_related('receipt__clinic', 'prepared_by').order_by('prepared_at', 'pk')
+    reversal_rows = AdvanceAllocationReversal.objects.filter(
+        state='PENDING',
+    ).exclude(prepared_by_id=actor.pk)
+    equip_rows = EquipmentCostAmendment.objects.filter(
+        state='PENDING',
+    ).exclude(prepared_by_id=actor.pk)
+
+    daily_group = _group(
+        'daily_closes', '可独立复核的日结交接', daily_rows,
+        lambda row: {
+            'title': f'{row.clinic.name} · {row.business_date:%Y-%m-%d} 日结（第 {row.version} 版）',
+            'detail': f'发起人 {row.prepared_by.username} · 待独立复核',
+            'when': row.prepared_at,
+            'url': reverse('daily_close_detail', args=[row.pk]),
+            'action': '独立复核日结',
+        },
+        _url('daily_close_list', state='PENDING'),
+        '发起人与财务复核人必须为不同账号；打开原日结核对四类金额与差异说明。',
+    )
+    cash_group = _group(
+        'cash_reviews', '可独立审核的收退款与资金申请', cash_rows,
+        lambda row: {
+            'title': f'资金申请 #{row.pk} · {row.display_kind} ¥{row.amount}',
+            'detail': f'{row.clinic.name} · 业务日期 {row.occurred_on:%Y-%m-%d} · 发起人 {row.prepared_by.username}',
+            'when': row.prepared_at,
+            'url': reverse('cash_detail', args=[row.pk]),
+            'action': '独立审核资金',
+        },
+        _url('cash_list', state='PENDING'),
+        '待审请求不计入已入账资金；经办人与审核人必须不同。',
+    )
+    alloc_group = _group(
+        'advance_allocations', '可独立复核的预收抵扣申请', alloc_rows,
+        lambda row: {
+            'title': f'预收抵扣 #{row.pk} · ¥{row.total}',
+            'detail': f'{row.receipt.clinic.name} · 发起人 {row.prepared_by.username} · 待财务复核',
+            'when': row.prepared_at,
+            'url': reverse('advance_allocation_detail', args=[row.pk]),
+            'action': '独立复核抵扣',
+        },
+        _url('advance_allocation_list', state='PENDING'),
+        '仅可抵扣已记账预收余额；发起人与复核人必须不同。',
+    )
+    cards = []
+    if daily_group['total']:
+        cards.append({'label': '待独立复核日结', 'count': daily_group['total'],
+                      'url': _url('daily_close_list', state='PENDING'),
+                      'note': '核对当日四类金额与差异，与发起人分岗复核。'})
+    if cash_group['total']:
+        cards.append({'label': '待独立审核收退款', 'count': cash_group['total'],
+                      'url': _url('cash_list', state='PENDING'),
+                      'note': '核对原始凭据、金额与收退方向后再确认记账。'})
+    if alloc_group['total']:
+        cards.append({'label': '预收抵扣待复核', 'count': alloc_group['total'],
+                      'url': _url('advance_allocation_list', state='PENDING'),
+                      'note': '核对结算单责任余额与预收来源后独立复核。'})
+    rev_count = reversal_rows.count()
+    if rev_count:
+        cards.append({'label': '预收抵扣撤销待复核', 'count': rev_count,
+                      'url': _url('advance_reversal_list', state='PENDING'),
+                      'note': '核对撤销依据后独立复核；原抵扣历史保留。'})
+    equip_count = equip_rows.count()
+    if equip_count:
+        cards.append({'label': '设备费用补正待审核', 'count': equip_count,
+                      'url': reverse('equipment_cost_queue'),
+                      'note': '核对原始凭据与费用依据后独立审核。'})
+    return (daily_group, cash_group, alloc_group), cards
 
 
 def _quarters(actor, now):
@@ -131,7 +219,9 @@ def workspace_worklist(actor):
             result['has_items'] = any(group['total'] for group in groups)
             return result
         if role == 'FINANCE':
-            groups.extend((_correction_group(actor, finance=True), _quarters(actor, now)))
+            finance_groups, finance_cards = _finance_pending_groups(actor)
+            groups.extend((*finance_groups, _correction_group(actor, finance=True), _quarters(actor, now)))
+            result['cards'].extend(finance_cards)
         else:
             visits = visible_visits(actor).select_related('clinic', 'dentist')
             if role in ('FRONT_DESK', 'DENTIST'):
@@ -143,8 +233,23 @@ def workspace_worklist(actor):
                     groups.append(_group(key, title, visit_queue(visits, key, now).order_by('scheduled_start', 'pk'),
                                          _visit_item, _url('visits', queue=key), note))
             if role in ('FRONT_DESK', 'DENTIST'):
+                handoffs = arrival_handoffs(actor, visits)
+                if role == 'FRONT_DESK':
+                    same_name = active_same_names_in_clinic(
+                        context.clinic_id, name=OuterRef('patient__name'), patient_id=OuterRef('patient_id'),
+                    )
+                else:
+                    from patients.models import Patient
+                    same_name = Patient.objects.filter(
+                        Q(created_in_clinic_id=OuterRef('clinic_id')) | Q(visits__clinic_id=OuterRef('clinic_id')),
+                        name=OuterRef('patient__name'), is_active=True,
+                    ).exclude(pk=OuterRef('patient_id'))
+                handoffs = handoffs.annotate(
+                    same_name=Exists(same_name),
+                    patient_no_tail=Right('patient__patient_no', 8),
+                )
                 groups.append(_group('care', '本店到诊交接' if role == 'FRONT_DESK' else '本人到诊交接',
-                    arrival_handoffs(actor, visits), lambda row: _handoff_item(row, role),
+                    handoffs, lambda row: _handoff_item(row, role),
                     _url('visits', queue='care'), '按实际到诊先后排列，跨日未结束的就诊也在此处。'))
             if role == 'DENTIST':
                 groups.append(_correction_group(actor, finance=False))

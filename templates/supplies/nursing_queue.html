@@ -12,8 +12,8 @@
 <section class="panel">
   {% for visit in page %}
   <article class="clinical-history">
-    <h2><a href="{% url 'nursing_detail' visit.pk %}">{{ visit.visit_no }} · {{ visit.patient.name }}</a></h2>
-    <p>患者编号 {{ visit.patient.patient_no }} · {{ visit.get_status_display }} · 到诊 {{ visit.attended_at|date:'Y-m-d H:i' }}</p>
+    <h2><a href="{% url 'nursing_detail' visit.pk %}">{{ visit.visit_no }} · {{ visit.patient.name }}</a>{% if visit.same_name %} <span class="status-badge status-danger">同名</span>{% endif %}</h2>
+    <p>患者编号尾段 <span class="mono-id">{{ visit.patient.patient_no|slice:"-8:" }}</span>（{{ visit.patient.patient_no }}）· {{ visit.get_status_display }} · 到诊 {{ visit.attended_at|date:'Y-m-d H:i' }}</p>
   </article>
   {% empty %}
     {% if past %}{% url 'nursing_queue' as current_queue %}

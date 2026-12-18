@@ -47,12 +47,14 @@ def _details(actor, step_id, *, visit_id=None, revision=None):
         if not signer_allowed:
             can_agree=False
             reason='此版本指定另一位决定人；请联系负责医师核对本人意见与代理范围，不自动替换已有决定。'
+    clinic_obj = selected_step.version.plan.origin_encounter.visit.clinic
+    clinic_label = clinic_obj.public_contact['name'] if actor._adc_workspace.role == 'PATIENT' else clinic_obj.name
     return dict(step=step, patient=patient, case=case, version=version, versions=versions,
         data=dict(step=selected_step.pk, plan=selected_step.version.plan_id, plan_version=selected_step.version.revision,
             consent=case.pk if case else None, version=version.pk if version else None,
             revision=version.revision if version else None, is_current=current,
             versions=[dict(revision=v.revision, step=v.step_version_id, plan_version=v.step_version.version.revision) for v in versions],
-            patient=patient.name, clinic=selected_step.version.plan.origin_encounter.visit.clinic.name,
+            patient=patient.name, clinic=clinic_label,
             description=selected_step.description, tooth=selected_step.tooth, surface=selected_step.surface,
             doctor=version.prepared_by.dentist.name if version else '',
             disclosure=notice, recorded_at=version.recorded_at.isoformat() if version else None,

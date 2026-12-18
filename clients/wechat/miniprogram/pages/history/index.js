@@ -58,5 +58,10 @@ Page({
  refresh(){if(!this.data.busy)return this.load(true);},
  expand(e){const id=Number(e.currentTarget.dataset.id);this.setData({expanded:this.data.expanded===id?null:id});},
  turn(e){if(this.data.busy)return;const page=this.data.page+Number(e.currentTarget.dataset.step);if(page<1||page>this.data.pages)return;this.setData({page});return this.load();},
+ onHide(){
+  const clearBase={rows:[],expanded:null,patientName:'',patientCapacity:'',patientDelegated:false,patientMedical:false};
+  if(this.data.dirty||this.data.uncertain)this.setData(clearBase);
+  else{this.clear();this.setData(clearBase);}
+ },
  onUnload(){this.clear();this._subject=null;}
 });

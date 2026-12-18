@@ -113,7 +113,7 @@ class MacDemoProcessTests(unittest.TestCase):
 
     def test_origin_checks_database_health_body_and_closes_connection(self):
         response = Mock(status=200)
-        response.read.return_value = b'{"status":"ok","version":"1.0.0-rc.1"}'
+        response.read.return_value = b'{"status":"ok","version":"1.2.0"}'
         with patch('scripts.g4_mac_demo.HTTPConnection') as connect:
             connection = connect.return_value
             connection.getresponse.return_value = response

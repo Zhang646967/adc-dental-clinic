@@ -95,6 +95,8 @@ def exchange_login(*,code,existing_user=None,existing_password=None):
         raise PermissionDenied('已通过平台认证的账号请使用已绑定的登录方式。')
     if existing_user is not None:
         user=users[existing_user.pk]
+        from portal.course_roles import require_personal_password
+        require_personal_password(user)
         if not user.is_active or not user.check_password(existing_password or ''):raise PermissionDenied('原账号核对未通过。')
         from portal.policies import has_patient_account
         if not has_patient_account(user):raise PermissionDenied('原账号没有患者通道，请先办理本人档案关联。')
@@ -119,6 +121,8 @@ def verify_phone(*,actor,code,confirmed):
     if confirmed is not True:raise RuleError('请确认绑定此本地联络号码。此操作不验证真实手机号。')
     row=_consume(code,'PHONE')
     user=UserAccount.objects.select_for_update().get(pk=actor.pk)
+    from portal.course_roles import require_personal_password
+    require_personal_password(user)
     _account_actor(actor)
     from accounts.auth_config import has_live_credentials
     if has_live_credentials(user):raise PermissionDenied('已通过平台认证的账号须使用平台核验的手机号凭据。')
@@ -140,6 +144,8 @@ def unlink_identity(*,actor,identity_id,expected_revision,password,confirmed):
     if confirmed is not True:raise RuleError('请明确确认解除本次快捷登录绑定。')
     identity=ExternalIdentity.objects.select_for_update().get(pk=identity_id,user_id=actor.pk)
     user=UserAccount.objects.select_for_update().get(pk=actor.pk)
+    from portal.course_roles import require_personal_password
+    require_personal_password(user)
     _account_actor(actor)
     if not user.has_usable_password() or not user.check_password(password):raise RuleError('请先通过账号恢复设置可用密码，再核对密码解绑。')
     if identity.revision!=expected_revision:raise RuleError('绑定已变化，请刷新；没有覆盖原结果。')

@@ -49,8 +49,25 @@ def workspace(request, step_id, pk=None):
         from clinical.encounter_selectors import encounter_details
         visit = encounter_details(request.user, pk)['visit']
     back = reverse('clinical_consent', kwargs=dict(pk=pk, step_id=step_id)) if doctor else reverse('portal_consent', kwargs=dict(step_id=step_id))
+    proxy_basis = None
+    is_proxy_user = False
+    if not doctor:
+        from portal.medical_authority import is_proxy_context, selected_proxy
+        is_proxy_user = is_proxy_context(request.user)
+        if is_proxy_user:
+            try:
+                proxy_basis = selected_proxy(request.user)
+            except EXPECTED_ERRORS:
+                proxy_basis = None
+    proxy_kind = (
+        proxy_basis.proxy.kind if proxy_basis
+        else d['version'].proxy_version.proxy.kind if d['version'] and d['version'].proxy_version_id
+        else None
+    )
     context = dict(d, medical=d['data'], base_template='base.html' if doctor else 'portal/base.html', doctor=doctor, back=back,
-                   visit=visit, patient_binding=patient_form_binding(request.user, visit) if visit else '')
+                   visit=visit, patient_binding=patient_form_binding(request.user, visit) if visit else '',
+                   proxy_delegate_name=proxy_basis.delegate_name if proxy_basis else '',
+                   proxy_kind_label=proxy_basis.proxy.get_kind_display() if proxy_basis else '')
     if request.method == 'POST' and request.POST.get('phase') == 'confirm':
         form = ConfirmPlanActionForm(request.POST);data = None
         if form.is_valid():
@@ -61,7 +78,7 @@ def workspace(request, step_id, pk=None):
             except EXPECTED_ERRORS as exc:add_error(form, exc)
             else:messages.success(request, '医疗沟通／决定已保留。' + ('已核对原提交结果。' if replay else ''));return redirect(back)
         return clinical_render(request, 'clinical/consent_preview.html', dict(context, confirm_form=form, preview=data if form.is_valid() else None), status=409)
-    form = ConsentActionForm(request.POST or None, doctor=doctor, proxy=bool(d['version'] and d['version'].signer_kind=='PROXY'), initial=dict(version=d['version'].pk if d['version'] else None))
+    form = ConsentActionForm(request.POST or None, doctor=doctor, proxy=bool(is_proxy_user or (d['version'] and d['version'].signer_kind=='PROXY')), proxy_kind=proxy_kind, initial=dict(version=d['version'].pk if d['version'] else None))
     if request.method == 'POST':
         if doctor:check_patient_form(request.user, visit, request.POST.get('patient_binding', ''))
         if form.is_valid():

@@ -41,5 +41,6 @@ Page({
     try{await api.request('account/enrollment/confirm/','POST',{proposal_token:this.data.preview.proposal_token,confirmed:'on'});this.setData({uncertain:false});navigation.redirectTo({url:'/pages/account/index'});}
     catch(e){if(e.code==='NETWORK_UNCONFIRMED')this.setData({uncertain:true});else this.setData({preview:null});showError(this,e);}finally{this.setData({busy:false});}
   },
+  onHide(){if(!this.data.uncertain)this.setData({preview:null,patientMessage:'',error:''});},
   revise(){if(!this.data.uncertain)this.setData({preview:null});}
 });

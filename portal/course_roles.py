@@ -25,7 +25,7 @@ from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
 from django.views.decorators.http import require_POST
 
-from accounts.models import UserAccount
+from accounts.models import RoleAssignment, UserAccount
 from accounts.password_limits import guard_password_login
 from care.audit import emit
 from portal.mini_api import endpoint, result
@@ -129,7 +129,8 @@ def public_trial_roles():
         return {}
     return {
         role: entry for role, entry in roster['roles'].items()
-        if role in ROLE_OPTIONS and isinstance(entry, dict) and isinstance(entry.get('username'), str)
+        if role in ROLE_OPTIONS and role != 'technical' and ROLE_OPTIONS[role][2] != 'SYSADMIN'
+        and isinstance(entry, dict) and isinstance(entry.get('username'), str)
         and re.fullmatch(r'trial_' + role + r'(?:_[a-zA-Z0-9_-]+)?', entry['username'])
     }
 
@@ -203,7 +204,9 @@ def _password_matches(user, password):
 
 @sensitive_variables()
 def eligible_account(role, entry):
-    if not isinstance(entry, dict):
+    if not isinstance(entry, dict) or role not in ROLE_OPTIONS:
+        return None
+    if public_trial_database() and (role == 'technical' or ROLE_OPTIONS[role][2] == 'SYSADMIN'):
         return None
     username, password = entry.get('username'), entry.get('password')
     if not isinstance(username, str) or not 0 < len(username) <= 150:
@@ -211,7 +214,11 @@ def eligible_account(role, entry):
     if not isinstance(password, str) or not 0 < len(password) <= 128:
         return None
     user = UserAccount.objects.filter(username=username, is_active=True, is_staff=False, is_superuser=False).first()
-    if user is not None and user.has_usable_password() and assigned_to(role, user):
+    if user is None:
+        return None
+    if public_trial_database() and RoleAssignment.objects.filter(user=user, role='SYSADMIN', is_active=True).exists():
+        return None
+    if user.has_usable_password() and assigned_to(role, user):
         return user
     return None
 

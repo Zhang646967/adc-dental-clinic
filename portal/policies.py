@@ -112,18 +112,18 @@ def subject_choices(user):
     own=PatientAccess.objects.filter(user_id=user.pk, is_active=True, patient__is_active=True).select_related('patient').first()
     if own:
         rows.append(dict(key='self', name=own.patient.name, capacity='本人', clinic='', expires=None))
-    for grant in active_grants(user).select_related('relationship__patient','relationship__clinic').order_by('relationship__patient__patient_no','pk'):
+    for grant in active_grants(user).select_related('relationship__patient','relationship__clinic__public_directory').order_by('relationship__patient__patient_no','pk'):
         r=grant.relationship
         rows.append(dict(key=f'grant:{grant.pk}', name=r.patient.name, capacity=r.get_kind_display()+' · 预约代办',
-            clinic=r.clinic.name, expires=grant.valid_until.isoformat()))
+            clinic=r.clinic.public_contact['name'], expires=grant.valid_until.isoformat()))
     from portal.medical_authority import active_proxies, latest_version, verify_version
-    for proxy in active_proxies(user).select_related('patient','clinic').order_by('pk'):
+    for proxy in active_proxies(user).select_related('patient','clinic__public_directory').order_by('pk'):
         version=latest_version(proxy)
         try: verify_version(version,actor=user)
         except PermissionDenied: continue
         appointment=active_grants(user).filter(relationship__patient_id=proxy.patient_id,relationship__clinic_id=proxy.clinic_id).first()
         if appointment: rows=[r for r in rows if r['key']!=f'grant:{appointment.pk}']
-        rows.append(dict(key=f'medical:{proxy.pk}',name=proxy.patient.name,capacity=proxy.get_kind_display()+' · 医疗事项'+('＋代约' if appointment else ''),clinic=proxy.clinic.name,expires=version.valid_until.isoformat(),medical=True,can_book=bool(appointment)))
+        rows.append(dict(key=f'medical:{proxy.pk}',name=proxy.patient.name,capacity=proxy.get_kind_display()+' · 医疗事项'+('＋代约' if appointment else ''),clinic=proxy.clinic.public_contact['name'],expires=version.valid_until.isoformat(),medical=True,can_book=bool(appointment)))
     return rows
 
 

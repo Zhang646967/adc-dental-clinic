@@ -37,6 +37,7 @@ Page({
    this.setData({preview:null,checked:false,done:r.referral.status_label,busy:false});await this.load();
   }catch(e){showError(this,e);}
  },
+ onHide(){this.setData({rows:[],preview:null,checked:false,done:'',patientName:'',patientCapacity:'',patientDelegated:false,patientMedical:false});},
  cancel(){if(!this.data.busy)this.setData({preview:null,checked:false});},
  turn(e){if(this.data.busy)return;this.setData({page:this.data.page+Number(e.currentTarget.dataset.step),preview:null,checked:false});this.load();}
 });

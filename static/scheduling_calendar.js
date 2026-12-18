@@ -70,6 +70,7 @@
 
   const plans = layoutCards();
   const releaseControl = board.querySelector('[data-calendar-release-control]');
+  const releaseStatus = board.querySelector('[data-calendar-release-status]');
   const scroller = board.querySelector('.calendar-board-scroll');
   const hideReleased = releaseControl?.querySelector('[data-calendar-hide-released]');
   if (hideReleased) {
@@ -79,6 +80,18 @@
       const top = scroller.scrollTop;
       const left = scroller.scrollLeft;
       for (const card of releasedCards) card.hidden = hideReleased.checked;
+      if (releaseStatus) {
+        if (!hideReleased.checked) {
+          releaseStatus.textContent = '';
+          releaseStatus.hidden = true;
+        } else if (releasedCards.length === 0) {
+          releaseStatus.textContent = '当日无已取消或已改期记录';
+          releaseStatus.hidden = false;
+        } else {
+          releaseStatus.textContent = '已隐藏 ' + releasedCards.length + ' 条已取消／已改期记录';
+          releaseStatus.hidden = false;
+        }
+      }
       layoutCards();
       scroller.scrollTop = top;
       scroller.scrollLeft = left;

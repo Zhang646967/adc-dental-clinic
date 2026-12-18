@@ -2,7 +2,7 @@ const textScale=require('../../utils/text-scale');
 const navigation=require('../../utils/navigation');
 const api=require('../../utils/api'),{showError,dateTime}=require('../../utils/format');
 Page({
-  data:{ticket:null,expiresLabel:'',busy:false,error:'',notice:''},
+  data:{ticket:null,expiresLabel:'',busy:false,error:'',notice:'',readOnly:false},
   onShow(){textScale.apply(this);},
   async onLoad(options){
     const value=options.scene?decodeURIComponent(options.scene):options.ticket;
@@ -13,11 +13,11 @@ Page({
       const session=await api.bootstrap();
       if(!session.account_authenticated){navigation.reLaunch({url:'/pages/login/index'});return;}
       const ticket=await api.request('account/web-login/','GET',{ticket:value});
-      this.setData({ticket,expiresLabel:dateTime(ticket.expires_at),notice:ticket.state!=='PENDING'?'登录码已办理或过期，请在电脑核对。':''});
+      this.setData({ticket,expiresLabel:dateTime(ticket.expires_at),readOnly:!!session.read_only,notice:ticket.state!=='PENDING'?'登录码已办理或过期，请在电脑核对。':''});
     }catch(e){showError(this,e);}finally{this.setData({busy:false});}
   },
   async decide(decision){
-    if(this.data.busy||!this.value)return;this.setData({busy:true,error:''});
+    if(this.data.busy||this.data.readOnly||!this.value)return;this.setData({busy:true,error:''});
     try{
       let code='';
       if(decision==='approve'){

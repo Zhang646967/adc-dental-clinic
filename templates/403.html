@@ -11,23 +11,33 @@
 <body class="login-body">
   <a class="skip" href="#main">跳到主要内容</a>
   <main id="main" class="login-card" tabindex="-1">
-    <div class="eyebrow">ADC / 业务范围核对</div>
     {% if read_only_denial %}
+    <div class="eyebrow">ADC / 业务范围核对</div>
     <h1>当前实例只读</h1>
     <p role="alert">当前入口仅供查阅，本次更改未保存。</p>
+    <p>仍可查阅获授权的记录；身份或诊所切换不会解除只读限制。</p>
+    <p>如果刚才提交的结果不确定，请先核对已保存记录，再决定是否重新办理。</p>
+    {% include 'release/request_reference.html' %}
+    <a class="button" href="{% url 'dashboard' %}">返回当前工作台</a>
+    {% elif request.workspace and request.workspace.role == 'PATIENT' %}
+    <div class="eyebrow">ADC 口腔 / 授权范围提示</div>
+    <h1>当前授权范围暂不支持查看此页面</h1>
+    <p role="alert">您当前选择的就诊人或授权范围未包含此项服务。预约代办仅限授权门店预约，医疗代理仅限指定医疗方案与告知。</p>
+    <p>如需办理本人业务或查看其他就诊人，请先切换就诊人，或由患者本人登录查看。</p>
+    {% include 'release/request_reference.html' %}
+    <div class="actions">
+      <a class="button" href="{% url 'portal_subjects' %}">切换就诊人</a>
+      <a class="button secondary" href="{% url 'portal_home' %}">返回患者服务中心</a>
+    </div>
     {% else %}
+    <div class="eyebrow">ADC / 业务范围核对</div>
     <h1>当前身份无法继续这一步</h1>
     <p role="alert">当前身份、诊所范围、授权或页面状态不允许继续。请从当前工作台核对后重新进入。</p>
-    {% endif %}
-
-    {% if read_only_denial %}
-    <p>仍可查阅获授权的记录；身份或诊所切换不会解除只读限制。</p>
-    {% else %}
     <p>切换身份或诊所后，请重新打开业务页面；授权变化后，请重新登录。</p>
-    {% endif %}
     <p>如果刚才提交的结果不确定，请先在工作台核对已保存记录，再决定是否重新办理。</p>
     {% include 'release/request_reference.html' %}
     <a class="button" href="{% url 'dashboard' %}">返回当前工作台</a>
+    {% endif %}
   </main>
 </body>
 </html>

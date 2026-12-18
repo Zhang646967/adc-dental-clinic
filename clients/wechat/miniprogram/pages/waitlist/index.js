@@ -22,7 +22,7 @@ Page({
   offer(e){navigation.navigateTo({url:`/pages/offer/index?id=${e.currentTarget.dataset.id}`});},
   visit(e){navigation.navigateTo({url:`/pages/visit/index?id=${e.currentTarget.dataset.id}`});},
   async withdraw(e){
-    if(this.data.busy)return;this.setData({busy:true,error:'',requestId:''});
+    if(this.data.busy||this.data.readOnly)return;this.setData({busy:true,error:'',requestId:''});
     const id=e.currentTarget.dataset.id;
     try{const p=await api.request(`waitlist/${id}/withdraw/preview/`,'POST');
       getApp().globalData.review={subjectKey:api.sessionInfo().subject_key,workspaceKey:api.sessionInfo().workspace_id,subjectRevision:api.sessionInfo().subject_revision,kind:'wait_withdraw',preview:p,path:`waitlist/${id}/withdraw/confirm/`};

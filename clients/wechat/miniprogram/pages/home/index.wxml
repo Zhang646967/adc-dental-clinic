@@ -61,7 +61,7 @@
       <view class="section-title">常用服务</view>
       <view class="home-shortcut-grid">
         <navigator class="home-shortcut" url="/pages/services/index" open-type="switchTab">{{readOnly?'查看门诊服务':'预约时间'}}</navigator>
-        <button class="home-shortcut" bindtap="showRecords">我的就诊</button>
+        <button class="home-shortcut" aria-label="跳转至我的就诊记录列表" bindtap="showRecords">我的就诊记录</button>
         <navigator wx:if="{{reportEntry}}" class="home-shortcut" url="/pages/report-notices/index" aria-label="查看报告与复诊">查看报告与复诊</navigator>
         <navigator wx:if="{{overview.can_view_funds && !patientDelegated}}" class="home-shortcut" url="/pages/billing/index">账单与预存</navigator>
       </view>
@@ -77,10 +77,10 @@
         <navigator url="/pages/waitlist/index">我的候补<text wx:if="{{overview.waiting_count}}"> · {{overview.waiting_count}} 条</text></navigator>
         <navigator url="/pages/help/index">联系门店</navigator>
         <block wx:if="{{!patientDelegated}}">
-          <navigator url="/pages/funds/index">我的预收与资金流水</navigator>
-          <navigator url="/pages/record-copies/index">病历副本申请与领取</navigator>
+          <navigator wx:if="{{overview.can_view_funds}}" url="/pages/funds/index">我的预收与资金流水</navigator>
+          <navigator wx:if="{{overview.can_view_funds}}" url="/pages/record-copies/index">病历副本申请与领取</navigator>
           <navigator url="/pages/history/index">健康自述与过敏复核</navigator>
-          <navigator url="/pages/plans/index">治疗方案与本人决定</navigator>
+          <navigator wx:if="{{overview.can_view_funds}}" url="/pages/plans/index">治疗方案与本人决定</navigator>
           <navigator url="/pages/referrals/index">跨店转诊与披露范围</navigator>
         </block>
       </view>
@@ -91,7 +91,7 @@
       <button class="{{queue==='history'?'selected':''}}" data-queue="history" bindtap="changeQueue">历史记录</button>
       <button class="{{queue==='all'?'selected':''}}" data-queue="all" bindtap="changeQueue">全部</button>
     </view>
-    <view wx:for="{{rows}}" wx:key="id" class="card visit-row">
+    <view wx:for="{{rows}}" wx:key="id" class="card">
       <view class="record-head"><view class="pill status-{{item.kind}}">{{item.status_label}}</view><text class="muted">#{{item.id}}</text></view>
       <view class="time">{{item.whenLabel}}<text class="tz"> 北京时间</text></view>
       <view class="line">{{item.clinic}}</view>

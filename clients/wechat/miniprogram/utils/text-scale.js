@@ -29,7 +29,9 @@ function normalize(value) {
    come back to a page that is already in the stack. */
 function read() {
   try {
-    const info = wx.getSystemInfoSync();
+    const info = typeof wx.getAppBaseInfo === 'function'
+      ? wx.getAppBaseInfo()
+      : (typeof wx.getSystemInfoSync === 'function' ? wx.getSystemInfoSync() : null);
     return normalize(info && info.fontSizeSetting);
   } catch (e) {
     return BASE;

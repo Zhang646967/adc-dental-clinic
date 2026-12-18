@@ -235,6 +235,8 @@ class WorkspaceMiddleware:
             return result(request,status=status,code='WORKSPACE_CHANGED',message=text)
         if request.path.startswith('/api/'):
             return JsonResponse({'error':text},status=status)
+        if status == 403 and getattr(getattr(request, 'workspace', None), 'role', '') == 'PATIENT':
+            return render(request, 'portal/access_restricted.html', {'problem': text}, status=403)
         return render(request,'workspaces/error.html',{'problem':text},status=status)
 
     def patient_scope(self, request, *, report_only=False):

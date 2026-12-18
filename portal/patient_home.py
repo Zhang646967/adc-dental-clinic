@@ -38,7 +38,7 @@ def _visit_card(visit, now):
         else:
             change = True
     return {'id': visit.pk, 'start': visit.scheduled_start, 'end': visit.scheduled_end,
-            'clinic': (facts.get('public_clinic') or {'name': visit.clinic.name})['name'],
+            'clinic': (facts.get('public_clinic') or visit.clinic.public_contact)['name'],
             'dentist': visit.dentist.name, 'service': (facts.get('service') or {}).get('name'),
             'checked_in': visit.status == 'CHECKED_IN', 'can_change': change}
 

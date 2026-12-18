@@ -1,0 +1,30 @@
+{% load static %}<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>页面未找到 · ADC</title>
+  <link rel="stylesheet" href="{% static 'app.css' %}">
+  <link rel="stylesheet" href="{% static 'experience.css' %}">
+  <script defer src="{% static 'experience.js' %}"></script>
+</head>
+<body class="login-body">
+  <a class="skip" href="#main">跳到主要内容</a>
+  <main id="main" class="login-card" tabindex="-1">
+    <div class="eyebrow">ADC / 页面未找到</div>
+    <h1>未找到请求的页面</h1>
+    <p role="alert">您访问的地址不存在，或对应记录不在当前可查阅范围内。</p>
+    <p>请检查链接是否完整，或返回首页重新进入相应业务页面。</p>
+    {% include 'release/request_reference.html' %}
+    <div class="actions">
+      {% if request.workspace and request.workspace.role == 'PATIENT' %}
+      <a class="button" href="{% url 'portal_home' %}">返回患者服务中心</a>
+      <a class="button secondary" href="{% url 'portal_subjects' %}">切换就诊人</a>
+      {% else %}
+      <a class="button" href="{% url 'public_home' %}">返回首页</a>
+      <a class="button secondary" href="{% url 'dashboard' %}">返回当前工作台</a>
+      {% endif %}
+    </div>
+  </main>
+</body>
+</html>

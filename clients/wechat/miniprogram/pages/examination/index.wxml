@@ -10,14 +10,14 @@
       <view class="pill status-finished">已发布</view>
     </view>
     <view class="section-title">{{report.project || '检查报告'}}</view>
-    <view class="fact-row"><text>发布时间</text><text>{{report.releasedLabel}}</text></view>
+    <view class="fact-row"><text>发布时间（北京时间）</text><text>{{report.releasedLabel}}</text></view>
     <view class="divider"></view>
     <view class="prose report-body">{{report.body}}</view>
     <button class="disclosure" bindtap="toggleInfo" aria-expanded="{{infoOpen}}" aria-label="{{infoOpen?infoCloseLabel:infoOpenLabel}}">{{infoOpen?infoCloseLabel:infoOpenLabel}}</button>
     <view wx:if="{{infoOpen}}" class="detail-panel">
       <view class="invoice-line"><view class="muted">检查编号</view><view class="prose checkout-id">{{report.number}}</view></view>
       <view wx:if="{{report.visitNo}}" class="invoice-line"><view class="muted">原就诊编号</view><view class="prose checkout-id">{{report.visitNo}}</view></view>
-      <view class="fact-row"><text>实际检查时间</text><text>{{report.performedLabel}}</text></view>
+      <view class="fact-row"><text>实际检查时间（北京时间）</text><text>{{report.performedLabel}}</text></view>
     </view>
   </view>
   <view wx:if="{{followup}}" class="card">

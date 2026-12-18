@@ -88,6 +88,7 @@ def verify(request):
         return _page(request, status=429, retry_after=error.retry_after, problem=str(error), **page)
     if not verified:
         return _page(request, status=400, problem='核验未通过，请检查密码与口令。', **page)
+    request.session.cycle_key()
     return redirect(_finish_workspace(request))
 
 
@@ -124,6 +125,7 @@ def enroll(request):
         else:
             codes = mfa.finish_enrollment(request.user, request.session, **form.cleaned_data)
             if codes:
+                request.session.cycle_key()
                 route = _finish_workspace(request)
                 return _page(request, title='动态口令已启用', phase='done',
                              recovery_codes=codes, continue_url=resolve_url(route))

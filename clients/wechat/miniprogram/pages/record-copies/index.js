@@ -74,6 +74,7 @@ Page({
    showError(this,e,{separateRequestId:true});
   }
  },
+ onHide(){if(!this.data.uncertain)this.setData({rows:[],detail:null,options:null,preview:null,confirmed:false,fileError:''});},
  back(){navigation.returnTo(this.data.isDetail?'/pages/record-copies/index':'/pages/account/index');},
  cancelPreview(){if(!this.data.busy&&!this.data.uncertain)this.setData({preview:null,confirmed:false});},
  async pageChange(e){const page=this.data.pagination[e.currentTarget.dataset.direction];if(!page||this.data.busy)return;this.page=page;await this.load();}

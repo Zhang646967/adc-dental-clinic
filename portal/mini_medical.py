@@ -12,12 +12,16 @@ from portal.models import PatientAccess
 from portal.mini_api import endpoint,result,validated
 
 
+def _visible_cases(user):
+    own=PatientAccess.objects.filter(user=user,is_active=True).values('patient_id')
+    return MedicalProxy.objects.filter(Q(delegate=user)|Q(patient_id__in=own))
+
+
 @endpoint(subject_optional=True)
 def listing(request):
     from portal.account_access import account_context
     account_context(request)
-    own=PatientAccess.objects.filter(user=request.user,is_active=True).values('patient_id')
-    cases=MedicalProxy.objects.filter(Q(delegate=request.user)|Q(patient_id__in=own)).select_related('patient','clinic','delegate').order_by('-pk')[:50]
+    cases=_visible_cases(request.user).select_related('patient','clinic','delegate').order_by('-pk')[:50]
     return result(request,dict(rows=[case_data(request.user,c,account=True) for c in cases]))
 
 
@@ -25,13 +29,13 @@ def listing(request):
 def detail(request,pk):
     from portal.account_access import account_context
     account_context(request)
-    return result(request,case_data(request.user,get_object_or_404(MedicalProxy,pk=pk),account=True))
+    return result(request,case_data(request.user,get_object_or_404(_visible_cases(request.user),pk=pk),account=True))
 
 
 @endpoint(('POST',),subject_optional=True)
 def preview(request,pk):
     require_active(request.user,('PATIENT',))
-    case=get_object_or_404(MedicalProxy,pk=pk)
+    case=get_object_or_404(_visible_cases(request.user),pk=pk)
     d=validated(ProxyActionForm(request.POST,role='PATIENT',state=case.state))
     return result(request,svc.prepare_action(actor=request.user,case_id=pk,**d))
 

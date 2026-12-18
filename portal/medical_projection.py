@@ -22,13 +22,14 @@ def case_data(actor,case,*,account=False):
             # identity, material references, plan steps or clinical text.
             v=latest_version(case)
             label='已到期' if case.state=='ACTIVE' and v.valid_until<=timezone.now() else case.get_state_display()
-            return dict(id=case.pk,patient='医疗代理办理单',clinic=case.clinic.name,kind=case.get_kind_display(),
+            return dict(id=case.pk,patient='医疗代理办理单',clinic=case.clinic.public_contact['name'],kind=case.get_kind_display(),
                 state=case.state,status_label=label,revision=case.revision,version_number=v.number,
                 history=[],can_select=False,can_edit=False,clinical_available=False,status_only=True)
     medical_proxies.can_read(actor,case);v=latest_version(case)
     state='已到期' if case.state=='ACTIVE' and v.valid_until<=timezone.now() else case.get_state_display()
     role=actor._adc_workspace.role
-    return dict(id=case.pk,patient=case.patient.name,patient_no=case.patient.patient_no,clinic=case.clinic.name,
+    clinic_label=case.clinic.public_contact['name'] if account or role=='PATIENT' else case.clinic.name
+    return dict(id=case.pk,patient=case.patient.name,patient_no=case.patient.patient_no,clinic=clinic_label,
         delegate=case.delegate.username,delegate_name=v.delegate_name,kind=case.get_kind_display(),state=case.state,status_label=state,revision=case.revision,
         version=v.pk,version_number=v.number,plan=v.plan_id,steps=list(v.scopes.values_list('step_id',flat=True)),
         identity_reference=v.identity_reference,authority_reference=v.authority_reference,applicability=v.applicability,

@@ -104,7 +104,9 @@ function enhanceDentalChart(chart) {
 
   const updateMarkers = () => {
     const additions = {};
-    const sources = [...scope.querySelectorAll('[data-dental-source]')].map(source => [source.dataset.dentalSource, source.textContent]);
+    const sources = [...scope.querySelectorAll('[data-dental-source]')]
+      .filter(source => source.closest('[data-dental-scope]') === scope)
+      .map(source => [source.dataset.dentalSource, source.textContent]);
     for (const source of noteForms) {
       const existing = source.elements.namedItem(source.dataset.dentalNote);
       if (existing) sources.push(['finding', existing.value]);

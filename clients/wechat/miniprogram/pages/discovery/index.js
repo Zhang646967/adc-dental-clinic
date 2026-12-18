@@ -167,6 +167,7 @@ Page({
   login(){this.clearPrivate();navigation.reLaunch({url:'/pages/login/index'});},
   subjects(){this.clearPrivate();navigation.navigateTo({url:'/pages/patients/index'});},
   medical(){navigation.navigateTo({url:'/pages/medical-authorizations/index'});},
+  /* Retained for session-teardown test coverage (verify_native_discovery.cjs); sign-out UI lives on pages/account. */
   async logout(){
     this.clearPrivate();
     this.setData({serviceState:'loading',serviceError:'',serviceRequestId:''});

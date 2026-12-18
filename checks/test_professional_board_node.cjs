@@ -66,6 +66,33 @@ onChange();
 assert.ok(calendarCards.every(row => !row.hidden));
 assert.equal(lane.style.minInlineSize, '45rem');
 
+const releaseStatus = {textContent: '', hidden: true};
+let onEmptyChange;
+const emptyCheckbox = {checked: true, addEventListener: (event, fn) => { onEmptyChange = fn; }};
+const emptyControl = {hidden: true, querySelector: () => emptyCheckbox};
+const emptyBoard = {
+  dataset: {fromMinute: 480, toMinute: 1200}, classList: classList(), style: {setProperty() {}},
+  querySelector: selector => ({
+    '[data-calendar-release-control]': emptyControl,
+    '[data-calendar-release-status]': releaseStatus,
+    '.calendar-board-scroll': {scrollTop: 0, scrollLeft: 0},
+  }[selector]),
+  querySelectorAll: selector => ({
+    '.calendar-lane': [{style: {}, querySelectorAll: () => [booked]}],
+    '[data-calendar-card]': [booked],
+    '[data-calendar-at]': [], '.calendar-shift': [], '[data-calendar-now]': [],
+  }[selector]),
+};
+script('scheduling_calendar.js', {document: {querySelector: () => emptyBoard}});
+emptyCheckbox.checked = true;
+onEmptyChange();
+assert.equal(releaseStatus.hidden, false);
+assert.equal(releaseStatus.textContent, '当日无已取消或已改期记录');
+emptyCheckbox.checked = false;
+onEmptyChange();
+assert.equal(releaseStatus.hidden, true);
+assert.equal(releaseStatus.textContent, '');
+
 const status = {textContent: ''};
 const handlers = new Map();
 let selections = 0;

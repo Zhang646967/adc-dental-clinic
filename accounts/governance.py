@@ -102,10 +102,13 @@ def check_reason(reason):
 
 
 def protected_target(actor, target):
+    from portal.course_roles import require_personal_password
+
     if actor.pk == target.pk:
         raise PermissionDenied('不能在技术管理页修改自己的账号或授权；本人改密请使用“修改我的密码”。')
     if target.is_superuser or RoleAssignment.objects.filter(user=target,role='SYSADMIN',is_active=True).exists():
         raise PermissionDenied('技术管理与超级用户账号由独立管理命令维护；此页面不允许操作。')
+    require_personal_password(target)
 
 
 def pending_work(target, *, grant=None):

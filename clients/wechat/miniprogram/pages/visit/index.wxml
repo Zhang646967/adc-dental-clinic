@@ -23,8 +23,7 @@
     <view wx:if="{{reviewView && reviewView.attendedLabel}}" class="fact-row"><text>实际到诊</text><text>{{reviewView.attendedLabel}}</text></view>
     <view wx:if="{{reviewView && reviewView.completedLabel}}" class="fact-row"><text>就诊结束</text><text>{{reviewView.completedLabel}}</text></view>
     <view wx:if="{{visit.needs_outcome_review}}" class="notice">到诊结果待核实。<navigator class="link" url="/pages/help/index?visit={{visit.id}}">联系门店核实</navigator></view>
-    <view wx:if="{{reviewView && reviewView.settlementState === 'AWAITING_PUBLICATION'}}" class="pill status-rescheduled">结算单待发布</view>
-    <view wx:elif="{{reviewView && reviewView.settlement && reviewView.settlement.reviewPending}}" class="pill status-rescheduled">待复核</view>
+    <view wx:if="{{reviewView && reviewView.settlement && reviewView.settlement.reviewPending}}" class="pill status-rescheduled">待复核</view>
     <button wx:if="{{record.changeAllowed}}" class="primary visit-reschedule" bindtap="reschedule" disabled="{{busy}}">更改预约时间</button>
     <button class="disclosure visit-disclosure" bindtap="toggleInfo" aria-expanded="{{infoOpen}}" aria-label="{{infoOpen ? infoCloseLabel : infoOpenLabel}}">{{infoOpen ? infoCloseLabel : infoOpenLabel}}</button>
     <view wx:if="{{infoOpen}}" class="detail-panel">

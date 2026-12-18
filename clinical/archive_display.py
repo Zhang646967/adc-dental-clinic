@@ -1,6 +1,9 @@
 """Human-readable labels shared by archive review and fixed PDF output."""
 from datetime import datetime
+import re
 from zoneinfo import ZoneInfo
+
+UUID_RE = re.compile(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$', re.IGNORECASE)
 
 LABELS={
  'header':'就诊身份与机构','visit':'本次接诊','document':'完整病历文书','clinical_source':'确认文书的临床来源',
@@ -24,7 +27,7 @@ LABELS={
  'history_assessment':'病史核对结论','history_discrepancy':'差异与待明确事项','medical_status':'既往健康情况状态',
  'medical_history':'既往健康自述','medication_status':'用药情况状态','medications':'用药自述','allergy_status':'过敏情况状态',
  'reported_allergies':'过敏自述','dentition':'牙列','findings':'牙位观察','tooth':'牙位','surface':'牙面','detail':'观察说明',
- 'plans':'本次方案来源','actual':'实际治疗摘要','care':'接诊处置','clinical_note':'接诊说明','outcome':'接诊结果',
+ 'plans':'本次方案来源','plan':'治疗方案','actual':'实际治疗摘要','care':'接诊处置','clinical_note':'接诊说明','outcome':'接诊结果',
  'medication_lines':'实际发退药费用','no_treatment_reason':'本次无治疗依据','lines':'收费或处置项目','line_no':'项目序号','name':'项目名称','name_snapshot':'当时项目名称',
  'unit_snapshot':'当时计量单位','unit_price':'单价','quantity':'实际数量','line_amount':'项目金额','total_amount':'合计',
  'amount':'合计金额','published_at':'发布时间','billing_header_snapshot':'当时开单身份','summary':'方案说明','discussion_note':'沟通说明',
@@ -40,22 +43,48 @@ LABELS={
  'explanation':'适用说明','missing':'实际保留的缺失事前依据','recorded_by_id':'记录账号','signer':'实际表达者',
  'case_no':'加工业务编号','work_kind':'加工类别','specification':'加工要求','vendor_name':'登记合作方','logistics_note':'流转说明',
  'needed_on':'约定需要日期','cycle':'流转周期','followup_due_at':'跟进期限','requested_at':'请求时间','review_note':'独立审核意见',
- 'record':'检查来源','message':'待办说明','owner':'责任岗位','route':'继续办理入口'}
+ 'record':'检查来源','message':'待办说明','owner':'责任岗位','code':'事项类别',
+ 'purpose':'治疗目的与适用范围','risks':'主要风险与不确定性','alternatives':'其他选择与暂缓影响','anesthesia':'麻醉安排',
+ 'materials':'材料及相关安排','cost_notes':'费用范围与可能变化','aftercare':'术后注意与异常联系','questions':'待沟通问题与已记录答复',
+ 'prepared':'治疗说明是否已准备','prepared_by':'准备账号','prepared_by_name':'准备医师','prepared_at':'准备时间',
+ 'step':'方案步骤','step_version':'方案步骤版本','version':'版本','consent':'医疗告知','service':'诊疗服务',
+ 'treatment_type':'治疗项目','encounter':'接诊记录','invoice':'结算单','proxy':'医疗代理','proxy_version':'医疗代理版本',
+ 'source_record':'检查记录','previous':'上一版本','document_version':'病历文书版本','saved_catalogue_name':'当时项目名称',
+ 'saved_service_name':'当时服务名称','saved_unit':'当时计量单位','definition_retained':'项目定义是否保留',
+ 'planned_duration':'预计时长（分钟）','allergy_review_snapshot':'过敏复核快照','information_version':'资料版本',
+ 'reviewed_at':'复核时间','reviewed_by':'复核账号','assigned_reviewer':'指定审核人','submitted_by':'提交账号',
+ 'created_by':'创建账号','updated_at':'更新时间','created_at':'创建时间','charge_line':'收费行','preflight':'开治核对',
+ 'rule':'临床规则','performed':'实际治疗','issue':'发药记录','actor':'办理账号','case':'加工件',
+ 'origin_encounter':'来源接诊','base_version':'基准版本','base_record':'基准检查','patient':'患者','clinic':'门店',
+ 'dentist':'医师','doctor':'负责医师','delegate':'医疗代理人','self_access':'本人关联','reply_to':'所答复问题',
+ 'opened_by':'开启账号','opened_at':'开启时间','published_by':'发布账号','activated_by':'启用账号','requested_by':'申请账号',
+ 'record_version':'接诊处置版本','based_record_version':'原接诊处置版本','items':'明细条目','sterile_pack':'无菌包',
+ 'stock_movement':'库存流水','lot':'批号','treatment_lines':'实际治疗收费行'}
 VALUES={'INITIAL':'初诊病历','FOLLOWUP':'复诊病历','ACCOUNT_CONFIRMATION':'医师账号确认（非可靠电子签名）',
  'PAPER_REFERENCE':'纸质原件登记（原件另行保管）','SELF_ACCOUNT':'本人账号确认','PROXY_ACCOUNT':'医疗代理账号确认',
  'DOCTOR_ACCOUNT':'医师账号记录','SELF':'患者本人','PROXY':'经核验医疗代理','INTERVIEW':'医师记录面谈自述',
- 'UNKNOWN':'尚未明确','NO_KNOWN':'自述目前无已知情况','REPORTED':'自述有相关情况','REVIEWED':'已完成对应核对或历史复核',
+ 'UNKNOWN':'尚未明确','NO_KNOWN':'自述目前无已知情况','KNOWN':'已知过敏','REPORTED':'自述有相关情况','REVIEWED':'已完成对应核对或历史复核',
  'UNAVAILABLE':'未取得指定自述，未知保留','UNASSESSED':'尚未核对牙列','PERMANENT':'恒牙列','PRIMARY':'乳牙列','MIXED':'混合牙列',
  'ACTIVE':'有效','VOIDED':'已更正撤回，历史保留','COMPLETE':'本步骤实际完成','PARTIAL':'尚待分次继续',
  'CHARGE':'本次按实际项目开单','NO_CHARGE':'本次不另计费','TREATED':'本次有实际治疗','NO_TREATMENT':'本次无治疗','PHARMACY_ONLY':'本次仅发药',
+ 'SCHEDULED':'已预约','CHECKED_IN':'已到诊（接诊中）','CANCELLED':'已取消','NO_SHOW':'未到诊','RESCHEDULED':'已改期',
  'COMPLETED':'接诊已完成','CLOSED_NO_TREATMENT':'本次无治疗，接诊已结束','PUBLISHED':'已确认或发布',
+ 'DRAFT':'草稿（待确认）','ABANDONED':'已放弃','APPROVED':'已通过','REJECTED':'未通过','RETURNED':'已退回修改',
+ 'STALE':'已失效或撤回','FAILED':'生成失败','READY':'已就绪','DELIVERED':'已交付','OPEN':'待处理','CLOSED':'已关闭',
+ 'IN_PROGRESS':'办理中','APPLIED':'已生效','MATERIALS':'材料核验中','SUSPENDED':'已暂停','REVOKED':'已撤销','EXPIRED':'已到期',
+ 'ORDERED':'已开单','RECEIVED':'已接收','IN_LAB':'加工中','DELIVERED_TO_CLINIC':'已送回门店','ACCEPTED_CLINICAL':'临床已验收','REMAKE':'退回重做',
+ 'ESCALATE':'异常上报','MATERIAL':'耗材使用','STERILE':'无菌包使用','ADMINISTER':'给药执行',
  'QUESTION':'医疗提问','ANSWER':'医师答复','AGREED':'明确同意','DECLINED':'明确拒绝','DEFERRED':'暂缓',
  'WITHDRAWN':'已撤回，旧记录保留','ACCEPTED':'认可或已验收','CONSENT':'须取得具体医疗同意','COMMUNICATION':'完成沟通记录',
  'REVIEW':'需进一步专业判断','PENDING':'待办理','PER_EXECUTION':'按实际已提供项目计费','ON_COMPLETION':'步骤实际完成时计费',
- 'GUARDIAN':'未成年监护','WRITTEN':'成年患者书面委托','OBSERVATION':'检查发现','MISSING':'牙缺失','EXISTING_WORK':'既往处置'}
+ 'GUARDIAN':'未成年监护','WRITTEN':'成年患者书面委托','OBSERVATION':'检查发现','MISSING':'牙缺失','EXISTING_WORK':'既往处置',
+ 'CARE_OPEN':'本次接诊尚未结束','RECORD_MISSING':'缺少已确认检查记录','DOCUMENT_MISSING':'缺少已确认病历文书',
+ 'RECORD_DRAFT':'存在未确认检查草稿','DOCUMENT_DRAFT':'存在未确认文书草稿','HISTORY_CHANGED':'患者自述已有更新',
+ 'DOCUMENT_SOURCE_CHANGED':'病历来源已变化','PLAN_DRAFT':'存在未确认治疗方案草稿','PREFLIGHT_MISSING':'缺少治疗前核对依据',
+ 'HISTORICAL_GAP':'存在事前材料缺口','ACTUAL_MISSING':'缺少有效实际治疗记录','UNANSWERED_QUESTION':'存在未答复医疗疑问'}
 SECTIONS=['document','clinical_source','plan_versions','steps','scheme_decisions','medical_notices','medical_events',
  'proxy_versions','proxy_events','actuals','preflights','rules','gaps','gap_reviews','laboratory','laboratory_reviews','laboratory_events','nursing','fee','issues','drafts']
-TECHNICAL={'operation_id','scope_digest','source_cursor','content_digest','history_cursor','digest','contract'}
+TECHNICAL={'operation_id','scope_digest','source_cursor','content_digest','history_cursor','digest','contract','route','step_key'}
 
 
 def label(key):
@@ -71,15 +100,23 @@ def scalar(value):
         if len(value)>18 and value[4:5]=='-' and 'T' in value[:12]:
             try:return datetime.fromisoformat(value).astimezone(ZoneInfo('Asia/Shanghai')).strftime('%Y-%m-%d %H:%M:%S（北京时间）')
             except ValueError:pass
+        if UUID_RE.fullmatch(value):
+            return '已记录内部标识'
         return VALUES.get(value,value) or '未补充说明'
     return str(value)
 
 
 def flatten(value,prefix=''):
     if isinstance(value,dict):
+        uuid_index=0
         for key,item in value.items():
             if key in TECHNICAL:continue
-            title=(prefix+' · ' if prefix else '')+label(key)
+            if isinstance(key,str) and UUID_RE.fullmatch(key):
+                uuid_index+=1
+                part=f'步骤{uuid_index}'
+            else:
+                part=label(key)
+            title=(prefix+' · ' if prefix else '')+part
             yield from flatten(item,title)
     elif isinstance(value,list):
         if not value:yield prefix,'无本类记录，不据此推定临床情况'

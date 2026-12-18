@@ -7,6 +7,15 @@
 
   <p class="no-print">{% if pharmacist %}<a href="{% url 'prescription_review_queue' %}">返回处方审核队列</a>{% else %}<a href="{% url 'prescription_visit' visit.pk %}">返回本次就诊处方</a>{% endif %}</p>
   {% include 'clinical/prescription_patient.html' %}
+  <section class="panel medical-print-only medical-print-safety" aria-label="处方核对单安全警示">
+    <h2>患者安全与过敏核对</h2>
+    <dl class="detail-grid">
+      <dt>患者身份核对</dt>
+      <dd>{{ visit.patient.name }} · 患者编号 {{ visit.patient.patient_no }}（尾段 {{ visit.patient.patient_no|slice:"-8:" }}）{% if patient_same_name %} · ⚠ 同名患者警示：本门店存在同名患者，调配发药前请务必核对完整患者编号与出生日期。{% else %} · 调配发药前请核对患者姓名与编号尾段（{{ visit.patient.patient_no|slice:"-8:" }}）。{% endif %}</dd>
+      <dt>患者已知过敏原</dt>
+      <dd>{% if patient_allergy_names %}⚠ 已知过敏：{{ patient_allergy_names|join:'、' }}{% elif visit.patient.allergy_status == 'KNOWN' %}⚠ 已知过敏（请于系统核对完整过敏目录）{% elif visit.patient.allergy_status == 'NO_KNOWN' %}档案登记目前无已知过敏{% else %}⚠ 过敏史尚未明确，调配发药前须再次核实{% endif %}{% if confirmed_allergy %}；本处方已绑定医师复核过敏资料（资料版本 {{ confirmed_allergy.information_version }}）{% else %}；本处方未取得有效医师复核过敏依据，请由负责医师重新核对{% endif %}</dd>
+    </dl>
+  </section>
   <h1 class="no-print">处方 #{{ case.pk }} · 第 {{ version.number }} 版</h1>
   <p><strong>{{ version.state_label }}</strong> · {% if current %}当前版本{% else %}历史版本{% endif %}</p>
   <nav class="actions" aria-label="处方历史版本">
@@ -17,11 +26,9 @@
     <p>开方账号 {{ case.prescriber.username }} · {{ version.submitted_at|date:'Y-m-d H:i' }} · 确认病历第 {{ version.record.revision }} 版</p>
     <dl class="detail-grid">
       <dt>临床依据</dt><dd class="care-notes">{{ version.indication }}</dd>
-      {% if editable %}
       <dt>本版本绑定的医师复核过敏资料</dt>
       <dd>{% if confirmed_allergy %}{% if confirmed_allergy.status == 'NO_KNOWN' %}目前无已知过敏{% else %}{% for item in confirmed_allergy.items %}{{ item.name }}{% if not forloop.last %}、{% endif %}{% endfor %}{% endif %}
         （资料版本 {{ confirmed_allergy.information_version }}）{% else %}未取得可用的核实依据，请由负责医师重新核对。{% endif %}</dd>
-      {% endif %}
       {% if version.record.history %}
       <dt>引用的过敏自述</dt><dd>{{ version.record.history.get_allergy_status_display }} <span class="care-notes">{{ version.record.history.reported_allergies }}</span></dd>
       <dt>引用的用药自述</dt><dd>{{ version.record.history.get_medication_status_display }} <span class="care-notes">{{ version.record.history.medications }}</span></dd>

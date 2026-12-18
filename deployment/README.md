@@ -1,6 +1,10 @@
-# 生产配置候选与独立验证
+# 部署配置目录与历史准备记录
 
-## G4 preparation — 2026-10-13
+> **当前正式运维入口**：请优先查阅 [Linux 机构安装、升级与恢复手册](clinic/OPERATIONS.md)（已通过 Docker + PostgreSQL 17 + `age` 加密备份与异地恢复演练，对应最新 `v1.2.0` 与 112 份应用迁移基线）；本机 macOS Docker 演示启动见 [本机快速启动](../docs/MACOS.md#first-run)；课程公网体验说明见 [门诊全岗位体验指南](../docs/TEACHER_WALKTHROUGH.md)（有效开放至 `2027-01-31 23:59` 北京时间）。
+>
+> 下方内容为 `2026-10-13` 早期 G4 上线准备与生产配置候选的历史演进记录，仅作过程追溯参考。
+
+## 历史记录：G4 preparation — 2026-10-13
 
 The current preparation package is in [g4/README.md](g4/README.md). It provides
 separate maintenance/runtime credentials, pinned images, private PostgreSQL,

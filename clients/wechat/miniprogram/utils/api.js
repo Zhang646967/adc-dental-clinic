@@ -6,11 +6,22 @@ let epoch = 0;
 function absorb(response) {
   const raw = response.cookies || [];
   raw.forEach(value => {
-    const pair = value.split(';')[0];
+    const parts = String(value).split(';');
+    const pair = parts[0];
     const at = pair.indexOf('=');
     if (at > 0) {
-      const key = pair.slice(0, at), val = pair.slice(at + 1);
-      if (val) cookies[key] = val; else delete cookies[key];
+      const key = pair.slice(0, at).trim();
+      if (!key) return;
+      const rawVal = pair.slice(at + 1).trim();
+      const unquoted = rawVal.length >= 2 && rawVal.startsWith('"') && rawVal.endsWith('"')
+        ? rawVal.slice(1, -1) : rawVal;
+      const expired = parts.slice(1).some(attr => {
+        const eq = attr.indexOf('=');
+        if (eq <= 0) return false;
+        return attr.slice(0, eq).trim().toLowerCase() === 'max-age' && Number(attr.slice(eq + 1).trim()) <= 0;
+      });
+      if (expired || !unquoted) delete cookies[key];
+      else cookies[key] = rawVal;
     }
   });
 }
@@ -48,8 +59,8 @@ function request(path, method = 'GET', data = {}) {
           const requestId = body.request_id || responseHeaders['X-Request-ID'] || responseHeaders['x-request-id'];
           const error = new Error(message + (requestId ? `（查询编号 ${requestId}）` : ''));
           error.status = response.statusCode;error.code=body.code;error.requestId=requestId;error.publicMessage=message;
-          if(['SUBJECT_REQUIRED','WORKSPACE_CHANGED','ACCESS_DENIED'].includes(body.code))getApp().globalData.review=null;
-          if (response.statusCode === 401) { epoch+=1;session = {}; getApp().globalData.review = null; }
+          if(['SUBJECT_REQUIRED','WORKSPACE_CHANGED','ACCESS_DENIED'].includes(body.code)){getApp().globalData.review=null;getApp().globalData.returnSource=null;}
+          if (response.statusCode === 401) { epoch+=1;session = {}; getApp().globalData.review = null; getApp().globalData.returnSource = null; }
           reject(error);
         }
       },

@@ -74,7 +74,7 @@ page{background:var(--adc-canvas);color:var(--adc-ink);font-size:30rpx;line-heig
 .patient-flow .time{font-size:37rpx}
 .patient-flow .tz{font-size:27rpx;color:var(--adc-muted);font-weight:400}
 .patient-flow button{min-height:88rpx;font-size:31rpx}
-.patient-flow button.compact{min-height:88rpx;font-size:27rpx;padding:10rpx 20rpx}
+.patient-flow button.compact{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:88rpx;font-size:27rpx;padding:10rpx 20rpx}
 .patient-flow .check{min-height:88rpx;align-items:center;font-size:31rpx;gap:16rpx}
 .patient-flow .subject-banner{display:flex;align-items:center;gap:8rpx 16rpx;flex-wrap:wrap;padding:12rpx 18rpx;font-size:27rpx;margin-bottom:20rpx}
 .patient-flow .subject-banner text{font-weight:600}
@@ -84,7 +84,12 @@ page{background:var(--adc-canvas);color:var(--adc-ink);font-size:30rpx;line-heig
 .patient-flow .identity-name{font-weight:700;font-size:31rpx}
 .patient-flow .identity-meta{color:var(--adc-muted);font-size:27rpx}
 .patient-flow .identity-actions{display:flex;gap:8rpx;flex-wrap:wrap}
-.patient-flow .identity-actions button{margin:0;width:auto;flex:none;padding:0 20rpx}
+.patient-flow .identity-actions button{display:flex;align-items:center;justify-content:center;box-sizing:border-box;margin:0;width:auto;flex:none;padding:10rpx 20rpx}
+.patient-flow button.link-button{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:auto;min-height:88rpx;padding:0 12rpx;margin:0;background:transparent;color:var(--adc-primary-hover);text-decoration:underline;font-size:27rpx;font-weight:600;border:0}
+.patient-flow button.link-button::after{border:0}
+.primary-card{border-left:8rpx solid var(--adc-primary);background:var(--adc-primary-weak)}
+.primary-card button{width:100%;max-width:100%;margin-bottom:0;box-sizing:border-box}
+.search-input{margin:18rpx 0}
 .patient-flow .preview-state{display:inline-block;background:var(--adc-primary-weak);color:var(--adc-primary-hover);border-radius:12rpx;padding:10rpx 18rpx;font-size:27rpx;font-weight:600;margin:0 0 10rpx}
 .patient-flow .service-hero .title{font-size:47rpx;margin:14rpx 0}
 .patient-flow .hero-facts{display:flex;flex-wrap:wrap;gap:8rpx 18rpx;font-size:27rpx;color:#dff0e7;margin:14rpx 0}
@@ -157,7 +162,7 @@ page{background:var(--adc-canvas);color:var(--adc-ink);font-size:30rpx;line-heig
 .patient-flow.text-scale-compact button.compact{font-size:24rpx}
 .patient-flow.text-scale-compact .check{font-size:28rpx}
 .patient-flow.text-scale-compact .subject-banner{font-size:24rpx}
-.patient-flow.text-scale-compact .subject-banner navigator,.patient-flow.text-scale-compact .subject-banner button{font-size:24rpx}
+.patient-flow.text-scale-compact .subject-banner navigator,.patient-flow.text-scale-compact .subject-banner button,.patient-flow.text-scale-compact button.link-button{font-size:24rpx}
 .patient-flow.text-scale-compact .identity-name{font-size:28rpx}
 .patient-flow.text-scale-compact .identity-meta,.patient-flow.text-scale-compact .preview-state{font-size:24rpx}
 .patient-flow.text-scale-compact .visit-source,.patient-flow.text-scale-compact .checkout-id,.patient-flow.text-scale-compact .primary-visit-no{font-size:25rpx}
@@ -180,7 +185,7 @@ page{background:var(--adc-canvas);color:var(--adc-ink);font-size:30rpx;line-heig
 .patient-flow.text-scale-large button.compact{font-size:32rpx}
 .patient-flow.text-scale-large .check{font-size:37rpx}
 .patient-flow.text-scale-large .subject-banner{font-size:32rpx}
-.patient-flow.text-scale-large .subject-banner navigator,.patient-flow.text-scale-large .subject-banner button{font-size:32rpx}
+.patient-flow.text-scale-large .subject-banner navigator,.patient-flow.text-scale-large .subject-banner button,.patient-flow.text-scale-large button.link-button{font-size:32rpx}
 .patient-flow.text-scale-large .identity-name{font-size:37rpx}
 .patient-flow.text-scale-large .identity-meta,.patient-flow.text-scale-large .preview-state{font-size:32rpx}
 .patient-flow.text-scale-large .visit-source,.patient-flow.text-scale-large .checkout-id,.patient-flow.text-scale-large .primary-visit-no{font-size:33rpx}
@@ -203,7 +208,7 @@ page{background:var(--adc-canvas);color:var(--adc-ink);font-size:30rpx;line-heig
 .patient-flow.text-scale-xlarge button.compact{font-size:44rpx}
 .patient-flow.text-scale-xlarge .check{font-size:50rpx}
 .patient-flow.text-scale-xlarge .subject-banner{font-size:44rpx}
-.patient-flow.text-scale-xlarge .subject-banner navigator,.patient-flow.text-scale-xlarge .subject-banner button{font-size:44rpx}
+.patient-flow.text-scale-xlarge .subject-banner navigator,.patient-flow.text-scale-xlarge .subject-banner button,.patient-flow.text-scale-xlarge button.link-button{font-size:44rpx}
 .patient-flow.text-scale-xlarge .identity-name{font-size:50rpx}
 .patient-flow.text-scale-xlarge .identity-meta,.patient-flow.text-scale-xlarge .preview-state{font-size:44rpx}
 .patient-flow.text-scale-xlarge .visit-source,.patient-flow.text-scale-xlarge .checkout-id,.patient-flow.text-scale-xlarge .primary-visit-no{font-size:46rpx}

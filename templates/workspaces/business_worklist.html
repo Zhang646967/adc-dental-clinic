@@ -31,7 +31,7 @@
       {% if worklist.role != 'FRONT_DESK' and worklist.role != 'DENTIST' %}<p class="muted">{{ group.note }}</p>{% elif group.key == 'outcome' %}<p class="muted">请先核对患者实际到诊情况，再登记结果。</p>{% endif %}
       <ol class="worklist-items">
         {% for item in group.items %}<li>
-          <div><strong>{{ item.title }}</strong><p>{{ item.detail }}</p>{% if group.key == 'care' %}<small class="handoff-reference">{{ item.visit_no }}</small>{% endif %}</div>
+          <div><strong>{{ item.title }}{% if item.same_name %} <span class="status-badge status-danger">同名</span>{% endif %}</strong><p>{{ item.detail }}</p>{% if group.key == 'care' %}<small class="handoff-reference">{% if item.patient_no_tail %}患者尾段 <span class="mono-id">{{ item.patient_no_tail }}</span> · {% endif %}{{ item.visit_no }}</small>{% endif %}</div>
           {% if group.key == 'care' %}<div class="handoff-times"><span>到诊 <time datetime="{{ item.when|date:'c' }}">{{ item.when|date:'Y-m-d H:i' }}</time></span>{% include 'components/handoff_stage.html' with started=item.record_started_at only %}</div>
           {% elif item.when %}<time datetime="{{ item.when|date:'c' }}">{{ item.when|date:'Y-m-d H:i' }}（北京时间）</time>{% endif %}
           <a class="button secondary" href="{{ item.url }}">{{ item.action }}</a>

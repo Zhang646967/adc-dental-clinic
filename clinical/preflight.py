@@ -14,7 +14,6 @@ from clinical.consent_models import MedicalConsent, ConsentVersion, ConsentEvent
 from clinical.preflight_models import TreatmentControlPolicy, ClinicalConsentRule, TreatmentPreflight, ProcedureGap, ProcedureGapReview
 from clinical.plan_locks import lock_plan_visit
 from clinical.plan_models import PlanStepVersion
-from clinical.consent_models import ConsentEvent
 from clinical.consent_selectors import details as consent_details
 from clinical import consents
 from registry.models import Clinic, TreatmentType

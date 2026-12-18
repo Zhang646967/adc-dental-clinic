@@ -27,7 +27,7 @@ def plan_data(details):
             lab_requirement=s.requires_lab,readiness=dict(ready=s.readiness['ready'],label=s.readiness['reason']) if details['is_current'] else None,
             disclosure=s.disclosure,decision=decision_data(s.current_decision),decision_history=[decision_data(d) for d in s.decision_history],completed=s.is_completed,
             actual_history=[dict(id=a.pk,observed_at=a.observed_at.isoformat(),progress_label=a.get_progress_display(),mode_label=a.get_charge_mode_display(),state=a.state,state_label=a.get_state_display()) for a in s.actual_history]))
-    return dict(id=p.pk,clinic=p.origin_encounter.visit.clinic.name,version=v.revision,is_current=details['is_current'],summary='独立医疗授权范围内的方案步骤' if details.get('medical_proxy') else v.summary,
+    return dict(id=p.pk,clinic=p.origin_encounter.visit.clinic.public_contact['name'],version=v.revision,is_current=details['is_current'],summary='独立医疗授权范围内的方案步骤' if details.get('medical_proxy') else v.summary,
         discussion_note='' if details.get('medical_proxy') else v.discussion_note,recorded_at=v.recorded_at.isoformat(),versions=[r.revision for r in details['versions']],estimate=details['estimate'],steps=rows,
         instructions=[dict(id=r.pk,service_id=r.service_id,service=r.service.name,earliest_on=r.earliest_on.isoformat(),latest_on=r.latest_on.isoformat(),purpose=r.clinical_purpose,
             completion_label=r.get_completion_rule_display(),followup_state=r.recall.get_state_display() if hasattr(r,'recall') else '前台待接续联系') for r in details['instructions']])
@@ -40,7 +40,7 @@ def listing(request):
     rows=patient_plan_rows(request.user);page=Paginator(rows,20).get_page(request.GET.get('page'));data=[]
     for p in page:
         v=plans.current_version(p)
-        data.append(dict(id=p.pk,clinic=p.origin_encounter.visit.clinic.name,version=v.revision,summary='独立医疗授权范围内的方案步骤' if proxy else v.summary,recorded_at=v.recorded_at.isoformat()))
+        data.append(dict(id=p.pk,clinic=p.origin_encounter.visit.clinic.public_contact['name'],version=v.revision,summary='独立医疗授权范围内的方案步骤' if proxy else v.summary,recorded_at=v.recorded_at.isoformat()))
     return result(request,dict(rows=data,page=page.number,pages=page.paginator.num_pages))
 
 

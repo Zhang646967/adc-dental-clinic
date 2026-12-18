@@ -153,6 +153,7 @@ Page({
       this.finishLogin(session);
     }catch(e){showError(this,e);}finally{this.setData({busy:false,smsCode:'',smsNotice:''});}
   },
+  /* Retained for local acceptance test coverage (verify_native_accounts.cjs); not bound in production WXML. */
   async localLogin(){
     if(this.data.busy)return;
     if(!this.data.localCode||!this.data.localConfirmed){this.setData({error:'请输入新签发的验收专用授权码，并勾选同意登录。此方式未向微信或短信服务发起认证。'});return;}

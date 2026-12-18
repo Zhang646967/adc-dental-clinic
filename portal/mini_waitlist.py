@@ -37,7 +37,7 @@ def offer_data(offer, *, now=None):
     status_label, active = offer_status(offer, now)
     plan = ResourcePlan.objects.filter(offer=offer).order_by('-version', '-pk').first()
     label = (plan.snapshot.get('service', {}).get('name') if plan else None) or (offer.request.service.name if offer.request.service_id else '常规预约')
-    contact=(plan.snapshot.get('public_clinic') if plan else None) or {'name':offer.request.clinic.name}
+    contact=(plan.snapshot.get('public_clinic') if plan else None) or offer.request.clinic.public_contact
     return dict(id=offer.pk, slot=offer.slot_id, clinic=contact['name'], dentist=offer.slot.dentist.name,
         service=label,
         start=offer.starts_at.isoformat(), end=offer.ends_at.isoformat(), expires=offer.expires_at.isoformat(),

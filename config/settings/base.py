@@ -121,7 +121,7 @@ ADC_CLOUDBASE_PUBLISHABLE_KEY = os.environ.get('ADC_CLOUDBASE_PUBLISHABLE_KEY', 
 ADC_SMS_FREE_QUOTA_CONFIRMED = os.environ.get('ADC_SMS_FREE_QUOTA_CONFIRMED') == '1'
 ADC_SMS_ALLOWED_TEST_PHONES = tuple(x.strip() for x in os.environ.get('ADC_SMS_ALLOWED_TEST_PHONES','').split(',') if x.strip())
 ADC_SMS_LIVE_TEST_LIMIT = int(os.environ.get('ADC_SMS_LIVE_TEST_LIMIT', '10'))
-ADC_VERSION = "1.0.0-rc.1"
+ADC_VERSION = "1.2.0"
 # A production label requires the production settings and explicit deployment
 # stage. Synthetic or local/staging environments retain a compact visible label.
 ADC_PUBLIC_ENVIRONMENT_LABEL = '' if (os.environ.get('DJANGO_SETTINGS_MODULE') == 'config.settings.production'

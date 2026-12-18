@@ -3,8 +3,9 @@ const navigation=require('../../utils/navigation');
 const api=require('../../utils/api');
 const {showError}=require('../../utils/format');
 Page({
-  data:{rows:[],categories:[{id:'',name:'全部服务'}],clinics:[{id:'',name:'全部门店'}],categoryIndex:0,clinicIndex:0,category:'',clinic:'',keyword:'',page:1,pages:1,count:0,busy:false,error:'',alternatives:[],message:''},
+  data:{rows:[],categories:[{id:'',name:'全部服务'}],clinics:[{id:'',name:'全部门店'}],categoryIndex:0,clinicIndex:0,category:'',clinic:'',keyword:'',page:1,pages:1,count:0,busy:false,error:'',alternatives:[],message:'',patientName:'',patientCapacity:'',patientDelegated:false,patientMedical:false},
   onLoad(query){this.initial=query;},
+  onHide(){this.setData({patientName:'',patientCapacity:'',patientDelegated:false,patientMedical:false});},
   async onShow(){textScale.apply(this);api.showSubject(this);const selected=navigation.consume('/pages/services/index')||this.initial||{};this.initial=null;if(selected.category!==undefined)this.setData({category:selected.category});if(selected.clinic!==undefined)this.setData({clinic:selected.clinic});if(selected.city!==undefined)this.setData({city:selected.city,clinic:selected.clinic||'',page:1});await this.load(this.data.page);},
   async load(page=1){
     if(this.data.busy)return;this.setData({busy:true,error:'',rows:[],alternatives:[],message:''});

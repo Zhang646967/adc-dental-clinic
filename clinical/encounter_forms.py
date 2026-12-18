@@ -33,7 +33,11 @@ class StartEncounterForm(forms.Form):
 
 class ClinicalNotesForm(RevisionForm):
     chief_complaint=forms.CharField(label='主诉与本次就诊目的',max_length=2000,required=False,widget=forms.Textarea(attrs={'rows':3}))
-    examination=forms.CharField(label='检查经过、全口或其他部位观察',max_length=4000,required=False,widget=forms.Textarea(attrs={'rows':4}))
+    examination=forms.CharField(
+        label='检查经过、全口或其他部位观察', max_length=4000, required=False,
+        help_text='输入 #36、FDI 36 或 牙位36[O] 可实时联动下方 FDI 牙位图。',
+        widget=forms.Textarea(attrs={'rows': 4, 'placeholder': '输入 #36 或 牙位36[O] 实时联动牙位图'}),
+    )
     history=forms.ModelChoiceField(label='本次核对的具体自述版本',queryset=None,required=False,empty_label='尚未取得自述')
     history_review=forms.ChoiceField(label='病史核对情况',choices=[('UNAVAILABLE','未取得自述，未知保留'),('REVIEWED','已核对所选自述')])
     history_assessment=forms.CharField(label='医师核对结论与仍未知事项',max_length=2000,required=False,widget=forms.Textarea(attrs={'rows':3}))
