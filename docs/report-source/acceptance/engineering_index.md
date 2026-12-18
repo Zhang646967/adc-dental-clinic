@@ -41,15 +41,19 @@
 ### 表 E-4　公开交付与报告重编的证据索引
 
 | 索引 | 观察范围 | 对应版本与依据 |
-| E-14 | 香港公网岗位实例交付及自动化回归 | e309b8ef。2026 年 11 月 30 日留存 12 个岗位回执、42 项静态资源和两类权限拒绝结果。入口名单有效至 2026 年 12 月 30 日 21:57（北京时间）。GitHub Actions ADC validation 运行 46420108375、ADC document integrity 运行 46420108650。 |
-| E-15 | 公网指南与旧版课程定稿记录 | fd60494d。包含公开岗位体验指南、发布说明和资料完整性清单。本报告沿用 e309b8ef 的实际运行证据。 |
-| E-16 | 本报告图件、实库外键与截图源图 | 69 张 Astah 模型图已目视签收，物理 ER 以 PostgreSQL 17.8 的 90 条外键逐列核对。第 6 章截图清单记录同一公网应用版本、原图摘要、裁切及遮盖区域，与报告嵌入图像逐像素核对。 |
+| E-14 | 首轮公网交付及历史基线 | v1.0.0（e309b8ef，2026-11-30）留存 12 岗回执、42 项静态资源与权限拒绝；CI 运行 46420108375／46420108650（286 页）及 46634107573（320 页）。 |
+| E-15 | v1.1.0 升级与 v1.2.0 终极基线 | v1.1.0（99698cf9）通过 PG 2,636 项、1,242 静态与 569 小程序（运行 46920002511／46920001964）；v1.2.0（832cabfa，2026-12-18）扩至 PG 17.8 四分片 130 模块 2,644 项（661×4）、1,251 静态、750 小程序结构及 22 组 638 行为用例（31 WXML／11 WXSS 全过），公网有效期延至 2027 年 1 月 31 日 23:59（北京时间），112 份应用迁移零改动。 |
+| E-16 | 图件、实库外键与 18 张截图源图 | 69 张 Astah 矢量图（2:11、3:8、4:31、5:19）与 90 条 PG 17.8 外键逐列核对；第 6 章记录 v1.2.0（832cabfa）14 张 Web + 4 张 390px 微信截图逐像素摘要；旧版文档提交为 fd60494d。 |
 
-公网接受验证的应用提交为 e309b8effcc7268ce77fc2be82dbebd4a483ffca。报告重编所据文档提交为 fd60494dbd44502e13d58f428b597e739af49db2。应用交付证据及历史文档状态见发布说明，两次自动化运行可按上表编号复核。
+提交索引：v1.2.0 832cabfaf48c6a808cc2b50663eceb30bfc7e2a4；v1.1.0 99698cf9753fe5faa00ee14b4171bd84a2559081；v1.0.0 e309b8effcc7268ce77fc2be82dbebd4a483ffca；旧文档基线 fd60494dbd44502e13d58f428b597e739af49db2。
 
-[ADC validation，运行 46420108375](https://github.com/Zhang646967/adc-dental-clinic/actions/runs/46420108375)
+[ADC validation，运行 46920002511（v1.1.0）](https://github.com/Zhang646967/adc-dental-clinic/actions/runs/46920002511)
 
-[ADC document integrity，运行 46420108650](https://github.com/Zhang646967/adc-dental-clinic/actions/runs/46420108650)
+[ADC document integrity，运行 46920001964（v1.1.0）](https://github.com/Zhang646967/adc-dental-clinic/actions/runs/46920001964)
+
+[历史基线 ADC validation，运行 46420108375（v1.0.0）](https://github.com/Zhang646967/adc-dental-clinic/actions/runs/46420108375)
+
+[历史基线 ADC document integrity，运行 46420108650（v1.0.0）](https://github.com/Zhang646967/adc-dental-clinic/actions/runs/46420108650)
 
 ---
 

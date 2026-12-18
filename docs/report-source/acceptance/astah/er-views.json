@@ -1,7 +1,7 @@
 {
   "7": {
-    "number": "4-4",
-    "title": "图 4-4　患者预约与临床版本的物理关系摘录",
+    "number": "5-3",
+    "title": "图 5-3　患者预约与临床版本的物理关系摘录",
     "tables": {
       "adc_patient": [
         "id",
@@ -637,8 +637,8 @@
     ]
   },
   "9": {
-    "number": "4-6",
-    "title": "图 4-6　检查申请、报告版本、发布与患者提醒的物理关系",
+    "number": "5-4",
+    "title": "图 5-4　检查申请、报告版本、发布与患者提醒的物理关系",
     "tables": {
       "adc_clinical_record_version": [
         "id",
@@ -1056,8 +1056,8 @@
     ]
   },
   "e-reception": {
-    "number": "4-26",
-    "title": "图 4-26　电话接待、正式预约与出诊的物理关系",
+    "number": "5-5",
+    "title": "图 5-5　电话接待、正式预约与出诊的物理关系",
     "tables": {
       "adc_availability_slot": [
         "id",
@@ -1375,8 +1375,8 @@
     ]
   },
   "e-resource": {
-    "number": "4-27",
-    "title": "图 4-27　正式预约、候补邀约与诊疗资源占用",
+    "number": "5-6",
+    "title": "图 5-6　正式预约、候补邀约与诊疗资源占用",
     "tables": {
       "adc_visit": [
         "id",
@@ -1774,8 +1774,8 @@
     ]
   },
   "e-access": {
-    "number": "4-28",
-    "title": "图 4-28　本人与预约代办的关系表",
+    "number": "5-7",
+    "title": "图 5-7　本人与预约代办的关系表",
     "tables": {
       "adc_patient_access": [
         "id",
@@ -2137,8 +2137,8 @@
     ]
   },
   "e-continuity": {
-    "number": "4-29",
-    "title": "图 4-29　确认检查、复诊指示、正式预约和跟进责任",
+    "number": "5-8",
+    "title": "图 5-8　确认检查、复诊指示、正式预约和跟进责任",
     "tables": {
       "adc_clinical_record_version": [
         "id",
@@ -2481,8 +2481,8 @@
     ]
   },
   "e-finance": {
-    "number": "4-30",
-    "title": "图 4-30　就诊账单、发布版本、收退款及对账凭据",
+    "number": "5-9",
+    "title": "图 5-9　就诊账单、发布版本、收退款及对账凭据",
     "tables": {
       "adc_visit": [
         "id",
@@ -2905,8 +2905,8 @@
     ]
   },
   "e-advance": {
-    "number": "4-31",
-    "title": "图 4-31　预收、抵扣明细与撤销的物理关系",
+    "number": "5-10",
+    "title": "图 5-10　预收、抵扣明细与撤销的物理关系",
     "tables": {
       "adc_cash_entry": [
         "id",
@@ -3269,8 +3269,8 @@
     ]
   },
   "e-medication": {
-    "number": "4-32",
-    "title": "图 4-32　准确处方版本、独立审核及实际药费来源",
+    "number": "5-11",
+    "title": "图 5-11　准确处方版本、独立审核及实际药费来源",
     "tables": {
       "adc_prescription_version": [
         "id",
@@ -3661,8 +3661,8 @@
     ]
   },
   "e-nursing": {
-    "number": "4-33",
-    "title": "图 4-33　库存批次、实际发退药和护理执行的关系",
+    "number": "5-12",
+    "title": "图 5-12　库存批次、实际发退药和护理执行的关系",
     "tables": {
       "adc_visit": [
         "id",
@@ -4006,8 +4006,8 @@
     ]
   },
   "e-archive": {
-    "number": "4-34",
-    "title": "图 4-34　固定归档包、申请范围和受控副本的物理关系",
+    "number": "5-13",
+    "title": "图 5-13　固定归档包、申请范围和受控副本的物理关系",
     "tables": {
       "adc_clinical_archive": [
         "id",
@@ -4475,8 +4475,8 @@
     ]
   },
   "e-management": {
-    "number": "4-35",
-    "title": "图 4-35　月度成本、设备事项、留存月报及分摊依据",
+    "number": "5-14",
+    "title": "图 5-14　月度成本、设备事项、留存月报及分摊依据",
     "tables": {
       "adc_clinic": [
         "id",
@@ -4875,8 +4875,8 @@
     ]
   },
   "e-module-activation": {
-    "number": "4-36",
-    "title": "图 4-36　门店业务能力启停与独立审批",
+    "number": "5-15",
+    "title": "图 5-15　门店业务能力启停与独立审批",
     "tables": {
       "adc_clinic": [
         "id",
@@ -5252,8 +5252,8 @@
     ]
   },
   "e-mfa": {
-    "number": "4-37",
-    "title": "图 4-37　双因素认证凭证与恢复码",
+    "number": "5-16",
+    "title": "图 5-16　双因素认证凭证与恢复码",
     "tables": {
       "adc_user": [
         "id",
@@ -5439,8 +5439,8 @@
     ]
   },
   "e-pdf-leases": {
-    "number": "4-38",
-    "title": "图 4-38　归档及病历副本的文件生成租约",
+    "number": "5-17",
+    "title": "图 5-17　归档及病历副本的文件生成租约",
     "tables": {
       "adc_archive_submission": [
         "id",
@@ -5626,8 +5626,8 @@
     ]
   },
   "e-stock-availability": {
-    "number": "4-39",
-    "title": "图 4-39　耗材目录与可用性记录",
+    "number": "5-18",
+    "title": "图 5-18　耗材目录与可用性记录",
     "tables": {
       "adc_stock_item": [
         "id",

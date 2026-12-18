@@ -35,6 +35,16 @@ SPAN = W - LEFT - RIGHT
 INK = colors.HexColor("#171717")
 ENGINEERING_INDEX = "附录 E　工程版本与实测索引"
 CAPTION_NUMBER = re.compile(r"^([图表]) (\d+|E)-(\d+)　")
+APPENDIX_A_NOTE = (
+    "注：原 SU-20 为历史归并退役空号，为保持全书需求编号与代码测试映射稳定而保留空号不复用；"
+    "附录 A 实收 24 项（表 A-1 至表 A-24），全书实计 176 项系统用例及 1 项共享核验（SF-01）。"
+)
+WECHAT_SCREENS = (
+    ("rb-wechat-discovery", "图 6-15　微信小程序门店发现与服务目录实景"),
+    ("rb-wechat-visits", "图 6-16　微信小程序患者首页与就诊安排实景"),
+    ("rb-wechat-report", "图 6-17　微信小程序已发布检查报告查阅实景"),
+    ("rb-wechat-delegate", "图 6-18　微信小程序预约代办权限隔离实景"),
+)
 
 
 def text_style(name, size, leading, *, bold=False, center=False, indent=0):
@@ -85,6 +95,14 @@ def identifier_cell(value, style, width):
     return Paragraph("<br/>".join(escape(part).replace("_", "_<wbr/>") for part in lines), token_style)
 
 
+def cell_flowable(text, style):
+    """Split multi-line cells into independent Paragraphs so CJK wrap never leaves phantom blank lines."""
+    if "\n" not in text:
+        return para(text, style)
+    lines = [line for line in text.split("\n") if line.strip()]
+    return [para(line, style) for line in lines]
+
+
 def table(rows, width, factor):
     columns = len(rows[0])
     ratios = {2: (.23, .77), 3: (.23, .355, .415), 4: (.25, .25, .25, .25),
@@ -103,7 +121,7 @@ def table(rows, width, factor):
         if len(row) != columns:
             raise ValueError(f"Table row has {len(row)} columns, expected {columns}")
         style = text_style("table", 10.5 * factor, 15.6 * factor, bold=i == 0)
-        cells = [para(cell, style) for cell in row]
+        cells = [cell_flowable(cell, style) for cell in row]
         if identifiers and i > 0:
             cells[0] = identifier_cell(row[0], style, widths[0] - 10)
         grid.append(cells)
@@ -113,12 +131,40 @@ def table(rows, width, factor):
         ("LINEABOVE", (0, 0), (-1, 0), 1, INK),
         ("LINEBELOW", (0, 0), (-1, 0), .55, INK),
         ("LINEBELOW", (0, -1), (-1, -1), 1, INK),
+        ("LINEBELOW", (0, "splitlast"), (-1, "splitlast"), 1, INK),
         ("LEFTPADDING", (0, 0), (-1, -1), 5),
         ("RIGHTPADDING", (0, 0), (-1, -1), 6),
         ("TOPPADDING", (0, 0), (-1, -1), 5 * factor),
         ("BOTTOMPADDING", (0, 0), (-1, -1), 5 * factor),
     ]))
     return t
+
+
+def wechat_gallery():
+    """Embed 4 native WeChat Mini Program views (图 6-15..图 6-18) once registered in rb-public-evidence.json."""
+    evidence = json.loads((HERE / "screens/rb-public-evidence.json").read_text())
+    ready = all((name + ".png") in evidence and (HERE / "screens" / (name + ".png")).is_file()
+                for name, _ in WECHAT_SCREENS)
+    if not ready:
+        return (
+            "仓库 docs/wechat-screenshots/ 已归档基于微信开发者工具（390 逻辑宽、基础库 3.18.1）实跑截取的 8 张脱敏原生画面，"
+            "与 v1.2.0 的 750 项结构合约检查及 22 组 638 项行为套件用例共同构成纯仓库小程序核验链；精选 4 张跨端实景画面（门店发现、患者首页、检查报告与代办隔离）"
+            "已预留本节双列嵌入结构，待最终公网与小程序实拍图统一登记至清单后自动展开并连续编入本章图序列。"
+        )
+    (n1, c1), (n2, c2), (n3, c3), (n4, c4) = WECHAT_SCREENS
+    return (
+        "\n\n---\n\n"
+        "### 微信小程序 390px 原生实景画面\n\n"
+        "图 6-15 与图 6-16 展示微信开发者工具（iPhone 12／13 Pro 390 逻辑宽、基础库 3.18.2）连接香港公网 v1.2.0（832cabfa）"
+        "实跑截取的访客找店目录（20 家门店）与患者本人「我的就诊」首页（含已到诊主卡与 1 条未读检查报告提醒），"
+        "与网页端共享同一门店、排班及就诊领域服务。\n\n"
+        f"@screen_pair {n1}|{c1}||{n2}|{c2}\n\n"
+        "---\n\n"
+        "图 6-17 与图 6-18 对照患者本人已发布第 2 版检查报告与预约代办隔离界面：图 6-17 完整呈现 #36[O] 远中邻咬合面深龋所见、"
+        "2 周复查建议及北京时间发布时刻；图 6-18 在选定「课程儿童·星沙」后呈现琥珀色受托横幅与长沙星沙门店真实待到诊预约卡，"
+        "同时严格隔离临床病历、报告正文与费用清单。\n\n"
+        f"@screen_pair {n3}|{c3}||{n4}|{c4}"
+    )
 
 
 def report_pages():
@@ -135,6 +181,7 @@ def report_pages():
         size_table.append("| " + " | ".join([str(width), *cells]) + " |")
     text = text.replace("@appointment_metrics", "\n".join(size_table))
     text = text.replace("@business_trace", business_trace())
+    text = text.replace("@wechat_gallery", wechat_gallery())
     cases = {case["id"]: case for case in read_cases(HERE.parent / "REPORT.md", HERE / "用例目录.json")}
 
     def case_table(match):
@@ -144,7 +191,7 @@ def report_pages():
 
     text = re.sub(r"^@case (SU-\d+)$", case_table, text, flags=re.M)
     references = (HERE / "verification_additions.md").read_text().split("## 参考文献", 1)[1]
-    text += "\n\n---\n\n## 参考文献" + references
+    text += "\n\n---\n\n# 参考文献" + references
     return split_pages(number_tables(text))
 
 
@@ -202,6 +249,9 @@ def figures(pages, *, include_screens=False):
             if kind == "model" or (kind == "screen" and include_screens):
                 identifier, caption = label
                 yield identifier, caption, page
+            elif kind == "screen_pair" and include_screens:
+                for identifier, caption in label:
+                    yield identifier, caption, page
 
 
 def tables(pages):
@@ -227,7 +277,12 @@ def runs(lines):
                 i += 1
             yield "table", rows
             continue
-        if line.startswith("@"):
+        if line.startswith("@screen_pair "):
+            left_raw, right_raw = line[len("@screen_pair "):].split("||", 1)
+            l_name, l_cap = left_raw.split("|", 1)
+            r_name, r_cap = right_raw.split("|", 1)
+            yield "screen_pair", ((l_name.strip(), l_cap.strip()), (r_name.strip(), r_cap.strip()))
+        elif line.startswith("@"):
             key, label = line.split("|", 1)
             kind, name = key.split()
             yield kind[1:], (name, label.strip())
@@ -257,6 +312,40 @@ def page_content(c, blocks, chapter_page, model_assets, overlays, factor, draw, 
             mark(c, f"section{section_page}-{index}", val, level=level, top=y + 8)
         if draw and section_page is not None and kind == "caption":
             c.bookmarkPage(table_key(val), fit="FitH", top=y + 8)
+        if kind == "screen_pair":
+            gap = 18
+            col_w = (SPAN - gap) / 2
+            max_h = 430 * factor
+            specs = []
+            for name, title in val:
+                asset = HERE / "screens" / (name + ".png")
+                with Image.open(asset) as im:
+                    raw_w, raw_h = im.size
+                scale = min((col_w - 4) / raw_w, max_h / raw_h)
+                w, h = raw_w * scale, raw_h * scale
+                cap = para(title, text_style("fig", 9.8, 14, center=True))
+                _, ch = cap.wrap(col_w, H)
+                specs.append((name, asset, w, h, cap, ch))
+            img_h = max(item[3] for item in specs)
+            cap_h = max(item[5] for item in specs)
+            top_y = y
+            img_bottom = top_y - img_h - 5
+            for col, (name, asset, w, h, cap, ch) in enumerate(specs):
+                col_x = LEFT + col * (col_w + gap)
+                ix = col_x + (col_w - w) / 2
+                iy = img_bottom + (img_h - h) / 2
+                if draw and section_page is not None:
+                    c.bookmarkPage(f"fig-{name}", fit="FitH", top=top_y + 8)
+                if draw:
+                    c.drawImage(str(asset), ix, iy, width=w, height=h)
+                    c.saveState()
+                    c.setLineWidth(.5)
+                    c.setStrokeColor(colors.HexColor("#a4a4a4"))
+                    c.rect(ix, iy, w, h)
+                    c.restoreState()
+                    cap.drawOn(c, col_x, img_bottom - 7 - ch)
+            y = img_bottom - 7 - cap_h - 14 * factor
+            continue
         if kind in ("model", "screen"):
             name, title = val
             if kind == "screen":
@@ -356,19 +445,22 @@ def roman(number):
 
 
 def contents(c, title, key, rows, roman_index):
-    entries = 31
+    if key == "toc" and len(rows) <= 35:
+        entries, start_y, step_y = 35, H - 132, 17.8
+    else:
+        entries, start_y, step_y = 32, H - 135, 18.8
     mark(c, key, title)
     for offset in range(0, len(rows), entries):
         header_footer(c, title, roman(roman_index + offset // entries))
         c.setFont("SongBold", 20)
         c.drawCentredString(W / 2, H - 99, title + ("（续）" if offset else ""))
-        y = H - 138
+        y = start_y
         for label, number, anchor, emphasize, indent in rows[offset:offset + entries]:
             x = LEFT + indent
             contents_line(c, label, number, x, y, "SongBold" if emphasize else "Song",
                           12.8 if emphasize else 11)
             c.linkRect("", anchor, (x, y - 3, W - RIGHT, y + 14), relative=0, thickness=0)
-            y -= 19.3
+            y -= step_y
         c.showPage()
     return roman_index + (len(rows) + entries - 1) // entries
 
@@ -391,7 +483,7 @@ def front(c, pages, group_starts, case_rows, engineering_page, engineering_pages
         c.drawString(168, y, label)
         c.drawString(269, y, name)
     c.setFont("Song", 13)
-    c.drawCentredString(W / 2, 105, "二〇二六年十一月")
+    c.drawCentredString(W / 2, 105, "二〇二六年十二月")
     c.showPage()
     mark(c, "abstract", "摘要")
     header_footer(c, "摘　要", "I")
@@ -399,7 +491,7 @@ def front(c, pages, group_starts, case_rows, engineering_page, engineering_pages
         ("h1", TITLE), ("h2", "摘　要"),
         ("p", "在连锁口腔门诊中，一次改期会同时影响患者的到店计划、前台的身份核对和医师的接诊安排。若仅保留新时间、用姓名识别人，或者把正在修订的病历作为当前确认版，三个岗位将看到互不一致的事实。"),
         ("p", "报告依次给出愿景和涉众利益、组织业务、系统用例规约、领域分析、系统和数据设计与交付验证。业务建模识别外部价值和内部职责，分析模型解释对象之间的协作和状态约束。物理关系图以 PostgreSQL 目录的外键和唯一约束为依据。"),
-        ("p", f"公开虚构体验覆盖十二个岗位入口。历史网页和小程序验收核对同一预约链、报告版本及授权范围。全书使用 69 张原生矢量模型图，附录收录 {len(case_rows) - 1} 项系统用例和一项共享核验。"),
+        ("p", f"公开虚构体验覆盖十二个岗位入口。网页与微信小程序验收核对同一预约链、报告版本及授权范围。全书使用 69 张原生矢量模型图，附录收录 {len(case_rows) - 1} 项系统用例（原 SU-20 为历史归并退役空号）和一项共享核验。"),
         ("h3", "关键词：口腔连锁门诊；预约改期；临床记录；资金核对；系统验收"),
     ]
     abstract_bottom = page_content(c, intro, 1, None, [], 1, True)
@@ -458,6 +550,10 @@ def ordered_figures(pages):
     return sorted(figures(pages, include_screens=True), key=caption_order)
 
 
+def appendix_a_note_item():
+    return para(APPENDIX_A_NOTE, text_style("appendix-note", 9.8, 14.5))
+
+
 def appendix(c, specifications, first_page, parts):
     number = first_page
     for group, title in GROUPS:
@@ -470,15 +566,21 @@ def appendix(c, specifications, first_page, parts):
                     mark(c, f"part{number}", label)
                 if i == 0:
                     mark(c, f"case-{case['id']}", case_title, level=1)
+                cursor_y = TOP
+                if group == "A" and index == i == 0:
+                    note = appendix_a_note_item()
+                    _, nh = note.wrap(SPAN, H)
+                    note.drawOn(c, LEFT, cursor_y - nh)
+                    cursor_y -= nh + 12
                 heading = para(case_title + ("（续）" if i else ""), text_style("case", 15, 22, bold=True))
                 _, h = heading.wrap(SPAN, H)
-                heading.drawOn(c, LEFT, TOP - h)
+                heading.drawOn(c, LEFT, cursor_y - h)
                 caption = appendix_caption(case) + ("（续）" if i else "")
                 caption_item = para(caption, text_style("appendix-caption", 10.5, 15, center=True))
                 _, ch = caption_item.wrap(SPAN, H)
-                caption_item.drawOn(c, LEFT, TOP - h - ch - 10)
+                caption_item.drawOn(c, LEFT, cursor_y - h - ch - 10)
                 _, height = fragment.wrap(SPAN, H)
-                bottom = TOP - h - ch - 18 - height
+                bottom = cursor_y - h - ch - 18 - height
                 if bottom < BOTTOM:
                     raise ValueError(f"{case['id']}: appendix table exceeds its page")
                 fragment.drawOn(c, LEFT, bottom)
@@ -523,8 +625,13 @@ def build(destination, fonts):
     print("Body font:", register_fonts(fonts))
     pages = report_pages()
     specifications = read_cases(HERE.parent / "REPORT.md", HERE / "用例目录.json")
-    parts = {case["id"]: specification_tables(case, table, SPAN, TOP - BOTTOM - 81)
-             for case in specifications}
+    _, note_h = appendix_a_note_item().wrap(SPAN, H)
+    parts = {
+        case["id"]: specification_tables(
+            case, table, SPAN, TOP - BOTTOM - 81 - (note_h + 12 if case["id"] == "SU-01" else 0),
+        )
+        for case in specifications
+    }
     group_starts = {}
     case_rows = []
     next_page = len(pages) + 1
@@ -575,7 +682,7 @@ def build(destination, fonts):
     c.save()
     base.seek(0)
     output = PdfWriter(clone_from=base)
-    output.add_metadata({"/CreationDate": "D:20261130000000Z", "/ModDate": "D:20261130000000Z"})
+    output.add_metadata({"/CreationDate": "D:20261130000000Z", "/ModDate": "D:20261218000000Z"})
     for page_no, diagram_id, x, y, scale in overlays:
         drawing = model_assets[diagram_id]
         box = drawing.cropbox

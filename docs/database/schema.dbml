@@ -1,5 +1,5 @@
 // Current database ER source; selected view diagrams are projections.
-// All 194 ORM tables; django_migrations is a framework migration journal.
+// All 202 ORM tables; django_migrations is a framework migration journal.
 // Partial uniqueness, exclusions and triggers are documented separately.
 
 Table adc_account_identity_event {
@@ -153,6 +153,9 @@ Table adc_archive_event {
 
 Table adc_archive_package {
   id "bigint" [pk, not null]
+  storage_key "character varying(255)" [not null]
+  storage_sha256 "character varying(64)" [not null]
+  storage_size "bigint" [null]
   archive_id "bigint" [not null]
   submission_id "bigint" [unique, not null]
   number "integer" [not null]
@@ -255,6 +258,12 @@ Table adc_booking_service_dentists {
   }
 }
 
+Table adc_cache_refresh_lease {
+  key "character varying(64)" [pk, not null]
+  owner "uuid" [not null]
+  expires "timestamp with time zone" [not null]
+}
+
 Table adc_cancellation_followup {
   id "bigint" [pk, not null]
   visit_id "bigint" [unique, not null]
@@ -289,6 +298,7 @@ Table adc_cash_entry {
   reviewed_by_id "bigint" [null]
   reviewed_at "timestamp with time zone" [null]
   review_reason "character varying(500)" [not null]
+  review_operation_id "character varying(64)" [null]
 }
 
 Table adc_cash_evidence {
@@ -356,6 +366,38 @@ Table adc_clinic_directory_revision {
   indexes {
     (directory_id, revision) [unique, name: 'directory_revision_unique']
   }
+}
+
+Table adc_clinic_module_activation {
+  id "bigint" [pk, not null]
+  clinic_id "bigint" [not null]
+  module_code "character varying(24)" [not null]
+  operating_mode "character varying(12)" [not null]
+  operating_revision "integer" [not null]
+  requested_by_id "bigint" [not null]
+  reviewed_by_id "bigint" [not null]
+  reason "character varying(500)" [not null]
+  operation_id "uuid" [unique, not null]
+  updated_at "timestamp with time zone" [not null]
+  indexes {
+    (clinic_id, module_code) [unique, name: 'clinic_module_activation_key']
+  }
+}
+
+Table adc_clinic_module_activation_request {
+  id "bigint" [pk, not null]
+  clinic_id "bigint" [not null]
+  module_code "character varying(24)" [not null]
+  operating_mode "character varying(12)" [not null]
+  based_on_revision "integer" [not null]
+  state "character varying(10)" [not null]
+  requested_by_id "bigint" [not null]
+  reviewed_by_id "bigint" [null]
+  reason "character varying(500)" [not null]
+  operation_id "uuid" [unique, not null]
+  review_operation_id "uuid" [unique, null]
+  created_at "timestamp with time zone" [not null]
+  reviewed_at "timestamp with time zone" [null]
 }
 
 Table adc_clinic_profile_policy {
@@ -737,6 +779,7 @@ Table adc_daily_close {
   reviewed_by_id "bigint" [null]
   reviewed_at "timestamp with time zone" [null]
   review_reason "character varying(500)" [not null]
+  review_operation_id "character varying(64)" [null]
   indexes {
     (clinic_id, business_date, version) [unique, name: 'daily_version_unique']
   }
@@ -886,6 +929,9 @@ Table adc_examination_duty {
   user_id "bigint" [not null]
   kind "character varying(12)" [not null]
   is_active "boolean" [not null]
+  valid_from "timestamp with time zone" [null]
+  valid_until "timestamp with time zone" [null]
+  reference "character varying(120)" [not null]
   indexes {
     (project_id, user_id, kind) [unique, name: 'examination_duty_unique']
   }
@@ -1101,6 +1147,9 @@ Table adc_insurance_cancellation_review {
 
 Table adc_insurance_catalogue {
   id "bigint" [pk, not null]
+  storage_key "character varying(255)" [not null]
+  storage_sha256 "character varying(64)" [not null]
+  storage_size "bigint" [null]
   state "character varying(12)" [not null]
   revision "integer" [not null]
   prepared_by_id "bigint" [not null]
@@ -1493,6 +1542,13 @@ Table adc_medication_charge {
   }
 }
 
+Table adc_mfa_recovery_code {
+  id "bigint" [pk, not null]
+  credential_id "bigint" [not null]
+  salted_hash "character varying(97)" [not null]
+  used_at "timestamp with time zone" [null]
+}
+
 Table adc_monthly_cost {
   id "bigint" [pk, not null]
   period_id "bigint" [not null]
@@ -1688,6 +1744,14 @@ Table adc_payment_account {
   indexes {
     (clinic_id, code) [unique, name: 'payment_account_code_unique']
   }
+}
+
+Table adc_pdf_job_lease {
+  id "bigint" [pk, not null]
+  archive_submission_id "bigint" [unique, null]
+  record_copy_request_id "bigint" [unique, null]
+  token "uuid" [unique, not null]
+  lease_until "timestamp with time zone" [not null]
 }
 
 Table adc_performed_procedure {
@@ -1968,6 +2032,9 @@ Table adc_profile_action {
 
 Table adc_profile_media {
   id "bigint" [pk, not null]
+  storage_key "character varying(255)" [not null]
+  storage_sha256 "character varying(64)" [not null]
+  storage_size "bigint" [null]
   profile_id "bigint" [not null]
   image "bytea" [not null]
   digest "character varying(64)" [not null]
@@ -2072,6 +2139,7 @@ Table adc_reconciliation_match {
   review_reason "character varying(500)" [not null]
   invalidated_by_id "bigint" [null]
   invalidated_at "timestamp with time zone" [null]
+  review_operation_id "character varying(64)" [null]
 }
 
 Table adc_record_copy_event {
@@ -2086,6 +2154,9 @@ Table adc_record_copy_event {
 
 Table adc_record_copy_file {
   id "bigint" [pk, not null]
+  storage_key "character varying(255)" [not null]
+  storage_sha256 "character varying(64)" [not null]
+  storage_size "bigint" [null]
   request_id "bigint" [unique, not null]
   pdf "bytea" [not null]
   sha256 "character varying(64)" [not null]
@@ -2276,6 +2347,12 @@ Table adc_service_requirement {
   }
 }
 
+Table adc_shared_cache {
+  cache_key "character varying(255)" [pk, not null]
+  value "text" [not null]
+  expires "timestamp with time zone" [not null]
+}
+
 Table adc_sms_challenge {
   id "uuid" [pk, not null]
   phone "character varying(16)" [not null]
@@ -2295,6 +2372,9 @@ Table adc_sms_challenge {
 
 Table adc_statement_batch {
   id "bigint" [pk, not null]
+  storage_key "character varying(255)" [not null]
+  storage_sha256 "character varying(64)" [not null]
+  storage_size "bigint" [null]
   account_id "bigint" [not null]
   created_by_id "bigint" [not null]
   created_at "timestamp with time zone" [not null]
@@ -2374,6 +2454,13 @@ Table adc_stock_item {
   }
 }
 
+Table adc_stock_item_availability {
+  id "bigint" [pk, not null]
+  item_id "bigint" [unique, not null]
+  is_active "boolean" [not null]
+  revision "integer" [not null]
+}
+
 Table adc_stock_lot {
   id "bigint" [pk, not null]
   item_id "bigint" [not null]
@@ -2422,6 +2509,16 @@ Table adc_tooth_finding {
     (record_id, line_no) [unique, name: 'clinical_finding_line_unique']
     (record_id, tooth, surface, kind) [unique, name: 'clinical_finding_location_unique']
   }
+}
+
+Table adc_totp_credential {
+  id "bigint" [pk, not null]
+  user_id "bigint" [unique, not null]
+  encrypted_secret "character varying(128)" [not null]
+  is_active "boolean" [not null]
+  last_used_step "bigint" [null]
+  failure_count "smallint" [not null]
+  failure_window_started_at "timestamp with time zone" [null]
 }
 
 Table adc_treatment_control_policy {
@@ -2515,6 +2612,7 @@ Table adc_user {
   is_active "boolean" [not null]
   date_joined "timestamp with time zone" [not null]
   dentist_id "bigint" [unique, null]
+  session_epoch "integer" [not null]
 }
 
 Table adc_user_groups {
@@ -2616,6 +2714,9 @@ Table adc_wait_request {
 }
 
 Table adc_web_login_ticket {
+  storage_key "character varying(255)" [not null]
+  storage_sha256 "character varying(64)" [not null]
+  storage_size "bigint" [null]
   id "uuid" [pk, not null]
   browser_digest "character varying(64)" [not null]
   origin "character varying(255)" [not null]
@@ -2756,6 +2857,12 @@ Ref: adc_cash_evidence.reviewed_by_id > adc_user.id
 Ref: adc_clinic_directory.clinic_id - adc_clinic.id
 Ref: adc_clinic_directory_revision.directory_id > adc_clinic_directory.id
 Ref: adc_clinic_directory_revision.actor_id > adc_user.id
+Ref: adc_clinic_module_activation.clinic_id > adc_clinic.id
+Ref: adc_clinic_module_activation.requested_by_id > adc_user.id
+Ref: adc_clinic_module_activation.reviewed_by_id > adc_user.id
+Ref: adc_clinic_module_activation_request.clinic_id > adc_clinic.id
+Ref: adc_clinic_module_activation_request.requested_by_id > adc_user.id
+Ref: adc_clinic_module_activation_request.reviewed_by_id > adc_user.id
 Ref: adc_clinic_profile_policy.clinic_id - adc_clinic.id
 Ref: adc_clinical_archive.encounter_id - adc_clinical_encounter.id
 Ref: adc_clinical_archive.responsible_id > adc_user.id
@@ -2996,6 +3103,7 @@ Ref: adc_medical_proxy_version.submitted_by_id > adc_user.id
 Ref: adc_medication_charge.quote_line_id > adc_pharmacy_quote_line.id
 Ref: adc_medication_charge.record_version_id > adc_visit_record_version.id
 Ref: adc_medication_charge.through_movement_id > adc_dispense_movement.id
+Ref: adc_mfa_recovery_code.credential_id > adc_totp_credential.id
 Ref: adc_monthly_cost.dentist_id > adc_dentist.id
 Ref: adc_monthly_cost.equipment_event_id > adc_equipment_event.id
 Ref: adc_monthly_cost.period_id > adc_cost_month.id
@@ -3037,6 +3145,8 @@ Ref: adc_patient_relationship_event.relationship_id > adc_patient_relationship.i
 Ref: adc_patient_relationship_event.actor_id > adc_user.id
 Ref: adc_payment_account.clinic_id > adc_clinic.id
 Ref: adc_payment_account.created_by_id > adc_user.id
+Ref: adc_pdf_job_lease.archive_submission_id - adc_archive_submission.id
+Ref: adc_pdf_job_lease.record_copy_request_id - adc_record_copy_request.id
 Ref: adc_performed_procedure.charge_line_id - adc_treatment_record.id
 Ref: adc_performed_procedure.encounter_id > adc_clinical_encounter.id
 Ref: adc_performed_procedure.preflight_id - adc_treatment_preflight.id
@@ -3189,6 +3299,7 @@ Ref: adc_sterile_pack.duty_id > adc_nursing_duty.id
 Ref: adc_sterile_pack.released_by_id > adc_user.id
 Ref: adc_stock_item.clinic_id > adc_clinic.id
 Ref: adc_stock_item.prescription_item_id - adc_prescription_catalogue_item.id
+Ref: adc_stock_item_availability.item_id - adc_stock_item.id
 Ref: adc_stock_lot.item_id > adc_stock_item.id
 Ref: adc_stock_movement.actor_id > adc_user.id
 Ref: adc_stock_movement.dispense_id - adc_dispense_movement.id
@@ -3198,6 +3309,7 @@ Ref: adc_stock_movement.reverses_id - adc_stock_movement.id
 Ref: adc_stock_recall.actor_id > adc_user.id
 Ref: adc_stock_recall.lot_id - adc_stock_lot.id
 Ref: adc_tooth_finding.record_id > adc_clinical_record_version.id
+Ref: adc_totp_credential.user_id - adc_user.id
 Ref: adc_treatment_control_policy.activated_by_id > adc_user.id
 Ref: adc_treatment_control_policy.clinic_id - adc_clinic.id
 Ref: adc_treatment_plan.opened_by_id > adc_user.id

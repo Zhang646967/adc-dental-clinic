@@ -1048,7 +1048,7 @@
     "kind": "state",
     "title": "网站扫码票据及领取状态",
     "native_diagram": "网站扫码票据",
-    "planned_figure": "4-27",
+    "planned_figure": "5-19",
     "stage1_status": "审图候选"
   },
   "a-reception-state": {
@@ -1058,7 +1058,7 @@
     "kind": "state",
     "title": "电话接待的状态与成约条件",
     "native_diagram": "电话接待单",
-    "planned_figure": "4-28",
+    "planned_figure": "4-27",
     "stage1_status": "审图候选"
   },
   "c-record-state": {
@@ -1068,7 +1068,7 @@
     "kind": "state",
     "title": "一次接诊的检查版本状态机",
     "native_diagram": "检查记录",
-    "planned_figure": "4-29",
+    "planned_figure": "4-28",
     "stage1_status": "审图候选"
   },
   "c-lab-cycle": {
@@ -1078,7 +1078,7 @@
     "kind": "state",
     "title": "加工请求送返和临床验收状态机",
     "native_diagram": "加工请求",
-    "planned_figure": "4-30",
+    "planned_figure": "4-29",
     "stage1_status": "审图候选"
   },
   "c-consent-state": {
@@ -1088,7 +1088,7 @@
     "kind": "state",
     "title": "一份医疗告知版本的决定状态机",
     "native_diagram": "医疗告知版本",
-    "planned_figure": "4-31",
+    "planned_figure": "4-30",
     "stage1_status": "审图候选"
   },
   "c-copy-state": {
@@ -1098,7 +1098,7 @@
     "kind": "state",
     "title": "病历副本申请、生成与交付响应状态机",
     "native_diagram": "病历副本申请",
-    "planned_figure": "4-32",
+    "planned_figure": "4-31",
     "stage1_status": "审图候选"
   },
   "a-modules": {

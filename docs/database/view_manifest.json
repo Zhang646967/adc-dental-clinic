@@ -2477,9 +2477,9 @@
   },
   "validation": {
     "passed": true,
-    "tables": 195,
-    "orm_tables": 194,
-    "columns_types_and_nullability_checked": 1898,
+    "tables": 203,
+    "orm_tables": 202,
+    "columns_types_and_nullability_checked": 1972,
     "model_database_type_differences": [
       {
         "table": "auth_group_permissions",
@@ -2488,10 +2488,10 @@
         "database_type": "bigint"
       }
     ],
-    "orm_foreign_keys": 566,
-    "sql_foreign_keys": 567,
+    "orm_foreign_keys": 577,
+    "sql_foreign_keys": 578,
     "sql_only_composite_foreign_keys": 1,
-    "snapshot_sha256": "b0ded793cfd26f69574112f3911c7ba0b90d621e432ab6d0c67d4a72877033e7",
+    "snapshot_sha256": "b9cba12799f92a8bee47864d27413049796dfae138296ea89fb853aae15d4bb4",
     "scope": "Structure documentation only; this is not a new business or capacity acceptance result."
   }
 }

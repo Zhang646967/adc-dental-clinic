@@ -1,6 +1,6 @@
 # 当前数据库字段目录
 
-结构基线日期：2026-11-28。本目录列出194张ORM业务／框架表；另1张django_migrations为框架迁移日志。
+结构基线日期：2026-12-18。本目录列出202张ORM业务／框架表；另1张django_migrations为框架迁移日志。
 
 字段类型、可空、SQL约束及索引来自数据库只读结构核对；模型映射来自同版本已运行应用。没有读取任何业务行、密码、配置值或字段默认值。
 
@@ -451,6 +451,9 @@ PK=主键；UK=单列唯一；FK=外键；NULL=可空。复合唯一、条件唯
 | 列 | PostgreSQL类型 | 键 | 可空 | 引用 |
 |---|---|---|---|---|
 | id | bigint | PK | 否 | — |
+| storage_key | character varying(255) | — | 否 | — |
+| storage_sha256 | character varying(64) | — | 否 | — |
+| storage_size | bigint | — | 是 | — |
 | archive_id | bigint | FK | 否 | `adc_clinical_archive.id` |
 | submission_id | bigint | UK / FK | 否 | `adc_archive_submission.id` |
 | number | integer | — | 否 | — |
@@ -468,6 +471,7 @@ PK=主键；UK=单列唯一；FK=外键；NULL=可空。复合唯一、条件唯
 - `adc_archive_package_pkey`：`PRIMARY KEY (id)`。
 - `adc_archive_package_previous_id_47d16fe1_fk_adc_archi`：`FOREIGN KEY (previous_id) REFERENCES adc_archive_package(id) DEFERRABLE INITIALLY DEFERRED`。
 - `adc_archive_package_previous_id_key`：`UNIQUE (previous_id)`。
+- `adc_archive_package_storage_size_check`：`CHECK ((storage_size >= 0))`。
 - `adc_archive_package_submission_id_0c5bae56_fk_adc_archi`：`FOREIGN KEY (submission_id) REFERENCES adc_archive_submission(id) DEFERRABLE INITIALLY DEFERRED`。
 - `adc_archive_package_submission_id_key`：`UNIQUE (submission_id)`。
 - `archive_package_not_self`：`CHECK ((NOT ((previous_id = id) AND (previous_id IS NOT NULL))))`。
@@ -718,6 +722,28 @@ PK=主键；UK=单列唯一；FK=外键；NULL=可空。复合唯一、条件唯
 跨表及历史触发器：
 
 
+## adc_cache_refresh_lease
+
+模型：`adc_core.CacheRefreshLease`。
+
+| 列 | PostgreSQL类型 | 键 | 可空 | 引用 |
+|---|---|---|---|---|
+| key | character varying(64) | PK | 否 | — |
+| owner | uuid | — | 否 | — |
+| expires | timestamp with time zone | — | 否 | — |
+
+数据库约束：
+
+- `adc_cache_refresh_lease_pkey`：`PRIMARY KEY (key)`。
+
+索引（含条件唯一索引）：
+
+- `adc_cache_refresh_lease_expires_idx`：`CREATE INDEX adc_cache_refresh_lease_expires_idx ON public.adc_cache_refresh_lease USING btree (expires)`。
+- `adc_cache_refresh_lease_pkey`：`CREATE UNIQUE INDEX adc_cache_refresh_lease_pkey ON public.adc_cache_refresh_lease USING btree (key)`。
+
+跨表及历史触发器：
+
+
 ## adc_cancellation_followup
 
 模型：`operations.CancellationFollowUp`。
@@ -784,6 +810,7 @@ PK=主键；UK=单列唯一；FK=外键；NULL=可空。复合唯一、条件唯
 | reviewed_by_id | bigint | FK | 是 | `adc_user.id` |
 | reviewed_at | timestamp with time zone | — | 是 | — |
 | review_reason | character varying(500) | — | 否 | — |
+| review_operation_id | character varying(64) | — | 是 | — |
 
 数据库约束：
 
@@ -824,6 +851,7 @@ PK=主键；UK=单列唯一；FK=外键；NULL=可空。复合唯一、条件唯
 - `cash_clinic_day_idx`：`CREATE INDEX cash_clinic_day_idx ON public.adc_cash_entry USING btree (clinic_id, occurred_on)`。
 - `cash_clinic_state_date_idx`：`CREATE INDEX cash_clinic_state_date_idx ON public.adc_cash_entry USING btree (clinic_id, state, occurred_on)`。
 - `cash_one_live_reversal`：`CREATE UNIQUE INDEX cash_one_live_reversal ON public.adc_cash_entry USING btree (reversal_of_id) WHERE ((advance_patient_id IS NULL) AND (reversal_of_id IS NOT NULL) AND ((state)::text = ANY ((ARRAY['PENDING'::character varying, 'POSTED'::character varying])::text[])))`。
+- `cash_review_operation_unique`：`CREATE UNIQUE INDEX cash_review_operation_unique ON public.adc_cash_entry USING btree (review_operation_id) WHERE ((review_operation_id IS NOT NULL) AND (NOT ((review_operation_id)::text = ''::text)))`。
 
 跨表及历史触发器：
 
@@ -997,6 +1025,89 @@ PK=主键；UK=单列唯一；FK=外键；NULL=可空。复合唯一、条件唯
 跨表及历史触发器：
 
 - `directory_revision_history`：`CREATE TRIGGER directory_revision_history BEFORE DELETE OR UPDATE ON public.adc_clinic_directory_revision FOR EACH ROW EXECUTE FUNCTION adc_protect_audit()`。
+
+## adc_clinic_module_activation
+
+模型：`registry.ClinicModuleActivation`。
+
+| 列 | PostgreSQL类型 | 键 | 可空 | 引用 |
+|---|---|---|---|---|
+| id | bigint | PK | 否 | — |
+| clinic_id | bigint | FK | 否 | `adc_clinic.id` |
+| module_code | character varying(24) | — | 否 | — |
+| operating_mode | character varying(12) | — | 否 | — |
+| operating_revision | integer | — | 否 | — |
+| requested_by_id | bigint | FK | 否 | `adc_user.id` |
+| reviewed_by_id | bigint | FK | 否 | `adc_user.id` |
+| reason | character varying(500) | — | 否 | — |
+| operation_id | uuid | UK | 否 | — |
+| updated_at | timestamp with time zone | — | 否 | — |
+
+数据库约束：
+
+- `adc_clinic_module_ac_clinic_id_4799fadf_fk_adc_clini`：`FOREIGN KEY (clinic_id) REFERENCES adc_clinic(id) DEFERRABLE INITIALLY DEFERRED`。
+- `adc_clinic_module_ac_requested_by_id_930742c3_fk_adc_user_`：`FOREIGN KEY (requested_by_id) REFERENCES adc_user(id) DEFERRABLE INITIALLY DEFERRED`。
+- `adc_clinic_module_ac_reviewed_by_id_84df25ce_fk_adc_user_`：`FOREIGN KEY (reviewed_by_id) REFERENCES adc_user(id) DEFERRABLE INITIALLY DEFERRED`。
+- `adc_clinic_module_activation_operating_revision_check`：`CHECK ((operating_revision >= 0))`。
+- `adc_clinic_module_activation_operation_id_key`：`UNIQUE (operation_id)`。
+- `adc_clinic_module_activation_pkey`：`PRIMARY KEY (id)`。
+- `clinic_module_activation_key`：`UNIQUE (clinic_id, module_code)`。
+- `clinic_module_activation_two_people`：`CHECK ((NOT (requested_by_id = reviewed_by_id)))`。
+- `clinic_module_activation_values`：`CHECK ((((module_code)::text = ANY ((ARRAY['PRESCRIPTION'::character varying, 'DISPENSING'::character varying, 'SUPPLIES_NURSING'::character varying, 'INSURANCE_ESTIMATION'::character varying])::text[])) AND ((operating_mode)::text = ANY ((ARRAY['DISABLED'::character varying, 'REHEARSAL'::character varying, 'PRODUCTION'::character varying])::text[])) AND (operating_revision >= 1)))`。
+
+索引（含条件唯一索引）：
+
+- `adc_clinic_module_activation_operation_id_key`：`CREATE UNIQUE INDEX adc_clinic_module_activation_operation_id_key ON public.adc_clinic_module_activation USING btree (operation_id)`。
+- `adc_clinic_module_activation_pkey`：`CREATE UNIQUE INDEX adc_clinic_module_activation_pkey ON public.adc_clinic_module_activation USING btree (id)`。
+- `clinic_module_activation_key`：`CREATE UNIQUE INDEX clinic_module_activation_key ON public.adc_clinic_module_activation USING btree (clinic_id, module_code)`。
+
+跨表及历史触发器：
+
+- `clinic_module_revision_history`：`CREATE TRIGGER clinic_module_revision_history BEFORE DELETE OR UPDATE ON public.adc_clinic_module_activation FOR EACH ROW EXECUTE FUNCTION adc_guard_clinic_module_revision()`。
+
+## adc_clinic_module_activation_request
+
+模型：`registry.ClinicModuleActivationRequest`。
+
+| 列 | PostgreSQL类型 | 键 | 可空 | 引用 |
+|---|---|---|---|---|
+| id | bigint | PK | 否 | — |
+| clinic_id | bigint | FK | 否 | `adc_clinic.id` |
+| module_code | character varying(24) | — | 否 | — |
+| operating_mode | character varying(12) | — | 否 | — |
+| based_on_revision | integer | — | 否 | — |
+| state | character varying(10) | — | 否 | — |
+| requested_by_id | bigint | FK | 否 | `adc_user.id` |
+| reviewed_by_id | bigint | FK | 是 | `adc_user.id` |
+| reason | character varying(500) | — | 否 | — |
+| operation_id | uuid | UK | 否 | — |
+| review_operation_id | uuid | UK | 是 | — |
+| created_at | timestamp with time zone | — | 否 | — |
+| reviewed_at | timestamp with time zone | — | 是 | — |
+
+数据库约束：
+
+- `adc_clinic_module_ac_clinic_id_0e38b391_fk_adc_clini`：`FOREIGN KEY (clinic_id) REFERENCES adc_clinic(id) DEFERRABLE INITIALLY DEFERRED`。
+- `adc_clinic_module_ac_requested_by_id_8478609e_fk_adc_user_`：`FOREIGN KEY (requested_by_id) REFERENCES adc_user(id) DEFERRABLE INITIALLY DEFERRED`。
+- `adc_clinic_module_ac_reviewed_by_id_72c77ede_fk_adc_user_`：`FOREIGN KEY (reviewed_by_id) REFERENCES adc_user(id) DEFERRABLE INITIALLY DEFERRED`。
+- `adc_clinic_module_activation_request_based_on_revision_check`：`CHECK ((based_on_revision >= 0))`。
+- `adc_clinic_module_activation_request_operation_id_key`：`UNIQUE (operation_id)`。
+- `adc_clinic_module_activation_request_pkey`：`PRIMARY KEY (id)`。
+- `adc_clinic_module_activation_request_review_operation_id_key`：`UNIQUE (review_operation_id)`。
+- `clinic_module_request_review_state`：`CHECK ((((review_operation_id IS NULL) AND (reviewed_at IS NULL) AND (reviewed_by_id IS NULL) AND ((state)::text = 'PENDING'::text)) OR ((review_operation_id IS NOT NULL) AND (reviewed_at IS NOT NULL) AND (reviewed_by_id IS NOT NULL) AND ((state)::text = ANY ((ARRAY['APPROVED'::character varying, 'REJECTED'::character varying])::text[])))))`。
+- `clinic_module_request_two_people`：`CHECK (((reviewed_by_id IS NULL) OR (NOT (requested_by_id = reviewed_by_id))))`。
+- `clinic_module_request_values`：`CHECK ((((module_code)::text = ANY ((ARRAY['PRESCRIPTION'::character varying, 'DISPENSING'::character varying, 'SUPPLIES_NURSING'::character varying, 'INSURANCE_ESTIMATION'::character varying])::text[])) AND ((operating_mode)::text = ANY ((ARRAY['DISABLED'::character varying, 'REHEARSAL'::character varying, 'PRODUCTION'::character varying])::text[]))))`。
+
+索引（含条件唯一索引）：
+
+- `adc_clinic_module_activation_request_operation_id_key`：`CREATE UNIQUE INDEX adc_clinic_module_activation_request_operation_id_key ON public.adc_clinic_module_activation_request USING btree (operation_id)`。
+- `adc_clinic_module_activation_request_pkey`：`CREATE UNIQUE INDEX adc_clinic_module_activation_request_pkey ON public.adc_clinic_module_activation_request USING btree (id)`。
+- `adc_clinic_module_activation_request_review_operation_id_key`：`CREATE UNIQUE INDEX adc_clinic_module_activation_request_review_operation_id_key ON public.adc_clinic_module_activation_request USING btree (review_operation_id)`。
+- `clinic_module_request_one_pending`：`CREATE UNIQUE INDEX clinic_module_request_one_pending ON public.adc_clinic_module_activation_request USING btree (clinic_id, module_code) WHERE ((state)::text = 'PENDING'::text)`。
+
+跨表及历史触发器：
+
+- `clinic_module_request_history`：`CREATE TRIGGER clinic_module_request_history BEFORE INSERT OR DELETE OR UPDATE ON public.adc_clinic_module_activation_request FOR EACH ROW EXECUTE FUNCTION adc_guard_clinic_module_request()`。
 
 ## adc_clinic_profile_policy
 
@@ -2064,6 +2175,7 @@ PK=主键；UK=单列唯一；FK=外键；NULL=可空。复合唯一、条件唯
 | reviewed_by_id | bigint | FK | 是 | `adc_user.id` |
 | reviewed_at | timestamp with time zone | — | 是 | — |
 | review_reason | character varying(500) | — | 否 | — |
+| review_operation_id | character varying(64) | — | 是 | — |
 
 数据库约束：
 
@@ -2091,6 +2203,7 @@ PK=主键；UK=单列唯一；FK=外键；NULL=可空。复合唯一、条件唯
 - `adc_daily_close_reviewed_by_id_65105bf9`：`CREATE INDEX adc_daily_close_reviewed_by_id_65105bf9 ON public.adc_daily_close USING btree (reviewed_by_id)`。
 - `daily_one_pending`：`CREATE UNIQUE INDEX daily_one_pending ON public.adc_daily_close USING btree (clinic_id, business_date) WHERE ((state)::text = 'PENDING'::text)`。
 - `daily_queue_idx`：`CREATE INDEX daily_queue_idx ON public.adc_daily_close USING btree (state, business_date)`。
+- `daily_review_operation_unique`：`CREATE UNIQUE INDEX daily_review_operation_unique ON public.adc_daily_close USING btree (review_operation_id) WHERE ((review_operation_id IS NOT NULL) AND (NOT ((review_operation_id)::text = ''::text)))`。
 - `daily_version_unique`：`CREATE UNIQUE INDEX daily_version_unique ON public.adc_daily_close USING btree (clinic_id, business_date, version)`。
 
 跨表及历史触发器：
@@ -2484,12 +2597,16 @@ PK=主键；UK=单列唯一；FK=外键；NULL=可空。复合唯一、条件唯
 | user_id | bigint | FK | 否 | `adc_user.id` |
 | kind | character varying(12) | — | 否 | — |
 | is_active | boolean | — | 否 | — |
+| valid_from | timestamp with time zone | — | 是 | — |
+| valid_until | timestamp with time zone | — | 是 | — |
+| reference | character varying(120) | — | 否 | — |
 
 数据库约束：
 
 - `adc_examination_duty_pkey`：`PRIMARY KEY (id)`。
 - `adc_examination_duty_project_id_f2d65bf4_fk_adc_exami`：`FOREIGN KEY (project_id) REFERENCES adc_examination_project(id) DEFERRABLE INITIALLY DEFERRED`。
 - `adc_examination_duty_user_id_054c984f_fk_adc_user_id`：`FOREIGN KEY (user_id) REFERENCES adc_user(id) DEFERRABLE INITIALLY DEFERRED`。
+- `examination_duty_term_valid`：`CHECK ((((valid_from IS NULL) AND (valid_until IS NULL)) OR ((valid_from IS NOT NULL) AND (valid_until > valid_from) AND (valid_until IS NOT NULL))))`。
 - `examination_duty_unique`：`UNIQUE (project_id, user_id, kind)`。
 
 索引（含条件唯一索引）：
@@ -3114,6 +3231,9 @@ PK=主键；UK=单列唯一；FK=外键；NULL=可空。复合唯一、条件唯
 | 列 | PostgreSQL类型 | 键 | 可空 | 引用 |
 |---|---|---|---|---|
 | id | bigint | PK | 否 | — |
+| storage_key | character varying(255) | — | 否 | — |
+| storage_sha256 | character varying(64) | — | 否 | — |
+| storage_size | bigint | — | 是 | — |
 | state | character varying(12) | — | 否 | — |
 | revision | integer | — | 否 | — |
 | prepared_by_id | bigint | FK | 否 | `adc_user.id` |
@@ -3146,6 +3266,7 @@ PK=主键；UK=单列唯一；FK=外键；NULL=可空。复合唯一、条件唯
 - `adc_insurance_catalogue_review_attempt_check`：`CHECK ((review_attempt >= 0))`。
 - `adc_insurance_catalogue_reviewed_by_id_9f128752_fk_adc_user_id`：`FOREIGN KEY (reviewed_by_id) REFERENCES adc_user(id) DEFERRABLE INITIALLY DEFERRED`。
 - `adc_insurance_catalogue_revision_check`：`CHECK ((revision >= 0))`。
+- `adc_insurance_catalogue_storage_size_check`：`CHECK ((storage_size >= 0))`。
 - `insurance_policy_review_chain`：`CHECK ((((previous_id IS NULL) AND (review_attempt = 1)) OR ((previous_id IS NOT NULL) AND (review_attempt >= 2))))`。
 - `insurance_policy_source_review`：`UNIQUE (source_digest, review_attempt)`。
 - `insurance_policy_version_review`：`UNIQUE (region, version_code, review_attempt)`。
@@ -4192,6 +4313,29 @@ PK=主键；UK=单列唯一；FK=外键；NULL=可空。复合唯一、条件唯
 - `medication_charge_published_guard`：`CREATE TRIGGER medication_charge_published_guard BEFORE INSERT OR DELETE OR UPDATE ON public.adc_medication_charge FOR EACH ROW EXECUTE FUNCTION adc_protect_published_line()`。
 - `medication_charge_source`：`CREATE TRIGGER medication_charge_source BEFORE INSERT OR UPDATE ON public.adc_medication_charge FOR EACH ROW EXECUTE FUNCTION adc_guard_medication_charge()`。
 
+## adc_mfa_recovery_code
+
+模型：`accounts.MfaRecoveryCode`。
+
+| 列 | PostgreSQL类型 | 键 | 可空 | 引用 |
+|---|---|---|---|---|
+| id | bigint | PK | 否 | — |
+| credential_id | bigint | FK | 否 | `adc_totp_credential.id` |
+| salted_hash | character varying(97) | — | 否 | — |
+| used_at | timestamp with time zone | — | 是 | — |
+
+数据库约束：
+
+- `adc_mfa_recovery_cod_credential_id_51730089_fk_adc_totp_`：`FOREIGN KEY (credential_id) REFERENCES adc_totp_credential(id) DEFERRABLE INITIALLY DEFERRED`。
+- `adc_mfa_recovery_code_pkey`：`PRIMARY KEY (id)`。
+
+索引（含条件唯一索引）：
+
+- `adc_mfa_recovery_code_pkey`：`CREATE UNIQUE INDEX adc_mfa_recovery_code_pkey ON public.adc_mfa_recovery_code USING btree (id)`。
+
+跨表及历史触发器：
+
+
 ## adc_monthly_cost
 
 模型：`finance.MonthlyCost`。
@@ -4748,6 +4892,38 @@ PK=主键；UK=单列唯一；FK=外键；NULL=可空。复合唯一、条件唯
 跨表及历史触发器：
 
 - `payment_account_history`：`CREATE TRIGGER payment_account_history BEFORE INSERT OR DELETE OR UPDATE ON public.adc_payment_account FOR EACH ROW EXECUTE FUNCTION adc_financial_evidence_guard()`。
+
+## adc_pdf_job_lease
+
+模型：`clinical.PdfJobLease`。
+
+| 列 | PostgreSQL类型 | 键 | 可空 | 引用 |
+|---|---|---|---|---|
+| id | bigint | PK | 否 | — |
+| archive_submission_id | bigint | UK / FK | 是 | `adc_archive_submission.id` |
+| record_copy_request_id | bigint | UK / FK | 是 | `adc_record_copy_request.id` |
+| token | uuid | UK | 否 | — |
+| lease_until | timestamp with time zone | — | 否 | — |
+
+数据库约束：
+
+- `adc_pdf_job_lease_archive_submission_i_4a123aa9_fk_adc_archi`：`FOREIGN KEY (archive_submission_id) REFERENCES adc_archive_submission(id) DEFERRABLE INITIALLY DEFERRED`。
+- `adc_pdf_job_lease_archive_submission_id_key`：`UNIQUE (archive_submission_id)`。
+- `adc_pdf_job_lease_pkey`：`PRIMARY KEY (id)`。
+- `adc_pdf_job_lease_record_copy_request__46e3a80a_fk_adc_recor`：`FOREIGN KEY (record_copy_request_id) REFERENCES adc_record_copy_request(id) DEFERRABLE INITIALLY DEFERRED`。
+- `adc_pdf_job_lease_record_copy_request_id_key`：`UNIQUE (record_copy_request_id)`。
+- `adc_pdf_job_lease_token_key`：`UNIQUE (token)`。
+- `pdf_job_lease_exactly_one_source`：`CHECK ((((archive_submission_id IS NOT NULL) AND (record_copy_request_id IS NULL)) OR ((archive_submission_id IS NULL) AND (record_copy_request_id IS NOT NULL))))`。
+
+索引（含条件唯一索引）：
+
+- `adc_pdf_job_lease_archive_submission_id_key`：`CREATE UNIQUE INDEX adc_pdf_job_lease_archive_submission_id_key ON public.adc_pdf_job_lease USING btree (archive_submission_id)`。
+- `adc_pdf_job_lease_pkey`：`CREATE UNIQUE INDEX adc_pdf_job_lease_pkey ON public.adc_pdf_job_lease USING btree (id)`。
+- `adc_pdf_job_lease_record_copy_request_id_key`：`CREATE UNIQUE INDEX adc_pdf_job_lease_record_copy_request_id_key ON public.adc_pdf_job_lease USING btree (record_copy_request_id)`。
+- `adc_pdf_job_lease_token_key`：`CREATE UNIQUE INDEX adc_pdf_job_lease_token_key ON public.adc_pdf_job_lease USING btree (token)`。
+
+跨表及历史触发器：
+
 
 ## adc_performed_procedure
 
@@ -5574,6 +5750,9 @@ PK=主键；UK=单列唯一；FK=外键；NULL=可空。复合唯一、条件唯
 | 列 | PostgreSQL类型 | 键 | 可空 | 引用 |
 |---|---|---|---|---|
 | id | bigint | PK | 否 | — |
+| storage_key | character varying(255) | — | 否 | — |
+| storage_sha256 | character varying(64) | — | 否 | — |
+| storage_size | bigint | — | 是 | — |
 | profile_id | bigint | FK | 否 | `adc_public_profile.id` |
 | image | bytea | — | 否 | — |
 | digest | character varying(64) | — | 否 | — |
@@ -5588,6 +5767,7 @@ PK=主键；UK=单列唯一；FK=外键；NULL=可空。复合唯一、条件唯
 - `adc_profile_media_height_check`：`CHECK ((height >= 0))`。
 - `adc_profile_media_pkey`：`PRIMARY KEY (id)`。
 - `adc_profile_media_profile_id_06731de2_fk_adc_public_profile_id`：`FOREIGN KEY (profile_id) REFERENCES adc_public_profile(id) DEFERRABLE INITIALLY DEFERRED`。
+- `adc_profile_media_storage_size_check`：`CHECK ((storage_size >= 0))`。
 - `adc_profile_media_uploaded_by_id_36546aee_fk_adc_user_id`：`FOREIGN KEY (uploaded_by_id) REFERENCES adc_user(id) DEFERRABLE INITIALLY DEFERRED`。
 - `adc_profile_media_width_check`：`CHECK ((width >= 0))`。
 
@@ -5599,7 +5779,7 @@ PK=主键；UK=单列唯一；FK=外键；NULL=可空。复合唯一、条件唯
 
 跨表及历史触发器：
 
-- `profile_media_history`：`CREATE TRIGGER profile_media_history BEFORE DELETE OR UPDATE ON public.adc_profile_media FOR EACH ROW EXECUTE FUNCTION adc_protect_audit()`。
+- `profile_media_history`：`CREATE TRIGGER profile_media_history BEFORE INSERT OR DELETE OR UPDATE ON public.adc_profile_media FOR EACH ROW EXECUTE FUNCTION adc_profile_private_image_guard()`。
 
 ## adc_profile_version
 
@@ -5848,6 +6028,7 @@ PK=主键；UK=单列唯一；FK=外键；NULL=可空。复合唯一、条件唯
 | review_reason | character varying(500) | — | 否 | — |
 | invalidated_by_id | bigint | FK | 是 | `adc_user.id` |
 | invalidated_at | timestamp with time zone | — | 是 | — |
+| review_operation_id | character varying(64) | — | 是 | — |
 
 数据库约束：
 
@@ -5875,6 +6056,7 @@ PK=主键；UK=单列唯一；FK=外键；NULL=可空。复合唯一、条件唯
 - `adc_reconciliation_match_reviewed_by_id_897e9161`：`CREATE INDEX adc_reconciliation_match_reviewed_by_id_897e9161 ON public.adc_reconciliation_match USING btree (reviewed_by_id)`。
 - `reconciliation_cash_active`：`CREATE UNIQUE INDEX reconciliation_cash_active ON public.adc_reconciliation_match USING btree (cash_entry_id) WHERE ((state)::text = ANY ((ARRAY['PENDING'::character varying, 'CONFIRMED'::character varying])::text[]))`。
 - `reconciliation_line_active`：`CREATE UNIQUE INDEX reconciliation_line_active ON public.adc_reconciliation_match USING btree (line_id) WHERE ((state)::text = ANY ((ARRAY['PENDING'::character varying, 'CONFIRMED'::character varying])::text[]))`。
+- `reconciliation_review_operation_unique`：`CREATE UNIQUE INDEX reconciliation_review_operation_unique ON public.adc_reconciliation_match USING btree (review_operation_id) WHERE ((review_operation_id IS NOT NULL) AND (NOT ((review_operation_id)::text = ''::text)))`。
 
 跨表及历史触发器：
 
@@ -5920,6 +6102,9 @@ PK=主键；UK=单列唯一；FK=外键；NULL=可空。复合唯一、条件唯
 | 列 | PostgreSQL类型 | 键 | 可空 | 引用 |
 |---|---|---|---|---|
 | id | bigint | PK | 否 | — |
+| storage_key | character varying(255) | — | 否 | — |
+| storage_sha256 | character varying(64) | — | 否 | — |
+| storage_size | bigint | — | 是 | — |
 | request_id | bigint | UK / FK | 否 | `adc_record_copy_request.id` |
 | pdf | bytea | — | 否 | — |
 | sha256 | character varying(64) | — | 否 | — |
@@ -5932,6 +6117,7 @@ PK=主键；UK=单列唯一；FK=外键；NULL=可空。复合唯一、条件唯
 - `adc_record_copy_file_pkey`：`PRIMARY KEY (id)`。
 - `adc_record_copy_file_request_id_41a3c580_fk_adc_recor`：`FOREIGN KEY (request_id) REFERENCES adc_record_copy_request(id) DEFERRABLE INITIALLY DEFERRED`。
 - `adc_record_copy_file_request_id_key`：`UNIQUE (request_id)`。
+- `adc_record_copy_file_storage_size_check`：`CHECK ((storage_size >= 0))`。
 
 索引（含条件唯一索引）：
 
@@ -6451,6 +6637,28 @@ PK=主键；UK=单列唯一；FK=外键；NULL=可空。复合唯一、条件唯
 跨表及历史触发器：
 
 
+## adc_shared_cache
+
+模型：`adc_core.SharedCacheEntry`。
+
+| 列 | PostgreSQL类型 | 键 | 可空 | 引用 |
+|---|---|---|---|---|
+| cache_key | character varying(255) | PK | 否 | — |
+| value | text | — | 否 | — |
+| expires | timestamp with time zone | — | 否 | — |
+
+数据库约束：
+
+- `adc_shared_cache_pkey`：`PRIMARY KEY (cache_key)`。
+
+索引（含条件唯一索引）：
+
+- `adc_shared_cache_expires_idx`：`CREATE INDEX adc_shared_cache_expires_idx ON public.adc_shared_cache USING btree (expires)`。
+- `adc_shared_cache_pkey`：`CREATE UNIQUE INDEX adc_shared_cache_pkey ON public.adc_shared_cache USING btree (cache_key)`。
+
+跨表及历史触发器：
+
+
 ## adc_sms_challenge
 
 模型：`accounts.SmsChallenge`。
@@ -6498,6 +6706,9 @@ PK=主键；UK=单列唯一；FK=外键；NULL=可空。复合唯一、条件唯
 | 列 | PostgreSQL类型 | 键 | 可空 | 引用 |
 |---|---|---|---|---|
 | id | bigint | PK | 否 | — |
+| storage_key | character varying(255) | — | 否 | — |
+| storage_sha256 | character varying(64) | — | 否 | — |
+| storage_size | bigint | — | 是 | — |
 | account_id | bigint | FK | 否 | `adc_payment_account.id` |
 | created_by_id | bigint | FK | 否 | `adc_user.id` |
 | created_at | timestamp with time zone | — | 否 | — |
@@ -6519,6 +6730,7 @@ PK=主键；UK=单列唯一；FK=外键；NULL=可空。复合唯一、条件唯
 - `adc_statement_batch_operation_id_key`：`UNIQUE (operation_id)`。
 - `adc_statement_batch_pkey`：`PRIMARY KEY (id)`。
 - `adc_statement_batch_skipped_count_check`：`CHECK ((skipped_count >= 0))`。
+- `adc_statement_batch_storage_size_check`：`CHECK ((storage_size >= 0))`。
 - `statement_batch_state_valid`：`CHECK ((((imported_at IS NULL) AND (new_count = 0) AND (operation_id IS NULL) AND (skipped_count = 0) AND ((state)::text = 'DRAFT'::text)) OR ((imported_at IS NOT NULL) AND (operation_id IS NOT NULL) AND ((state)::text = 'IMPORTED'::text))))`。
 - `statement_import_complete`：`TRIGGER DEFERRABLE INITIALLY DEFERRED`。
 
@@ -6721,6 +6933,34 @@ PK=主键；UK=单列唯一；FK=外键；NULL=可空。复合唯一、条件唯
 - `stock_item_retained`：`CREATE TRIGGER stock_item_retained BEFORE DELETE OR UPDATE ON public.adc_stock_item FOR EACH ROW EXECUTE FUNCTION adc_clinical_history_guard()`。
 - `stock_item_scope`：`CREATE TRIGGER stock_item_scope BEFORE INSERT ON public.adc_stock_item FOR EACH ROW EXECUTE FUNCTION adc_guard_stock_item()`。
 
+## adc_stock_item_availability
+
+模型：`supplies.StockItemAvailability`。
+
+| 列 | PostgreSQL类型 | 键 | 可空 | 引用 |
+|---|---|---|---|---|
+| id | bigint | PK | 否 | — |
+| item_id | bigint | UK / FK | 否 | `adc_stock_item.id` |
+| is_active | boolean | — | 否 | — |
+| revision | integer | — | 否 | — |
+
+数据库约束：
+
+- `adc_stock_item_avail_item_id_326b7ef9_fk_adc_stock`：`FOREIGN KEY (item_id) REFERENCES adc_stock_item(id) DEFERRABLE INITIALLY DEFERRED`。
+- `adc_stock_item_availability_item_id_key`：`UNIQUE (item_id)`。
+- `adc_stock_item_availability_pkey`：`PRIMARY KEY (id)`。
+- `adc_stock_item_availability_revision_check`：`CHECK ((revision >= 0))`。
+- `stock_item_availability_revision`：`CHECK ((revision >= 1))`。
+
+索引（含条件唯一索引）：
+
+- `adc_stock_item_availability_item_id_key`：`CREATE UNIQUE INDEX adc_stock_item_availability_item_id_key ON public.adc_stock_item_availability USING btree (item_id)`。
+- `adc_stock_item_availability_pkey`：`CREATE UNIQUE INDEX adc_stock_item_availability_pkey ON public.adc_stock_item_availability USING btree (id)`。
+
+跨表及历史触发器：
+
+- `stock_item_availability_retained`：`CREATE TRIGGER stock_item_availability_retained BEFORE DELETE OR UPDATE ON public.adc_stock_item_availability FOR EACH ROW EXECUTE FUNCTION adc_keep_stock_item_availability()`。
+
 ## adc_stock_lot
 
 模型：`supplies.StockLot`。
@@ -6872,6 +7112,37 @@ PK=主键；UK=单列唯一；FK=外键；NULL=可空。复合唯一、条件唯
 跨表及历史触发器：
 
 - `clinical_tooth_finding_retained`：`CREATE TRIGGER clinical_tooth_finding_retained BEFORE DELETE OR UPDATE ON public.adc_tooth_finding FOR EACH ROW EXECUTE FUNCTION adc_clinical_history_guard()`。
+
+## adc_totp_credential
+
+模型：`accounts.TotpCredential`。
+
+| 列 | PostgreSQL类型 | 键 | 可空 | 引用 |
+|---|---|---|---|---|
+| id | bigint | PK | 否 | — |
+| user_id | bigint | UK / FK | 否 | `adc_user.id` |
+| encrypted_secret | character varying(128) | — | 否 | — |
+| is_active | boolean | — | 否 | — |
+| last_used_step | bigint | — | 是 | — |
+| failure_count | smallint | — | 否 | — |
+| failure_window_started_at | timestamp with time zone | — | 是 | — |
+
+数据库约束：
+
+- `account_totp_credential_state`：`CHECK (((is_active AND (NOT ((encrypted_secret)::text = ''::text))) OR (((encrypted_secret)::text = ''::text) AND (NOT is_active) AND (last_used_step IS NULL))))`。
+- `adc_totp_credential_failure_count_check`：`CHECK ((failure_count >= 0))`。
+- `adc_totp_credential_last_used_step_check`：`CHECK ((last_used_step >= 0))`。
+- `adc_totp_credential_pkey`：`PRIMARY KEY (id)`。
+- `adc_totp_credential_user_id_d8b305b6_fk_adc_user_id`：`FOREIGN KEY (user_id) REFERENCES adc_user(id) DEFERRABLE INITIALLY DEFERRED`。
+- `adc_totp_credential_user_id_key`：`UNIQUE (user_id)`。
+
+索引（含条件唯一索引）：
+
+- `adc_totp_credential_pkey`：`CREATE UNIQUE INDEX adc_totp_credential_pkey ON public.adc_totp_credential USING btree (id)`。
+- `adc_totp_credential_user_id_key`：`CREATE UNIQUE INDEX adc_totp_credential_user_id_key ON public.adc_totp_credential USING btree (user_id)`。
+
+跨表及历史触发器：
+
 
 ## adc_treatment_control_policy
 
@@ -7130,12 +7401,15 @@ PK=主键；UK=单列唯一；FK=外键；NULL=可空。复合唯一、条件唯
 | is_active | boolean | — | 否 | — |
 | date_joined | timestamp with time zone | — | 否 | — |
 | dentist_id | bigint | UK / FK | 是 | `adc_dentist.id` |
+| session_epoch | integer | — | 否 | — |
 
 数据库约束：
 
+- `account_session_epoch_positive`：`CHECK ((session_epoch >= 1))`。
 - `adc_user_dentist_id_41944940_fk_adc_dentist_id`：`FOREIGN KEY (dentist_id) REFERENCES adc_dentist(id) DEFERRABLE INITIALLY DEFERRED`。
 - `adc_user_dentist_id_key`：`UNIQUE (dentist_id)`。
 - `adc_user_pkey`：`PRIMARY KEY (id)`。
+- `adc_user_session_epoch_check`：`CHECK ((session_epoch >= 0))`。
 - `adc_user_username_key`：`UNIQUE (username)`。
 
 索引（含条件唯一索引）：
@@ -7450,6 +7724,9 @@ PK=主键；UK=单列唯一；FK=外键；NULL=可空。复合唯一、条件唯
 
 | 列 | PostgreSQL类型 | 键 | 可空 | 引用 |
 |---|---|---|---|---|
+| storage_key | character varying(255) | — | 否 | — |
+| storage_sha256 | character varying(64) | — | 否 | — |
+| storage_size | bigint | — | 是 | — |
 | id | uuid | PK | 否 | — |
 | browser_digest | character varying(64) | — | 否 | — |
 | origin | character varying(255) | — | 否 | — |
@@ -7471,6 +7748,7 @@ PK=主键；UK=单列唯一；FK=外键；NULL=可空。复合唯一、条件唯
 - `adc_web_login_ticket_identity_id_868f07ed_fk_adc_exter`：`FOREIGN KEY (identity_id) REFERENCES adc_external_identity(id) DEFERRABLE INITIALLY DEFERRED`。
 - `adc_web_login_ticket_identity_revision_check`：`CHECK ((identity_revision >= 0))`。
 - `adc_web_login_ticket_pkey`：`PRIMARY KEY (id)`。
+- `adc_web_login_ticket_storage_size_check`：`CHECK ((storage_size >= 0))`。
 - `adc_web_login_ticket_user_id_e19a483d_fk_adc_user_id`：`FOREIGN KEY (user_id) REFERENCES adc_user(id) DEFERRABLE INITIALLY DEFERRED`。
 - `adc_web_login_ticket_workspace_id_ee39afab_fk_adc_works`：`FOREIGN KEY (workspace_id) REFERENCES adc_workspace_context(id) DEFERRABLE INITIALLY DEFERRED`。
 - `adc_web_login_ticket_workspace_revision_check`：`CHECK ((workspace_revision >= 0))`。
@@ -7487,6 +7765,7 @@ PK=主键；UK=单列唯一；FK=外键；NULL=可空。复合唯一、条件唯
 
 跨表及历史触发器：
 
+- `web_login_private_image`：`CREATE TRIGGER web_login_private_image BEFORE INSERT OR UPDATE ON public.adc_web_login_ticket FOR EACH ROW EXECUTE FUNCTION adc_web_login_private_image_guard()`。
 
 ## adc_workspace_context
 

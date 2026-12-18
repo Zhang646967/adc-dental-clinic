@@ -134,6 +134,20 @@
       "function_definition": "CREATE OR REPLACE FUNCTION public.adc_protect_audit()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$\nBEGIN\n  RAISE EXCEPTION 'audit events are append-only for normal DML' USING ERRCODE='23514';\nEND $function$\n"
     },
     {
+      "table": "adc_clinic_module_activation",
+      "name": "clinic_module_revision_history",
+      "definition": "CREATE TRIGGER clinic_module_revision_history BEFORE DELETE OR UPDATE ON public.adc_clinic_module_activation FOR EACH ROW EXECUTE FUNCTION adc_guard_clinic_module_revision()",
+      "function": "adc_guard_clinic_module_revision",
+      "function_definition": "See registry/migrations/0004_clinic_module_activation.py (adc_guard_clinic_module_revision)."
+    },
+    {
+      "table": "adc_clinic_module_activation_request",
+      "name": "clinic_module_request_history",
+      "definition": "CREATE TRIGGER clinic_module_request_history BEFORE INSERT OR DELETE OR UPDATE ON public.adc_clinic_module_activation_request FOR EACH ROW EXECUTE FUNCTION adc_guard_clinic_module_request()",
+      "function": "adc_guard_clinic_module_request",
+      "function_definition": "See registry/migrations/0004_clinic_module_activation.py (adc_guard_clinic_module_request)."
+    },
+    {
       "table": "adc_clinical_archive",
       "name": "archive_head_retained",
       "definition": "CREATE TRIGGER archive_head_retained BEFORE DELETE OR UPDATE ON public.adc_clinical_archive FOR EACH ROW EXECUTE FUNCTION adc_archive_head_guard()",
@@ -962,9 +976,9 @@
     {
       "table": "adc_profile_media",
       "name": "profile_media_history",
-      "definition": "CREATE TRIGGER profile_media_history BEFORE DELETE OR UPDATE ON public.adc_profile_media FOR EACH ROW EXECUTE FUNCTION adc_protect_audit()",
-      "function": "adc_protect_audit",
-      "function_definition": "CREATE OR REPLACE FUNCTION public.adc_protect_audit()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$\nBEGIN\n  RAISE EXCEPTION 'audit events are append-only for normal DML' USING ERRCODE='23514';\nEND $function$\n"
+      "definition": "CREATE TRIGGER profile_media_history BEFORE INSERT OR DELETE OR UPDATE ON public.adc_profile_media FOR EACH ROW EXECUTE FUNCTION adc_profile_private_image_guard()",
+      "function": "adc_profile_private_image_guard",
+      "function_definition": "See registry/migrations/0005_private_binary_refs.py (adc_profile_private_image_guard)."
     },
     {
       "table": "adc_profile_version",
@@ -1156,6 +1170,13 @@
       "function_definition": "CREATE OR REPLACE FUNCTION public.adc_guard_stock_item()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$\nBEGIN\n IF NEW.kind='DRUG' AND NOT EXISTS (\n  SELECT 1 FROM adc_prescription_catalogue_item p WHERE p.id=NEW.prescription_item_id\n  AND p.clinic_id=NEW.clinic_id AND p.quantity_unit=NEW.unit\n ) THEN RAISE EXCEPTION 'Drug inventory needs a matching clinic item and unit' USING ERRCODE='23514'; END IF;\n RETURN NEW;\nEND $function$\n"
     },
     {
+      "table": "adc_stock_item_availability",
+      "name": "stock_item_availability_retained",
+      "definition": "CREATE TRIGGER stock_item_availability_retained BEFORE DELETE OR UPDATE ON public.adc_stock_item_availability FOR EACH ROW EXECUTE FUNCTION adc_keep_stock_item_availability()",
+      "function": "adc_keep_stock_item_availability",
+      "function_definition": "See supplies/migrations/0003_stock_item_availability.py (adc_keep_stock_item_availability)."
+    },
+    {
       "table": "adc_stock_lot",
       "name": "stock_lot_retained",
       "definition": "CREATE TRIGGER stock_lot_retained BEFORE DELETE OR UPDATE ON public.adc_stock_lot FOR EACH ROW EXECUTE FUNCTION adc_clinical_history_guard()",
@@ -1266,6 +1287,13 @@
       "definition": "CREATE TRIGGER published_version_guard BEFORE DELETE OR UPDATE ON public.adc_visit_record_version FOR EACH ROW EXECUTE FUNCTION adc_protect_published_version()",
       "function": "adc_protect_published_version",
       "function_definition": "CREATE OR REPLACE FUNCTION public.adc_protect_published_version()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$\nBEGIN\n  IF OLD.state='PUBLISHED' THEN\n    RAISE EXCEPTION 'published versions are append-only' USING ERRCODE='23514';\n  END IF;\n  IF TG_OP='UPDATE' THEN\n    IF (OLD.visit_id,OLD.revision_no) IS DISTINCT FROM (NEW.visit_id,NEW.revision_no) THEN\n      RAISE EXCEPTION 'version identity is immutable' USING ERRCODE='23514';\n    END IF;\n    RETURN NEW;\n  END IF;\n  RETURN OLD;\nEND $function$\n"
+    },
+    {
+      "table": "adc_web_login_ticket",
+      "name": "web_login_private_image",
+      "definition": "CREATE TRIGGER web_login_private_image BEFORE INSERT OR UPDATE ON public.adc_web_login_ticket FOR EACH ROW EXECUTE FUNCTION adc_web_login_private_image_guard()",
+      "function": "adc_web_login_private_image_guard",
+      "function_definition": "See accounts/migrations/0012_private_binary_refs.py (adc_web_login_private_image_guard)."
     }
   ],
   "models": [
@@ -2857,6 +2885,45 @@
           "on_delete": null
         },
         {
+          "name": "storage_key",
+          "column": "storage_key",
+          "type": "CharField",
+          "db_type": "varchar(255)",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": 255,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "storage_sha256",
+          "column": "storage_sha256",
+          "type": "CharField",
+          "db_type": "varchar(64)",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": 64,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "storage_size",
+          "column": "storage_size",
+          "type": "PositiveBigIntegerField",
+          "db_type": "bigint",
+          "pk": false,
+          "unique": false,
+          "null": true,
+          "max_length": null,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
           "name": "archive",
           "column": "archive_id",
           "type": "ForeignKey",
@@ -3829,6 +3896,54 @@
       ]
     },
     {
+      "table": "adc_cache_refresh_lease",
+      "model": "adc_core.CacheRefreshLease",
+      "app": "adc_core",
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "key",
+          "column": "key",
+          "type": "CharField",
+          "db_type": "varchar(64)",
+          "pk": true,
+          "unique": true,
+          "null": false,
+          "max_length": 64,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "owner",
+          "column": "owner",
+          "type": "UUIDField",
+          "db_type": "uuid",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": 32,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "expires",
+          "column": "expires",
+          "type": "DateTimeField",
+          "db_type": "timestamp with time zone",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": null,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        }
+      ],
+      "unique_together": []
+    },
+    {
       "table": "adc_cancellation_followup",
       "model": "operations.CancellationFollowUp",
       "app": "operations",
@@ -4232,6 +4347,19 @@
           "target_table": null,
           "target_column": null,
           "on_delete": null
+        },
+        {
+          "name": "review_operation_id",
+          "column": "review_operation_id",
+          "type": "CharField",
+          "db_type": "varchar(64)",
+          "pk": false,
+          "unique": false,
+          "null": true,
+          "max_length": 64,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
         }
       ],
       "unique_together": []
@@ -4527,7 +4655,7 @@
         {
           "name": "email",
           "column": "email",
-          "type": "CharField",
+          "type": "EmailField",
           "db_type": "varchar(254)",
           "pk": false,
           "unique": false,
@@ -4901,6 +5029,323 @@
           "pk": false,
           "unique": false,
           "null": false,
+          "max_length": null,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        }
+      ],
+      "unique_together": []
+    },
+    {
+      "table": "adc_clinic_module_activation",
+      "model": "registry.ClinicModuleActivation",
+      "app": "registry",
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "BigAutoField",
+          "db_type": "bigint",
+          "pk": true,
+          "unique": true,
+          "null": false,
+          "max_length": null,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "clinic",
+          "column": "clinic_id",
+          "type": "ForeignKey",
+          "db_type": "bigint",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": null,
+          "target_table": "adc_clinic",
+          "target_column": "id",
+          "on_delete": "PROTECT"
+        },
+        {
+          "name": "module_code",
+          "column": "module_code",
+          "type": "CharField",
+          "db_type": "varchar(24)",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": 24,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "operating_mode",
+          "column": "operating_mode",
+          "type": "CharField",
+          "db_type": "varchar(12)",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": 12,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "operating_revision",
+          "column": "operating_revision",
+          "type": "PositiveIntegerField",
+          "db_type": "integer",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": null,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "requested_by",
+          "column": "requested_by_id",
+          "type": "ForeignKey",
+          "db_type": "bigint",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": null,
+          "target_table": "adc_user",
+          "target_column": "id",
+          "on_delete": "PROTECT"
+        },
+        {
+          "name": "reviewed_by",
+          "column": "reviewed_by_id",
+          "type": "ForeignKey",
+          "db_type": "bigint",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": null,
+          "target_table": "adc_user",
+          "target_column": "id",
+          "on_delete": "PROTECT"
+        },
+        {
+          "name": "reason",
+          "column": "reason",
+          "type": "CharField",
+          "db_type": "varchar(500)",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": 500,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "operation_id",
+          "column": "operation_id",
+          "type": "UUIDField",
+          "db_type": "uuid",
+          "pk": false,
+          "unique": true,
+          "null": false,
+          "max_length": 32,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "updated_at",
+          "column": "updated_at",
+          "type": "DateTimeField",
+          "db_type": "timestamp with time zone",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": null,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        }
+      ],
+      "unique_together": []
+    },
+    {
+      "table": "adc_clinic_module_activation_request",
+      "model": "registry.ClinicModuleActivationRequest",
+      "app": "registry",
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "BigAutoField",
+          "db_type": "bigint",
+          "pk": true,
+          "unique": true,
+          "null": false,
+          "max_length": null,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "clinic",
+          "column": "clinic_id",
+          "type": "ForeignKey",
+          "db_type": "bigint",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": null,
+          "target_table": "adc_clinic",
+          "target_column": "id",
+          "on_delete": "PROTECT"
+        },
+        {
+          "name": "module_code",
+          "column": "module_code",
+          "type": "CharField",
+          "db_type": "varchar(24)",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": 24,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "operating_mode",
+          "column": "operating_mode",
+          "type": "CharField",
+          "db_type": "varchar(12)",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": 12,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "based_on_revision",
+          "column": "based_on_revision",
+          "type": "PositiveIntegerField",
+          "db_type": "integer",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": null,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "state",
+          "column": "state",
+          "type": "CharField",
+          "db_type": "varchar(10)",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": 10,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "requested_by",
+          "column": "requested_by_id",
+          "type": "ForeignKey",
+          "db_type": "bigint",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": null,
+          "target_table": "adc_user",
+          "target_column": "id",
+          "on_delete": "PROTECT"
+        },
+        {
+          "name": "reviewed_by",
+          "column": "reviewed_by_id",
+          "type": "ForeignKey",
+          "db_type": "bigint",
+          "pk": false,
+          "unique": false,
+          "null": true,
+          "max_length": null,
+          "target_table": "adc_user",
+          "target_column": "id",
+          "on_delete": "PROTECT"
+        },
+        {
+          "name": "reason",
+          "column": "reason",
+          "type": "CharField",
+          "db_type": "varchar(500)",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": 500,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "operation_id",
+          "column": "operation_id",
+          "type": "UUIDField",
+          "db_type": "uuid",
+          "pk": false,
+          "unique": true,
+          "null": false,
+          "max_length": 32,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "review_operation_id",
+          "column": "review_operation_id",
+          "type": "UUIDField",
+          "db_type": "uuid",
+          "pk": false,
+          "unique": true,
+          "null": true,
+          "max_length": 32,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "created_at",
+          "column": "created_at",
+          "type": "DateTimeField",
+          "db_type": "timestamp with time zone",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": null,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "reviewed_at",
+          "column": "reviewed_at",
+          "type": "DateTimeField",
+          "db_type": "timestamp with time zone",
+          "pk": false,
+          "unique": false,
+          "null": true,
           "max_length": null,
           "target_table": null,
           "target_column": null,
@@ -8805,6 +9250,19 @@
           "target_table": null,
           "target_column": null,
           "on_delete": null
+        },
+        {
+          "name": "review_operation_id",
+          "column": "review_operation_id",
+          "type": "CharField",
+          "db_type": "varchar(64)",
+          "pk": false,
+          "unique": false,
+          "null": true,
+          "max_length": 64,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
         }
       ],
       "unique_together": []
@@ -8896,7 +9354,7 @@
         {
           "name": "email",
           "column": "email",
-          "type": "CharField",
+          "type": "EmailField",
           "db_type": "varchar(254)",
           "pk": false,
           "unique": false,
@@ -10175,6 +10633,45 @@
           "unique": false,
           "null": false,
           "max_length": null,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "valid_from",
+          "column": "valid_from",
+          "type": "DateTimeField",
+          "db_type": "timestamp with time zone",
+          "pk": false,
+          "unique": false,
+          "null": true,
+          "max_length": null,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "valid_until",
+          "column": "valid_until",
+          "type": "DateTimeField",
+          "db_type": "timestamp with time zone",
+          "pk": false,
+          "unique": false,
+          "null": true,
+          "max_length": null,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "reference",
+          "column": "reference",
+          "type": "CharField",
+          "db_type": "varchar(120)",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": 120,
           "target_table": null,
           "target_column": null,
           "on_delete": null
@@ -12153,6 +12650,45 @@
           "on_delete": null
         },
         {
+          "name": "storage_key",
+          "column": "storage_key",
+          "type": "CharField",
+          "db_type": "varchar(255)",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": 255,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "storage_sha256",
+          "column": "storage_sha256",
+          "type": "CharField",
+          "db_type": "varchar(64)",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": 64,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "storage_size",
+          "column": "storage_size",
+          "type": "PositiveBigIntegerField",
+          "db_type": "bigint",
+          "pk": false,
+          "unique": false,
+          "null": true,
+          "max_length": null,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
           "name": "state",
           "column": "state",
           "type": "CharField",
@@ -12298,7 +12834,7 @@
         {
           "name": "source_url",
           "column": "source_url",
-          "type": "CharField",
+          "type": "URLField",
           "db_type": "varchar(500)",
           "pk": false,
           "unique": false,
@@ -12311,7 +12847,7 @@
         {
           "name": "attachment_url",
           "column": "attachment_url",
-          "type": "CharField",
+          "type": "URLField",
           "db_type": "varchar(500)",
           "pk": false,
           "unique": false,
@@ -16021,6 +16557,67 @@
       "unique_together": []
     },
     {
+      "table": "adc_mfa_recovery_code",
+      "model": "accounts.MfaRecoveryCode",
+      "app": "accounts",
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "BigAutoField",
+          "db_type": "bigint",
+          "pk": true,
+          "unique": true,
+          "null": false,
+          "max_length": null,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "credential",
+          "column": "credential_id",
+          "type": "ForeignKey",
+          "db_type": "bigint",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": null,
+          "target_table": "adc_totp_credential",
+          "target_column": "id",
+          "on_delete": "CASCADE"
+        },
+        {
+          "name": "salted_hash",
+          "column": "salted_hash",
+          "type": "CharField",
+          "db_type": "varchar(97)",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": 97,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "used_at",
+          "column": "used_at",
+          "type": "DateTimeField",
+          "db_type": "timestamp with time zone",
+          "pk": false,
+          "unique": false,
+          "null": true,
+          "max_length": null,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        }
+      ],
+      "unique_together": []
+    },
+    {
       "table": "adc_monthly_cost",
       "model": "finance.MonthlyCost",
       "app": "finance",
@@ -17010,7 +17607,7 @@
         {
           "name": "email",
           "column": "email",
-          "type": "CharField",
+          "type": "EmailField",
           "db_type": "varchar(254)",
           "pk": false,
           "unique": false,
@@ -18070,6 +18667,80 @@
         {
           "name": "created_at",
           "column": "created_at",
+          "type": "DateTimeField",
+          "db_type": "timestamp with time zone",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": null,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        }
+      ],
+      "unique_together": []
+    },
+    {
+      "table": "adc_pdf_job_lease",
+      "model": "clinical.PdfJobLease",
+      "app": "clinical",
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "BigAutoField",
+          "db_type": "bigint",
+          "pk": true,
+          "unique": true,
+          "null": false,
+          "max_length": null,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "archive_submission",
+          "column": "archive_submission_id",
+          "type": "OneToOneField",
+          "db_type": "bigint",
+          "pk": false,
+          "unique": true,
+          "null": true,
+          "max_length": null,
+          "target_table": "adc_archive_submission",
+          "target_column": "id",
+          "on_delete": "CASCADE"
+        },
+        {
+          "name": "record_copy_request",
+          "column": "record_copy_request_id",
+          "type": "OneToOneField",
+          "db_type": "bigint",
+          "pk": false,
+          "unique": true,
+          "null": true,
+          "max_length": null,
+          "target_table": "adc_record_copy_request",
+          "target_column": "id",
+          "on_delete": "CASCADE"
+        },
+        {
+          "name": "token",
+          "column": "token",
+          "type": "UUIDField",
+          "db_type": "uuid",
+          "pk": false,
+          "unique": true,
+          "null": false,
+          "max_length": 32,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "lease_until",
+          "column": "lease_until",
           "type": "DateTimeField",
           "db_type": "timestamp with time zone",
           "pk": false,
@@ -20844,6 +21515,45 @@
           "on_delete": null
         },
         {
+          "name": "storage_key",
+          "column": "storage_key",
+          "type": "CharField",
+          "db_type": "varchar(255)",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": 255,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "storage_sha256",
+          "column": "storage_sha256",
+          "type": "CharField",
+          "db_type": "varchar(64)",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": 64,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "storage_size",
+          "column": "storage_size",
+          "type": "PositiveBigIntegerField",
+          "db_type": "bigint",
+          "pk": false,
+          "unique": false,
+          "null": true,
+          "max_length": null,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
           "name": "profile",
           "column": "profile_id",
           "type": "ForeignKey",
@@ -21867,6 +22577,19 @@
           "target_table": null,
           "target_column": null,
           "on_delete": null
+        },
+        {
+          "name": "review_operation_id",
+          "column": "review_operation_id",
+          "type": "CharField",
+          "db_type": "varchar(64)",
+          "pk": false,
+          "unique": false,
+          "null": true,
+          "max_length": 64,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
         }
       ],
       "unique_together": []
@@ -21985,6 +22708,45 @@
           "pk": true,
           "unique": true,
           "null": false,
+          "max_length": null,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "storage_key",
+          "column": "storage_key",
+          "type": "CharField",
+          "db_type": "varchar(255)",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": 255,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "storage_sha256",
+          "column": "storage_sha256",
+          "type": "CharField",
+          "db_type": "varchar(64)",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": 64,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "storage_size",
+          "column": "storage_size",
+          "type": "PositiveBigIntegerField",
+          "db_type": "bigint",
+          "pk": false,
+          "unique": false,
+          "null": true,
           "max_length": null,
           "target_table": null,
           "target_column": null,
@@ -23901,6 +24663,54 @@
       "unique_together": []
     },
     {
+      "table": "adc_shared_cache",
+      "model": "adc_core.SharedCacheEntry",
+      "app": "adc_core",
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "cache_key",
+          "column": "cache_key",
+          "type": "CharField",
+          "db_type": "varchar(255)",
+          "pk": true,
+          "unique": true,
+          "null": false,
+          "max_length": 255,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "value",
+          "column": "value",
+          "type": "TextField",
+          "db_type": "text",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": null,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "expires",
+          "column": "expires",
+          "type": "DateTimeField",
+          "db_type": "timestamp with time zone",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": null,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        }
+      ],
+      "unique_together": []
+    },
+    {
       "table": "adc_sms_challenge",
       "model": "accounts.SmsChallenge",
       "app": "accounts",
@@ -24105,6 +24915,45 @@
           "pk": true,
           "unique": true,
           "null": false,
+          "max_length": null,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "storage_key",
+          "column": "storage_key",
+          "type": "CharField",
+          "db_type": "varchar(255)",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": 255,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "storage_sha256",
+          "column": "storage_sha256",
+          "type": "CharField",
+          "db_type": "varchar(64)",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": 64,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "storage_size",
+          "column": "storage_size",
+          "type": "PositiveBigIntegerField",
+          "db_type": "bigint",
+          "pk": false,
+          "unique": false,
+          "null": true,
           "max_length": null,
           "target_table": null,
           "target_column": null,
@@ -24848,6 +25697,67 @@
       "unique_together": []
     },
     {
+      "table": "adc_stock_item_availability",
+      "model": "supplies.StockItemAvailability",
+      "app": "supplies",
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "BigAutoField",
+          "db_type": "bigint",
+          "pk": true,
+          "unique": true,
+          "null": false,
+          "max_length": null,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "item",
+          "column": "item_id",
+          "type": "OneToOneField",
+          "db_type": "bigint",
+          "pk": false,
+          "unique": true,
+          "null": false,
+          "max_length": null,
+          "target_table": "adc_stock_item",
+          "target_column": "id",
+          "on_delete": "PROTECT"
+        },
+        {
+          "name": "is_active",
+          "column": "is_active",
+          "type": "BooleanField",
+          "db_type": "boolean",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": null,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "revision",
+          "column": "revision",
+          "type": "PositiveIntegerField",
+          "db_type": "integer",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": null,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        }
+      ],
+      "unique_together": []
+    },
+    {
       "table": "adc_stock_lot",
       "model": "supplies.StockLot",
       "app": "supplies",
@@ -25279,6 +26189,106 @@
           "unique": false,
           "null": false,
           "max_length": 1000,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        }
+      ],
+      "unique_together": []
+    },
+    {
+      "table": "adc_totp_credential",
+      "model": "accounts.TotpCredential",
+      "app": "accounts",
+      "auto_created": false,
+      "fields": [
+        {
+          "name": "id",
+          "column": "id",
+          "type": "BigAutoField",
+          "db_type": "bigint",
+          "pk": true,
+          "unique": true,
+          "null": false,
+          "max_length": null,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "user",
+          "column": "user_id",
+          "type": "OneToOneField",
+          "db_type": "bigint",
+          "pk": false,
+          "unique": true,
+          "null": false,
+          "max_length": null,
+          "target_table": "adc_user",
+          "target_column": "id",
+          "on_delete": "CASCADE"
+        },
+        {
+          "name": "encrypted_secret",
+          "column": "encrypted_secret",
+          "type": "CharField",
+          "db_type": "varchar(128)",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": 128,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "is_active",
+          "column": "is_active",
+          "type": "BooleanField",
+          "db_type": "boolean",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": null,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "last_used_step",
+          "column": "last_used_step",
+          "type": "PositiveBigIntegerField",
+          "db_type": "bigint",
+          "pk": false,
+          "unique": false,
+          "null": true,
+          "max_length": null,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "failure_count",
+          "column": "failure_count",
+          "type": "PositiveSmallIntegerField",
+          "db_type": "smallint",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": null,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "failure_window_started_at",
+          "column": "failure_window_started_at",
+          "type": "DateTimeField",
+          "db_type": "timestamp with time zone",
+          "pk": false,
+          "unique": false,
+          "null": true,
+          "max_length": null,
           "target_table": null,
           "target_column": null,
           "on_delete": null
@@ -26112,7 +27122,7 @@
         {
           "name": "email",
           "column": "email",
-          "type": "CharField",
+          "type": "EmailField",
           "db_type": "varchar(254)",
           "pk": false,
           "unique": false,
@@ -26173,6 +27183,19 @@
           "target_table": "adc_dentist",
           "target_column": "id",
           "on_delete": "PROTECT"
+        },
+        {
+          "name": "session_epoch",
+          "column": "session_epoch",
+          "type": "PositiveIntegerField",
+          "db_type": "integer",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": null,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
         }
       ],
       "unique_together": []
@@ -27128,6 +28151,45 @@
       "auto_created": false,
       "fields": [
         {
+          "name": "storage_key",
+          "column": "storage_key",
+          "type": "CharField",
+          "db_type": "varchar(255)",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": 255,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "storage_sha256",
+          "column": "storage_sha256",
+          "type": "CharField",
+          "db_type": "varchar(64)",
+          "pk": false,
+          "unique": false,
+          "null": false,
+          "max_length": 64,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
+          "name": "storage_size",
+          "column": "storage_size",
+          "type": "PositiveBigIntegerField",
+          "db_type": "bigint",
+          "pk": false,
+          "unique": false,
+          "null": true,
+          "max_length": null,
+          "target_table": null,
+          "target_column": null,
+          "on_delete": null
+        },
+        {
           "name": "id",
           "column": "id",
           "type": "UUIDField",
@@ -27739,12 +28801,15 @@
     "adc_availability_slot",
     "adc_booking_service",
     "adc_booking_service_dentists",
+    "adc_cache_refresh_lease",
     "adc_cancellation_followup",
     "adc_cash_entry",
     "adc_cash_evidence",
     "adc_clinic",
     "adc_clinic_directory",
     "adc_clinic_directory_revision",
+    "adc_clinic_module_activation",
+    "adc_clinic_module_activation_request",
     "adc_clinic_profile_policy",
     "adc_clinical_archive",
     "adc_clinical_authority_event",
@@ -27824,6 +28889,7 @@
     "adc_medical_proxy_scope",
     "adc_medical_proxy_version",
     "adc_medication_charge",
+    "adc_mfa_recovery_code",
     "adc_monthly_cost",
     "adc_next_visit_instruction",
     "adc_notification_outbox",
@@ -27838,6 +28904,7 @@
     "adc_patient_relationship",
     "adc_patient_relationship_event",
     "adc_payment_account",
+    "adc_pdf_job_lease",
     "adc_performed_procedure",
     "adc_pharmacy_quote",
     "adc_pharmacy_quote_line",
@@ -27882,6 +28949,7 @@
     "adc_sensitive_read_event",
     "adc_service_presentation",
     "adc_service_requirement",
+    "adc_shared_cache",
     "adc_sms_challenge",
     "adc_statement_batch",
     "adc_statement_line",
@@ -27889,10 +28957,12 @@
     "adc_sterile_hold",
     "adc_sterile_pack",
     "adc_stock_item",
+    "adc_stock_item_availability",
     "adc_stock_lot",
     "adc_stock_movement",
     "adc_stock_recall",
     "adc_tooth_finding",
+    "adc_totp_credential",
     "adc_treatment_control_policy",
     "adc_treatment_plan",
     "adc_treatment_preflight",
@@ -28424,6 +29494,12 @@
     },
     {
       "table": "adc_archive_package",
+      "name": "adc_archive_package_storage_size_check",
+      "kind": "c",
+      "definition": "CHECK ((storage_size >= 0))"
+    },
+    {
+      "table": "adc_archive_package",
       "name": "adc_archive_package_submission_id_0c5bae56_fk_adc_archi",
       "kind": "f",
       "definition": "FOREIGN KEY (submission_id) REFERENCES adc_archive_submission(id) DEFERRABLE INITIALLY DEFERRED"
@@ -28691,6 +29767,12 @@
       "name": "adc_booking_service_dentists_pkey",
       "kind": "p",
       "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table": "adc_cache_refresh_lease",
+      "name": "adc_cache_refresh_lease_pkey",
+      "kind": "p",
+      "definition": "PRIMARY KEY (key)"
     },
     {
       "table": "adc_cancellation_followup",
@@ -29045,6 +30127,120 @@
       "name": "directory_revision_unique",
       "kind": "u",
       "definition": "UNIQUE (directory_id, revision)"
+    },
+    {
+      "table": "adc_clinic_module_activation",
+      "name": "adc_clinic_module_ac_clinic_id_4799fadf_fk_adc_clini",
+      "kind": "f",
+      "definition": "FOREIGN KEY (clinic_id) REFERENCES adc_clinic(id) DEFERRABLE INITIALLY DEFERRED"
+    },
+    {
+      "table": "adc_clinic_module_activation",
+      "name": "adc_clinic_module_ac_requested_by_id_930742c3_fk_adc_user_",
+      "kind": "f",
+      "definition": "FOREIGN KEY (requested_by_id) REFERENCES adc_user(id) DEFERRABLE INITIALLY DEFERRED"
+    },
+    {
+      "table": "adc_clinic_module_activation",
+      "name": "adc_clinic_module_ac_reviewed_by_id_84df25ce_fk_adc_user_",
+      "kind": "f",
+      "definition": "FOREIGN KEY (reviewed_by_id) REFERENCES adc_user(id) DEFERRABLE INITIALLY DEFERRED"
+    },
+    {
+      "table": "adc_clinic_module_activation",
+      "name": "adc_clinic_module_activation_operating_revision_check",
+      "kind": "c",
+      "definition": "CHECK ((operating_revision >= 0))"
+    },
+    {
+      "table": "adc_clinic_module_activation",
+      "name": "adc_clinic_module_activation_operation_id_key",
+      "kind": "u",
+      "definition": "UNIQUE (operation_id)"
+    },
+    {
+      "table": "adc_clinic_module_activation",
+      "name": "adc_clinic_module_activation_pkey",
+      "kind": "p",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table": "adc_clinic_module_activation",
+      "name": "clinic_module_activation_key",
+      "kind": "u",
+      "definition": "UNIQUE (clinic_id, module_code)"
+    },
+    {
+      "table": "adc_clinic_module_activation",
+      "name": "clinic_module_activation_two_people",
+      "kind": "c",
+      "definition": "CHECK ((NOT (requested_by_id = reviewed_by_id)))"
+    },
+    {
+      "table": "adc_clinic_module_activation",
+      "name": "clinic_module_activation_values",
+      "kind": "c",
+      "definition": "CHECK ((((module_code)::text = ANY ((ARRAY['PRESCRIPTION'::character varying, 'DISPENSING'::character varying, 'SUPPLIES_NURSING'::character varying, 'INSURANCE_ESTIMATION'::character varying])::text[])) AND ((operating_mode)::text = ANY ((ARRAY['DISABLED'::character varying, 'REHEARSAL'::character varying, 'PRODUCTION'::character varying])::text[])) AND (operating_revision >= 1)))"
+    },
+    {
+      "table": "adc_clinic_module_activation_request",
+      "name": "adc_clinic_module_ac_clinic_id_0e38b391_fk_adc_clini",
+      "kind": "f",
+      "definition": "FOREIGN KEY (clinic_id) REFERENCES adc_clinic(id) DEFERRABLE INITIALLY DEFERRED"
+    },
+    {
+      "table": "adc_clinic_module_activation_request",
+      "name": "adc_clinic_module_ac_requested_by_id_8478609e_fk_adc_user_",
+      "kind": "f",
+      "definition": "FOREIGN KEY (requested_by_id) REFERENCES adc_user(id) DEFERRABLE INITIALLY DEFERRED"
+    },
+    {
+      "table": "adc_clinic_module_activation_request",
+      "name": "adc_clinic_module_ac_reviewed_by_id_72c77ede_fk_adc_user_",
+      "kind": "f",
+      "definition": "FOREIGN KEY (reviewed_by_id) REFERENCES adc_user(id) DEFERRABLE INITIALLY DEFERRED"
+    },
+    {
+      "table": "adc_clinic_module_activation_request",
+      "name": "adc_clinic_module_activation_request_based_on_revision_check",
+      "kind": "c",
+      "definition": "CHECK ((based_on_revision >= 0))"
+    },
+    {
+      "table": "adc_clinic_module_activation_request",
+      "name": "adc_clinic_module_activation_request_operation_id_key",
+      "kind": "u",
+      "definition": "UNIQUE (operation_id)"
+    },
+    {
+      "table": "adc_clinic_module_activation_request",
+      "name": "adc_clinic_module_activation_request_pkey",
+      "kind": "p",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table": "adc_clinic_module_activation_request",
+      "name": "adc_clinic_module_activation_request_review_operation_id_key",
+      "kind": "u",
+      "definition": "UNIQUE (review_operation_id)"
+    },
+    {
+      "table": "adc_clinic_module_activation_request",
+      "name": "clinic_module_request_review_state",
+      "kind": "c",
+      "definition": "CHECK ((((review_operation_id IS NULL) AND (reviewed_at IS NULL) AND (reviewed_by_id IS NULL) AND ((state)::text = 'PENDING'::text)) OR ((review_operation_id IS NOT NULL) AND (reviewed_at IS NOT NULL) AND (reviewed_by_id IS NOT NULL) AND ((state)::text = ANY ((ARRAY['APPROVED'::character varying, 'REJECTED'::character varying])::text[])))))"
+    },
+    {
+      "table": "adc_clinic_module_activation_request",
+      "name": "clinic_module_request_two_people",
+      "kind": "c",
+      "definition": "CHECK (((reviewed_by_id IS NULL) OR (NOT (requested_by_id = reviewed_by_id))))"
+    },
+    {
+      "table": "adc_clinic_module_activation_request",
+      "name": "clinic_module_request_values",
+      "kind": "c",
+      "definition": "CHECK ((((module_code)::text = ANY ((ARRAY['PRESCRIPTION'::character varying, 'DISPENSING'::character varying, 'SUPPLIES_NURSING'::character varying, 'INSURANCE_ESTIMATION'::character varying])::text[])) AND ((operating_mode)::text = ANY ((ARRAY['DISABLED'::character varying, 'REHEARSAL'::character varying, 'PRODUCTION'::character varying])::text[]))))"
     },
     {
       "table": "adc_clinic_profile_policy",
@@ -30842,6 +32038,12 @@
     },
     {
       "table": "adc_examination_duty",
+      "name": "examination_duty_term_valid",
+      "kind": "c",
+      "definition": "CHECK ((((valid_from IS NULL) AND (valid_until IS NULL)) OR ((valid_from IS NOT NULL) AND (valid_until > valid_from) AND (valid_until IS NOT NULL))))"
+    },
+    {
+      "table": "adc_examination_duty",
       "name": "examination_duty_unique",
       "kind": "u",
       "definition": "UNIQUE (project_id, user_id, kind)"
@@ -31565,6 +32767,12 @@
       "name": "adc_insurance_catalogue_revision_check",
       "kind": "c",
       "definition": "CHECK ((revision >= 0))"
+    },
+    {
+      "table": "adc_insurance_catalogue",
+      "name": "adc_insurance_catalogue_storage_size_check",
+      "kind": "c",
+      "definition": "CHECK ((storage_size >= 0))"
     },
     {
       "table": "adc_insurance_catalogue",
@@ -32773,6 +33981,18 @@
       "definition": "CHECK (((line_amount >= (0)::numeric) AND (quantity >= 0) AND (quantity <= 9999)))"
     },
     {
+      "table": "adc_mfa_recovery_code",
+      "name": "adc_mfa_recovery_cod_credential_id_51730089_fk_adc_totp_",
+      "kind": "f",
+      "definition": "FOREIGN KEY (credential_id) REFERENCES adc_totp_credential(id) DEFERRABLE INITIALLY DEFERRED"
+    },
+    {
+      "table": "adc_mfa_recovery_code",
+      "name": "adc_mfa_recovery_code_pkey",
+      "kind": "p",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
       "table": "adc_monthly_cost",
       "name": "adc_monthly_cost_dentist_id_5d7c80c0_fk_adc_dentist_id",
       "kind": "f",
@@ -33389,6 +34609,48 @@
       "name": "payment_account_method_valid",
       "kind": "c",
       "definition": "CHECK (((method)::text = ANY ((ARRAY['CASH'::character varying, 'CARD'::character varying, 'BANK_TRANSFER'::character varying, 'E_WALLET'::character varying, 'OTHER'::character varying])::text[])))"
+    },
+    {
+      "table": "adc_pdf_job_lease",
+      "name": "adc_pdf_job_lease_archive_submission_i_4a123aa9_fk_adc_archi",
+      "kind": "f",
+      "definition": "FOREIGN KEY (archive_submission_id) REFERENCES adc_archive_submission(id) DEFERRABLE INITIALLY DEFERRED"
+    },
+    {
+      "table": "adc_pdf_job_lease",
+      "name": "adc_pdf_job_lease_archive_submission_id_key",
+      "kind": "u",
+      "definition": "UNIQUE (archive_submission_id)"
+    },
+    {
+      "table": "adc_pdf_job_lease",
+      "name": "adc_pdf_job_lease_pkey",
+      "kind": "p",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table": "adc_pdf_job_lease",
+      "name": "adc_pdf_job_lease_record_copy_request__46e3a80a_fk_adc_recor",
+      "kind": "f",
+      "definition": "FOREIGN KEY (record_copy_request_id) REFERENCES adc_record_copy_request(id) DEFERRABLE INITIALLY DEFERRED"
+    },
+    {
+      "table": "adc_pdf_job_lease",
+      "name": "adc_pdf_job_lease_record_copy_request_id_key",
+      "kind": "u",
+      "definition": "UNIQUE (record_copy_request_id)"
+    },
+    {
+      "table": "adc_pdf_job_lease",
+      "name": "adc_pdf_job_lease_token_key",
+      "kind": "u",
+      "definition": "UNIQUE (token)"
+    },
+    {
+      "table": "adc_pdf_job_lease",
+      "name": "pdf_job_lease_exactly_one_source",
+      "kind": "c",
+      "definition": "CHECK ((((archive_submission_id IS NOT NULL) AND (record_copy_request_id IS NULL)) OR ((archive_submission_id IS NULL) AND (record_copy_request_id IS NOT NULL))))"
     },
     {
       "table": "adc_performed_procedure",
@@ -34382,6 +35644,12 @@
     },
     {
       "table": "adc_profile_media",
+      "name": "adc_profile_media_storage_size_check",
+      "kind": "c",
+      "definition": "CHECK ((storage_size >= 0))"
+    },
+    {
+      "table": "adc_profile_media",
       "name": "adc_profile_media_uploaded_by_id_36546aee_fk_adc_user_id",
       "kind": "f",
       "definition": "FOREIGN KEY (uploaded_by_id) REFERENCES adc_user(id) DEFERRABLE INITIALLY DEFERRED"
@@ -34775,6 +36043,12 @@
       "name": "adc_record_copy_file_request_id_key",
       "kind": "u",
       "definition": "UNIQUE (request_id)"
+    },
+    {
+      "table": "adc_record_copy_file",
+      "name": "adc_record_copy_file_storage_size_check",
+      "kind": "c",
+      "definition": "CHECK ((storage_size >= 0))"
     },
     {
       "table": "adc_record_copy_item",
@@ -35257,6 +36531,12 @@
       "definition": "UNIQUE (service_id, category)"
     },
     {
+      "table": "adc_shared_cache",
+      "name": "adc_shared_cache_pkey",
+      "kind": "p",
+      "definition": "PRIMARY KEY (cache_key)"
+    },
+    {
       "table": "adc_sms_challenge",
       "name": "adc_sms_challenge_attempts_check",
       "kind": "c",
@@ -35327,6 +36607,12 @@
       "name": "adc_statement_batch_skipped_count_check",
       "kind": "c",
       "definition": "CHECK ((skipped_count >= 0))"
+    },
+    {
+      "table": "adc_statement_batch",
+      "name": "adc_statement_batch_storage_size_check",
+      "kind": "c",
+      "definition": "CHECK ((storage_size >= 0))"
     },
     {
       "table": "adc_statement_batch",
@@ -35539,6 +36825,36 @@
       "definition": "CHECK (((((kind)::text = 'DRUG'::text) AND (prescription_item_id IS NOT NULL)) OR (((kind)::text = ANY ((ARRAY['MATERIAL'::character varying, 'IMPLANT'::character varying])::text[])) AND (prescription_item_id IS NULL))))"
     },
     {
+      "table": "adc_stock_item_availability",
+      "name": "adc_stock_item_avail_item_id_326b7ef9_fk_adc_stock",
+      "kind": "f",
+      "definition": "FOREIGN KEY (item_id) REFERENCES adc_stock_item(id) DEFERRABLE INITIALLY DEFERRED"
+    },
+    {
+      "table": "adc_stock_item_availability",
+      "name": "adc_stock_item_availability_item_id_key",
+      "kind": "u",
+      "definition": "UNIQUE (item_id)"
+    },
+    {
+      "table": "adc_stock_item_availability",
+      "name": "adc_stock_item_availability_pkey",
+      "kind": "p",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table": "adc_stock_item_availability",
+      "name": "adc_stock_item_availability_revision_check",
+      "kind": "c",
+      "definition": "CHECK ((revision >= 0))"
+    },
+    {
+      "table": "adc_stock_item_availability",
+      "name": "stock_item_availability_revision",
+      "kind": "c",
+      "definition": "CHECK ((revision >= 1))"
+    },
+    {
       "table": "adc_stock_lot",
       "name": "adc_stock_lot_item_id_8cc28284_fk_adc_stock_item_id",
       "kind": "f",
@@ -35729,6 +37045,42 @@
       "name": "clinical_missing_whole_tooth",
       "kind": "c",
       "definition": "CHECK (((NOT ((kind)::text = 'MISSING'::text)) OR ((surface)::text = ''::text)))"
+    },
+    {
+      "table": "adc_totp_credential",
+      "name": "account_totp_credential_state",
+      "kind": "c",
+      "definition": "CHECK (((is_active AND (NOT ((encrypted_secret)::text = ''::text))) OR (((encrypted_secret)::text = ''::text) AND (NOT is_active) AND (last_used_step IS NULL))))"
+    },
+    {
+      "table": "adc_totp_credential",
+      "name": "adc_totp_credential_failure_count_check",
+      "kind": "c",
+      "definition": "CHECK ((failure_count >= 0))"
+    },
+    {
+      "table": "adc_totp_credential",
+      "name": "adc_totp_credential_last_used_step_check",
+      "kind": "c",
+      "definition": "CHECK ((last_used_step >= 0))"
+    },
+    {
+      "table": "adc_totp_credential",
+      "name": "adc_totp_credential_pkey",
+      "kind": "p",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table": "adc_totp_credential",
+      "name": "adc_totp_credential_user_id_d8b305b6_fk_adc_user_id",
+      "kind": "f",
+      "definition": "FOREIGN KEY (user_id) REFERENCES adc_user(id) DEFERRABLE INITIALLY DEFERRED"
+    },
+    {
+      "table": "adc_totp_credential",
+      "name": "adc_totp_credential_user_id_key",
+      "kind": "u",
+      "definition": "UNIQUE (user_id)"
     },
     {
       "table": "adc_treatment_control_policy",
@@ -35966,6 +37318,12 @@
     },
     {
       "table": "adc_user",
+      "name": "account_session_epoch_positive",
+      "kind": "c",
+      "definition": "CHECK ((session_epoch >= 1))"
+    },
+    {
+      "table": "adc_user",
       "name": "adc_user_dentist_id_41944940_fk_adc_dentist_id",
       "kind": "f",
       "definition": "FOREIGN KEY (dentist_id) REFERENCES adc_dentist(id) DEFERRABLE INITIALLY DEFERRED"
@@ -35981,6 +37339,12 @@
       "name": "adc_user_pkey",
       "kind": "p",
       "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table": "adc_user",
+      "name": "adc_user_session_epoch_check",
+      "kind": "c",
+      "definition": "CHECK ((session_epoch >= 0))"
     },
     {
       "table": "adc_user",
@@ -36401,6 +37765,12 @@
       "name": "adc_web_login_ticket_pkey",
       "kind": "p",
       "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table": "adc_web_login_ticket",
+      "name": "adc_web_login_ticket_storage_size_check",
+      "kind": "c",
+      "definition": "CHECK ((storage_size >= 0))"
     },
     {
       "table": "adc_web_login_ticket",
@@ -37074,6 +38444,16 @@
       "definition": "CREATE UNIQUE INDEX adc_booking_service_dentists_pkey ON public.adc_booking_service_dentists USING btree (id)"
     },
     {
+      "table": "adc_cache_refresh_lease",
+      "name": "adc_cache_refresh_lease_expires_idx",
+      "definition": "CREATE INDEX adc_cache_refresh_lease_expires_idx ON public.adc_cache_refresh_lease USING btree (expires)"
+    },
+    {
+      "table": "adc_cache_refresh_lease",
+      "name": "adc_cache_refresh_lease_pkey",
+      "definition": "CREATE UNIQUE INDEX adc_cache_refresh_lease_pkey ON public.adc_cache_refresh_lease USING btree (key)"
+    },
+    {
       "table": "adc_cancellation_followup",
       "name": "adc_cancellation_followup_assigned_to_id_8b7042c1",
       "definition": "CREATE INDEX adc_cancellation_followup_assigned_to_id_8b7042c1 ON public.adc_cancellation_followup USING btree (assigned_to_id)"
@@ -37167,6 +38547,11 @@
       "table": "adc_cash_entry",
       "name": "cash_one_live_reversal",
       "definition": "CREATE UNIQUE INDEX cash_one_live_reversal ON public.adc_cash_entry USING btree (reversal_of_id) WHERE ((advance_patient_id IS NULL) AND (reversal_of_id IS NOT NULL) AND ((state)::text = ANY ((ARRAY['PENDING'::character varying, 'POSTED'::character varying])::text[])))"
+    },
+    {
+      "table": "adc_cash_entry",
+      "name": "cash_review_operation_unique",
+      "definition": "CREATE UNIQUE INDEX cash_review_operation_unique ON public.adc_cash_entry USING btree (review_operation_id) WHERE ((review_operation_id IS NOT NULL) AND (NOT ((review_operation_id)::text = ''::text)))"
     },
     {
       "table": "adc_cash_evidence",
@@ -37267,6 +38652,41 @@
       "table": "adc_clinic_directory_revision",
       "name": "directory_revision_unique",
       "definition": "CREATE UNIQUE INDEX directory_revision_unique ON public.adc_clinic_directory_revision USING btree (directory_id, revision)"
+    },
+    {
+      "table": "adc_clinic_module_activation",
+      "name": "adc_clinic_module_activation_operation_id_key",
+      "definition": "CREATE UNIQUE INDEX adc_clinic_module_activation_operation_id_key ON public.adc_clinic_module_activation USING btree (operation_id)"
+    },
+    {
+      "table": "adc_clinic_module_activation",
+      "name": "adc_clinic_module_activation_pkey",
+      "definition": "CREATE UNIQUE INDEX adc_clinic_module_activation_pkey ON public.adc_clinic_module_activation USING btree (id)"
+    },
+    {
+      "table": "adc_clinic_module_activation",
+      "name": "clinic_module_activation_key",
+      "definition": "CREATE UNIQUE INDEX clinic_module_activation_key ON public.adc_clinic_module_activation USING btree (clinic_id, module_code)"
+    },
+    {
+      "table": "adc_clinic_module_activation_request",
+      "name": "adc_clinic_module_activation_request_operation_id_key",
+      "definition": "CREATE UNIQUE INDEX adc_clinic_module_activation_request_operation_id_key ON public.adc_clinic_module_activation_request USING btree (operation_id)"
+    },
+    {
+      "table": "adc_clinic_module_activation_request",
+      "name": "adc_clinic_module_activation_request_pkey",
+      "definition": "CREATE UNIQUE INDEX adc_clinic_module_activation_request_pkey ON public.adc_clinic_module_activation_request USING btree (id)"
+    },
+    {
+      "table": "adc_clinic_module_activation_request",
+      "name": "adc_clinic_module_activation_request_review_operation_id_key",
+      "definition": "CREATE UNIQUE INDEX adc_clinic_module_activation_request_review_operation_id_key ON public.adc_clinic_module_activation_request USING btree (review_operation_id)"
+    },
+    {
+      "table": "adc_clinic_module_activation_request",
+      "name": "clinic_module_request_one_pending",
+      "definition": "CREATE UNIQUE INDEX clinic_module_request_one_pending ON public.adc_clinic_module_activation_request USING btree (clinic_id, module_code) WHERE ((state)::text = 'PENDING'::text)"
     },
     {
       "table": "adc_clinic_profile_policy",
@@ -37997,6 +39417,11 @@
       "table": "adc_daily_close",
       "name": "daily_queue_idx",
       "definition": "CREATE INDEX daily_queue_idx ON public.adc_daily_close USING btree (state, business_date)"
+    },
+    {
+      "table": "adc_daily_close",
+      "name": "daily_review_operation_unique",
+      "definition": "CREATE UNIQUE INDEX daily_review_operation_unique ON public.adc_daily_close USING btree (review_operation_id) WHERE ((review_operation_id IS NOT NULL) AND (NOT ((review_operation_id)::text = ''::text)))"
     },
     {
       "table": "adc_daily_close",
@@ -39399,6 +40824,11 @@
       "definition": "CREATE UNIQUE INDEX medication_charge_item_unique ON public.adc_medication_charge USING btree (record_version_id, quote_line_id)"
     },
     {
+      "table": "adc_mfa_recovery_code",
+      "name": "adc_mfa_recovery_code_pkey",
+      "definition": "CREATE UNIQUE INDEX adc_mfa_recovery_code_pkey ON public.adc_mfa_recovery_code USING btree (id)"
+    },
+    {
       "table": "adc_monthly_cost",
       "name": "adc_monthly_cost_dentist_id_5d7c80c0",
       "definition": "CREATE INDEX adc_monthly_cost_dentist_id_5d7c80c0 ON public.adc_monthly_cost USING btree (dentist_id)"
@@ -39757,6 +41187,26 @@
       "table": "adc_payment_account",
       "name": "payment_account_code_unique",
       "definition": "CREATE UNIQUE INDEX payment_account_code_unique ON public.adc_payment_account USING btree (clinic_id, code)"
+    },
+    {
+      "table": "adc_pdf_job_lease",
+      "name": "adc_pdf_job_lease_archive_submission_id_key",
+      "definition": "CREATE UNIQUE INDEX adc_pdf_job_lease_archive_submission_id_key ON public.adc_pdf_job_lease USING btree (archive_submission_id)"
+    },
+    {
+      "table": "adc_pdf_job_lease",
+      "name": "adc_pdf_job_lease_pkey",
+      "definition": "CREATE UNIQUE INDEX adc_pdf_job_lease_pkey ON public.adc_pdf_job_lease USING btree (id)"
+    },
+    {
+      "table": "adc_pdf_job_lease",
+      "name": "adc_pdf_job_lease_record_copy_request_id_key",
+      "definition": "CREATE UNIQUE INDEX adc_pdf_job_lease_record_copy_request_id_key ON public.adc_pdf_job_lease USING btree (record_copy_request_id)"
+    },
+    {
+      "table": "adc_pdf_job_lease",
+      "name": "adc_pdf_job_lease_token_key",
+      "definition": "CREATE UNIQUE INDEX adc_pdf_job_lease_token_key ON public.adc_pdf_job_lease USING btree (token)"
     },
     {
       "table": "adc_performed_procedure",
@@ -40539,6 +41989,11 @@
       "definition": "CREATE UNIQUE INDEX reconciliation_line_active ON public.adc_reconciliation_match USING btree (line_id) WHERE ((state)::text = ANY ((ARRAY['PENDING'::character varying, 'CONFIRMED'::character varying])::text[]))"
     },
     {
+      "table": "adc_reconciliation_match",
+      "name": "reconciliation_review_operation_unique",
+      "definition": "CREATE UNIQUE INDEX reconciliation_review_operation_unique ON public.adc_reconciliation_match USING btree (review_operation_id) WHERE ((review_operation_id IS NOT NULL) AND (NOT ((review_operation_id)::text = ''::text)))"
+    },
+    {
       "table": "adc_record_copy_event",
       "name": "adc_record_copy_event_actor_id_abc60b69",
       "definition": "CREATE INDEX adc_record_copy_event_actor_id_abc60b69 ON public.adc_record_copy_event USING btree (actor_id)"
@@ -40889,6 +42344,16 @@
       "definition": "CREATE UNIQUE INDEX service_category_unique ON public.adc_service_requirement USING btree (service_id, category)"
     },
     {
+      "table": "adc_shared_cache",
+      "name": "adc_shared_cache_expires_idx",
+      "definition": "CREATE INDEX adc_shared_cache_expires_idx ON public.adc_shared_cache USING btree (expires)"
+    },
+    {
+      "table": "adc_shared_cache",
+      "name": "adc_shared_cache_pkey",
+      "definition": "CREATE UNIQUE INDEX adc_shared_cache_pkey ON public.adc_shared_cache USING btree (cache_key)"
+    },
+    {
       "table": "adc_sms_challenge",
       "name": "adc_sms_challenge_pkey",
       "definition": "CREATE UNIQUE INDEX adc_sms_challenge_pkey ON public.adc_sms_challenge USING btree (id)"
@@ -41054,6 +42519,16 @@
       "definition": "CREATE UNIQUE INDEX stock_item_clinic_code_unique ON public.adc_stock_item USING btree (clinic_id, code)"
     },
     {
+      "table": "adc_stock_item_availability",
+      "name": "adc_stock_item_availability_item_id_key",
+      "definition": "CREATE UNIQUE INDEX adc_stock_item_availability_item_id_key ON public.adc_stock_item_availability USING btree (item_id)"
+    },
+    {
+      "table": "adc_stock_item_availability",
+      "name": "adc_stock_item_availability_pkey",
+      "definition": "CREATE UNIQUE INDEX adc_stock_item_availability_pkey ON public.adc_stock_item_availability USING btree (id)"
+    },
+    {
       "table": "adc_stock_lot",
       "name": "adc_stock_lot_item_id_8cc28284",
       "definition": "CREATE INDEX adc_stock_lot_item_id_8cc28284 ON public.adc_stock_lot USING btree (item_id)"
@@ -41147,6 +42622,16 @@
       "table": "adc_tooth_finding",
       "name": "clinical_finding_location_unique",
       "definition": "CREATE UNIQUE INDEX clinical_finding_location_unique ON public.adc_tooth_finding USING btree (record_id, tooth, surface, kind)"
+    },
+    {
+      "table": "adc_totp_credential",
+      "name": "adc_totp_credential_pkey",
+      "definition": "CREATE UNIQUE INDEX adc_totp_credential_pkey ON public.adc_totp_credential USING btree (id)"
+    },
+    {
+      "table": "adc_totp_credential",
+      "name": "adc_totp_credential_user_id_key",
+      "definition": "CREATE UNIQUE INDEX adc_totp_credential_user_id_key ON public.adc_totp_credential USING btree (user_id)"
     },
     {
       "table": "adc_treatment_control_policy",
@@ -42429,6 +43914,24 @@
       "null": false
     },
     {
+      "table": "adc_archive_package",
+      "column": "storage_key",
+      "db_type": "character varying(255)",
+      "null": false
+    },
+    {
+      "table": "adc_archive_package",
+      "column": "storage_sha256",
+      "db_type": "character varying(64)",
+      "null": false
+    },
+    {
+      "table": "adc_archive_package",
+      "column": "storage_size",
+      "db_type": "bigint",
+      "null": true
+    },
+    {
       "table": "adc_archive_submission",
       "column": "id",
       "db_type": "bigint",
@@ -42795,6 +44298,24 @@
       "null": false
     },
     {
+      "table": "adc_cache_refresh_lease",
+      "column": "key",
+      "db_type": "character varying(64)",
+      "null": false
+    },
+    {
+      "table": "adc_cache_refresh_lease",
+      "column": "owner",
+      "db_type": "uuid",
+      "null": false
+    },
+    {
+      "table": "adc_cache_refresh_lease",
+      "column": "expires",
+      "db_type": "timestamp with time zone",
+      "null": false
+    },
+    {
       "table": "adc_cancellation_followup",
       "column": "id",
       "db_type": "bigint",
@@ -42972,6 +44493,12 @@
       "table": "adc_cash_entry",
       "column": "advance_patient_id",
       "db_type": "bigint",
+      "null": true
+    },
+    {
+      "table": "adc_cash_entry",
+      "column": "review_operation_id",
+      "db_type": "character varying(64)",
       "null": true
     },
     {
@@ -43267,6 +44794,144 @@
       "column": "directory_id",
       "db_type": "bigint",
       "null": false
+    },
+    {
+      "table": "adc_clinic_module_activation",
+      "column": "id",
+      "db_type": "bigint",
+      "null": false
+    },
+    {
+      "table": "adc_clinic_module_activation",
+      "column": "module_code",
+      "db_type": "character varying(24)",
+      "null": false
+    },
+    {
+      "table": "adc_clinic_module_activation",
+      "column": "operating_mode",
+      "db_type": "character varying(12)",
+      "null": false
+    },
+    {
+      "table": "adc_clinic_module_activation",
+      "column": "operating_revision",
+      "db_type": "integer",
+      "null": false
+    },
+    {
+      "table": "adc_clinic_module_activation",
+      "column": "reason",
+      "db_type": "character varying(500)",
+      "null": false
+    },
+    {
+      "table": "adc_clinic_module_activation",
+      "column": "operation_id",
+      "db_type": "uuid",
+      "null": false
+    },
+    {
+      "table": "adc_clinic_module_activation",
+      "column": "updated_at",
+      "db_type": "timestamp with time zone",
+      "null": false
+    },
+    {
+      "table": "adc_clinic_module_activation",
+      "column": "clinic_id",
+      "db_type": "bigint",
+      "null": false
+    },
+    {
+      "table": "adc_clinic_module_activation",
+      "column": "requested_by_id",
+      "db_type": "bigint",
+      "null": false
+    },
+    {
+      "table": "adc_clinic_module_activation",
+      "column": "reviewed_by_id",
+      "db_type": "bigint",
+      "null": false
+    },
+    {
+      "table": "adc_clinic_module_activation_request",
+      "column": "id",
+      "db_type": "bigint",
+      "null": false
+    },
+    {
+      "table": "adc_clinic_module_activation_request",
+      "column": "module_code",
+      "db_type": "character varying(24)",
+      "null": false
+    },
+    {
+      "table": "adc_clinic_module_activation_request",
+      "column": "operating_mode",
+      "db_type": "character varying(12)",
+      "null": false
+    },
+    {
+      "table": "adc_clinic_module_activation_request",
+      "column": "based_on_revision",
+      "db_type": "integer",
+      "null": false
+    },
+    {
+      "table": "adc_clinic_module_activation_request",
+      "column": "state",
+      "db_type": "character varying(10)",
+      "null": false
+    },
+    {
+      "table": "adc_clinic_module_activation_request",
+      "column": "reason",
+      "db_type": "character varying(500)",
+      "null": false
+    },
+    {
+      "table": "adc_clinic_module_activation_request",
+      "column": "operation_id",
+      "db_type": "uuid",
+      "null": false
+    },
+    {
+      "table": "adc_clinic_module_activation_request",
+      "column": "review_operation_id",
+      "db_type": "uuid",
+      "null": true
+    },
+    {
+      "table": "adc_clinic_module_activation_request",
+      "column": "created_at",
+      "db_type": "timestamp with time zone",
+      "null": false
+    },
+    {
+      "table": "adc_clinic_module_activation_request",
+      "column": "reviewed_at",
+      "db_type": "timestamp with time zone",
+      "null": true
+    },
+    {
+      "table": "adc_clinic_module_activation_request",
+      "column": "clinic_id",
+      "db_type": "bigint",
+      "null": false
+    },
+    {
+      "table": "adc_clinic_module_activation_request",
+      "column": "requested_by_id",
+      "db_type": "bigint",
+      "null": false
+    },
+    {
+      "table": "adc_clinic_module_activation_request",
+      "column": "reviewed_by_id",
+      "db_type": "bigint",
+      "null": true
     },
     {
       "table": "adc_clinic_profile_policy",
@@ -44961,6 +46626,12 @@
       "null": true
     },
     {
+      "table": "adc_daily_close",
+      "column": "review_operation_id",
+      "db_type": "character varying(64)",
+      "null": true
+    },
+    {
       "table": "adc_dentist",
       "column": "id",
       "db_type": "bigint",
@@ -45547,6 +47218,24 @@
       "column": "project_id",
       "db_type": "bigint",
       "null": false
+    },
+    {
+      "table": "adc_examination_duty",
+      "column": "reference",
+      "db_type": "character varying(120)",
+      "null": false
+    },
+    {
+      "table": "adc_examination_duty",
+      "column": "valid_from",
+      "db_type": "timestamp with time zone",
+      "null": true
+    },
+    {
+      "table": "adc_examination_duty",
+      "column": "valid_until",
+      "db_type": "timestamp with time zone",
+      "null": true
     },
     {
       "table": "adc_examination_event",
@@ -46519,6 +48208,24 @@
       "column": "review_attempt",
       "db_type": "integer",
       "null": false
+    },
+    {
+      "table": "adc_insurance_catalogue",
+      "column": "storage_key",
+      "db_type": "character varying(255)",
+      "null": false
+    },
+    {
+      "table": "adc_insurance_catalogue",
+      "column": "storage_sha256",
+      "db_type": "character varying(64)",
+      "null": false
+    },
+    {
+      "table": "adc_insurance_catalogue",
+      "column": "storage_size",
+      "db_type": "bigint",
+      "null": true
     },
     {
       "table": "adc_insurance_eligibility",
@@ -48069,6 +49776,30 @@
       "null": false
     },
     {
+      "table": "adc_mfa_recovery_code",
+      "column": "id",
+      "db_type": "bigint",
+      "null": false
+    },
+    {
+      "table": "adc_mfa_recovery_code",
+      "column": "salted_hash",
+      "db_type": "character varying(97)",
+      "null": false
+    },
+    {
+      "table": "adc_mfa_recovery_code",
+      "column": "used_at",
+      "db_type": "timestamp with time zone",
+      "null": true
+    },
+    {
+      "table": "adc_mfa_recovery_code",
+      "column": "credential_id",
+      "db_type": "bigint",
+      "null": false
+    },
+    {
       "table": "adc_monthly_cost",
       "column": "id",
       "db_type": "bigint",
@@ -48961,6 +50692,36 @@
       "column": "created_by_id",
       "db_type": "bigint",
       "null": false
+    },
+    {
+      "table": "adc_pdf_job_lease",
+      "column": "id",
+      "db_type": "bigint",
+      "null": false
+    },
+    {
+      "table": "adc_pdf_job_lease",
+      "column": "token",
+      "db_type": "uuid",
+      "null": false
+    },
+    {
+      "table": "adc_pdf_job_lease",
+      "column": "lease_until",
+      "db_type": "timestamp with time zone",
+      "null": false
+    },
+    {
+      "table": "adc_pdf_job_lease",
+      "column": "archive_submission_id",
+      "db_type": "bigint",
+      "null": true
+    },
+    {
+      "table": "adc_pdf_job_lease",
+      "column": "record_copy_request_id",
+      "db_type": "bigint",
+      "null": true
     },
     {
       "table": "adc_performed_procedure",
@@ -50199,6 +51960,24 @@
       "null": false
     },
     {
+      "table": "adc_profile_media",
+      "column": "storage_key",
+      "db_type": "character varying(255)",
+      "null": false
+    },
+    {
+      "table": "adc_profile_media",
+      "column": "storage_sha256",
+      "db_type": "character varying(64)",
+      "null": false
+    },
+    {
+      "table": "adc_profile_media",
+      "column": "storage_size",
+      "db_type": "bigint",
+      "null": true
+    },
+    {
       "table": "adc_profile_version",
       "column": "id",
       "db_type": "bigint",
@@ -50595,6 +52374,12 @@
       "null": false
     },
     {
+      "table": "adc_reconciliation_match",
+      "column": "review_operation_id",
+      "db_type": "character varying(64)",
+      "null": true
+    },
+    {
       "table": "adc_record_copy_event",
       "column": "id",
       "db_type": "bigint",
@@ -50677,6 +52462,24 @@
       "column": "request_id",
       "db_type": "bigint",
       "null": false
+    },
+    {
+      "table": "adc_record_copy_file",
+      "column": "storage_key",
+      "db_type": "character varying(255)",
+      "null": false
+    },
+    {
+      "table": "adc_record_copy_file",
+      "column": "storage_sha256",
+      "db_type": "character varying(64)",
+      "null": false
+    },
+    {
+      "table": "adc_record_copy_file",
+      "column": "storage_size",
+      "db_type": "bigint",
+      "null": true
     },
     {
       "table": "adc_record_copy_item",
@@ -51465,6 +53268,24 @@
       "null": false
     },
     {
+      "table": "adc_shared_cache",
+      "column": "cache_key",
+      "db_type": "character varying(255)",
+      "null": false
+    },
+    {
+      "table": "adc_shared_cache",
+      "column": "value",
+      "db_type": "text",
+      "null": false
+    },
+    {
+      "table": "adc_shared_cache",
+      "column": "expires",
+      "db_type": "timestamp with time zone",
+      "null": false
+    },
+    {
       "table": "adc_sms_challenge",
       "column": "id",
       "db_type": "uuid",
@@ -51625,6 +53446,24 @@
       "column": "created_by_id",
       "db_type": "bigint",
       "null": false
+    },
+    {
+      "table": "adc_statement_batch",
+      "column": "storage_key",
+      "db_type": "character varying(255)",
+      "null": false
+    },
+    {
+      "table": "adc_statement_batch",
+      "column": "storage_sha256",
+      "db_type": "character varying(64)",
+      "null": false
+    },
+    {
+      "table": "adc_statement_batch",
+      "column": "storage_size",
+      "db_type": "bigint",
+      "null": true
     },
     {
       "table": "adc_statement_line",
@@ -51873,6 +53712,30 @@
       "null": true
     },
     {
+      "table": "adc_stock_item_availability",
+      "column": "id",
+      "db_type": "bigint",
+      "null": false
+    },
+    {
+      "table": "adc_stock_item_availability",
+      "column": "is_active",
+      "db_type": "boolean",
+      "null": false
+    },
+    {
+      "table": "adc_stock_item_availability",
+      "column": "revision",
+      "db_type": "integer",
+      "null": false
+    },
+    {
+      "table": "adc_stock_item_availability",
+      "column": "item_id",
+      "db_type": "bigint",
+      "null": false
+    },
+    {
       "table": "adc_stock_lot",
       "column": "id",
       "db_type": "bigint",
@@ -52055,6 +53918,48 @@
     {
       "table": "adc_tooth_finding",
       "column": "record_id",
+      "db_type": "bigint",
+      "null": false
+    },
+    {
+      "table": "adc_totp_credential",
+      "column": "id",
+      "db_type": "bigint",
+      "null": false
+    },
+    {
+      "table": "adc_totp_credential",
+      "column": "encrypted_secret",
+      "db_type": "character varying(128)",
+      "null": false
+    },
+    {
+      "table": "adc_totp_credential",
+      "column": "is_active",
+      "db_type": "boolean",
+      "null": false
+    },
+    {
+      "table": "adc_totp_credential",
+      "column": "last_used_step",
+      "db_type": "bigint",
+      "null": true
+    },
+    {
+      "table": "adc_totp_credential",
+      "column": "failure_count",
+      "db_type": "smallint",
+      "null": false
+    },
+    {
+      "table": "adc_totp_credential",
+      "column": "failure_window_started_at",
+      "db_type": "timestamp with time zone",
+      "null": true
+    },
+    {
+      "table": "adc_totp_credential",
+      "column": "user_id",
       "db_type": "bigint",
       "null": false
     },
@@ -52435,6 +54340,12 @@
       "column": "dentist_id",
       "db_type": "bigint",
       "null": true
+    },
+    {
+      "table": "adc_user",
+      "column": "session_epoch",
+      "db_type": "integer",
+      "null": false
     },
     {
       "table": "adc_user_groups",
@@ -52929,6 +54840,24 @@
       "null": true
     },
     {
+      "table": "adc_web_login_ticket",
+      "column": "storage_key",
+      "db_type": "character varying(255)",
+      "null": false
+    },
+    {
+      "table": "adc_web_login_ticket",
+      "column": "storage_sha256",
+      "db_type": "character varying(64)",
+      "null": false
+    },
+    {
+      "table": "adc_web_login_ticket",
+      "column": "storage_size",
+      "db_type": "bigint",
+      "null": true
+    },
+    {
       "table": "adc_workspace_context",
       "column": "id",
       "db_type": "uuid",
@@ -53141,6 +55070,22 @@
       "name": "0009_c5_batch_nursing"
     },
     {
+      "app": "accounts",
+      "name": "0010_system_account_label"
+    },
+    {
+      "app": "accounts",
+      "name": "0011_mfa_and_session_epoch"
+    },
+    {
+      "app": "accounts",
+      "name": "0012_private_binary_refs"
+    },
+    {
+      "app": "adc_core",
+      "name": "0001_shared_cache"
+    },
+    {
       "app": "assistants",
       "name": "0001_initial"
     },
@@ -53309,6 +55254,18 @@
       "name": "0024_examination_project_operating_mode"
     },
     {
+      "app": "clinical",
+      "name": "0025_examination_duty_terms"
+    },
+    {
+      "app": "clinical",
+      "name": "0026_pdf_job_leases"
+    },
+    {
+      "app": "clinical",
+      "name": "0027_private_binary_refs"
+    },
+    {
       "app": "contenttypes",
       "name": "0001_initial"
     },
@@ -53421,6 +55378,14 @@
       "name": "0015_advance_fund_dispositions"
     },
     {
+      "app": "finance",
+      "name": "0016_review_operation_id"
+    },
+    {
+      "app": "finance",
+      "name": "0017_private_binary_refs"
+    },
+    {
       "app": "insurance",
       "name": "0001_initial"
     },
@@ -53435,6 +55400,10 @@
     {
       "app": "insurance",
       "name": "0004_cancellationrequest_cancellationreview_and_more"
+    },
+    {
+      "app": "insurance",
+      "name": "0005_private_binary_refs"
     },
     {
       "app": "notifications",
@@ -53497,6 +55466,14 @@
       "name": "0003_clinicprofilepolicy_profileversion_and_more"
     },
     {
+      "app": "registry",
+      "name": "0004_clinic_module_activation"
+    },
+    {
+      "app": "registry",
+      "name": "0005_private_binary_refs"
+    },
+    {
       "app": "scheduling",
       "name": "0001_initial"
     },
@@ -53537,6 +55514,10 @@
       "name": "0002_c5_trace_guards"
     },
     {
+      "app": "supplies",
+      "name": "0003_stock_item_availability"
+    },
+    {
       "app": "workspaces",
       "name": "0001_initial"
     },
@@ -53561,8 +55542,8 @@
       "name": "0006_c5_batch_nursing"
     }
   ],
-  "observed_database": "PostgreSQL 17.11 isolated acceptance database with production settings",
-  "observed_on": "2026-11-28",
-  "source_migration": "clinical.0024_examination_project_operating_mode",
-  "source_commit": "49c12740b7399e864c3f0c57d1677c901c261a15"
+  "observed_database": "PostgreSQL 17.8 (tables, columns, PK/UK/FK directly from docs/report-source/acceptance/astah/pg17.8-schema.json; check/exclusion constraints, indexes and triggers carried from PG 17.11 49c12740 snapshot plus the 13 additive migrations through 112 app / 127 total migrations)",
+  "observed_on": "2026-12-18",
+  "source_migration": "112 app migrations + 15 Django migrations (127 total)",
+  "source_commit": "485fa5bd4dda8adf9b7dc407ca658f6b8e2959d2"
 }

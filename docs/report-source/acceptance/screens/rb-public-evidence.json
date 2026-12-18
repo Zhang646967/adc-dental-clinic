@@ -1,317 +1,405 @@
 {
   "rb-role-center.png": {
-    "application_commit": "e309b8effcc7268ce77fc2be82dbebd4a483ffca",
-    "source_filename": "公网入口全岗位体验中心_1440.png",
-    "source_sha256": "dcda166afa41a716a78955e1c466a310d81555575b40e767ad42b6154ffb25f2",
+    "application_commit": "832cabfaf48c6a808cc2b50663eceb30bfc7e2a4",
+    "source_filename": "公网入口全岗位体验中心_v1.2.0_2560.png",
+    "source_sha256": "4cf74f208e159e0200ab7ed18e75257a0a8b682b37071b651995018510025088",
     "source_pixels": [
-      1280,
-      1238
+      2464,
+      2686
     ],
     "crop_box": [
       0,
       0,
-      1280,
-      1238
+      2464,
+      2686
     ],
     "opaque_masks": [],
     "pixels": [
-      1280,
-      1238
+      2464,
+      2686
     ],
-    "sha256": "5844b6d6e5e97acabe57bd27607b89d8a582496f9123208b99ea673e44474762",
-    "rgb_sha256": "14c20b872cfa8cdb34c9ae30c0df377fd9bb54645740131a39af009f96d69f35"
+    "sha256": "d39d879a6c65c95b6c0fec5951a5b6ba4ec2cdbb6f47e8c5eb752de6fdb6e7fc",
+    "rgb_sha256": "8541e0771eead28dc74d7773580b63fe75514390f2801957988b71550ee8e793"
   },
   "rb-front-calendar.png": {
-    "application_commit": "e309b8effcc7268ce77fc2be82dbebd4a483ffca",
-    "source_filename": "前台同名核对_1440.png",
-    "source_sha256": "bfe336d2b67b9e24365a4e7d9b1a8b98cb5fc758a1c86253bbc5f9daf518518d",
+    "application_commit": "832cabfaf48c6a808cc2b50663eceb30bfc7e2a4",
+    "source_filename": "前台当日时间轴与取消样本_v1.2.0_2880.png",
+    "source_sha256": "57b27b645dd5d35ca8af54b7315ec2ef741ae9b794f430d3c0cfdd1beb331d1d",
     "source_pixels": [
-      1440,
-      1000
+      2880,
+      5780
     ],
     "crop_box": [
-      254,
-      300,
-      1412,
-      974
+      514,
+      1700,
+      2830,
+      3158
     ],
     "opaque_masks": [],
     "pixels": [
-      1158,
-      674
+      2316,
+      1458
     ],
-    "sha256": "b275e30caf8a933529de2f063ec766b95ef3dc318e2eab9a74ad092a2b61e118",
-    "rgb_sha256": "c7f17d746af5db00a268a7b1a8170f40dddb402439f4208ed04e56b916cb5783"
+    "sha256": "171a64ebed2ab6193cd7c800b4cc1bcaeaf2862d150bcc25bc81b5bced69cea9",
+    "rgb_sha256": "65b22bda326de462c2ae9e4fd382dcf27ae900c91295c32498ca7330b2165539"
   },
   "rb-doctor-safety.png": {
-    "application_commit": "e309b8effcc7268ce77fc2be82dbebd4a483ffca",
-    "source_filename": "医师患者安全_1440.png",
-    "source_sha256": "7123179cdd7c3f6f39e931c37088878fcab913af31e17ce3df9da8cc57cc08cf",
+    "application_commit": "832cabfaf48c6a808cc2b50663eceb30bfc7e2a4",
+    "source_filename": "医师患者安全与具体过敏原_v1.2.0_2880.png",
+    "source_sha256": "f09bda381086681e089d19330306e9adfe67d6dc286d1ef6539e7bc750013360",
     "source_pixels": [
-      1134,
-      188
+      2880,
+      5200
     ],
     "crop_box": [
-      0,
-      0,
-      1134,
-      188
+      520,
+      170,
+      2824,
+      578
     ],
     "opaque_masks": [],
     "pixels": [
-      1134,
-      188
+      2304,
+      408
     ],
-    "sha256": "a52279faaf11a8ab4774535143ae6a8fa183f667a477870a3f9f84ac70bdd770",
-    "rgb_sha256": "9e58855c74023db0bae42aa1472994104a765dc84e2b7ff0266f55c7e49222ff"
+    "sha256": "2e5289e9890f68d2dada2956565c67e306a2a4add17dd05015e6249769bac9ae",
+    "rgb_sha256": "ca8913578574ba373ba67e6cb2d022601142a972746fe25deab5cd82e2350423"
   },
   "rb-doctor-fdi.png": {
-    "application_commit": "e309b8effcc7268ce77fc2be82dbebd4a483ffca",
-    "source_filename": "医师FDI牙位图_1440.png",
-    "source_sha256": "d75baba874fb9c285220b96e53b49fa2691942217c10b523fe31c759ed488e34",
+    "application_commit": "832cabfaf48c6a808cc2b50663eceb30bfc7e2a4",
+    "source_filename": "医师检查页FDI牙位图与中文提示_v1.2.0_2880.png",
+    "source_sha256": "f090d65b04125787185ecadfc06ff87878b6e066bc1939ec0d72f66ea3af1dec",
     "source_pixels": [
-      1440,
-      1000
+      2880,
+      8922
     ],
     "crop_box": [
-      275,
-      255,
-      1166,
-      929
+      520,
+      4584,
+      2398,
+      6338
     ],
     "opaque_masks": [],
     "pixels": [
-      891,
-      674
+      1878,
+      1754
     ],
-    "sha256": "916db194445d839dd09abe4dc78e9e4219a31c64e1957cb41b187acd64ab69ad",
-    "rgb_sha256": "117a3b06171db5fbfe4f7d06ffa248bd0c6676270fc5d47d394af916b6baaeeb"
+    "sha256": "c2ef2397f4f9ce27c0c378cefabe6927ce4c2452cfafd19ce4b4587c86bb0933",
+    "rgb_sha256": "29d9d351a368d06778eb6abaf8d4368d0e93c2d1d3365e17485c5a2aae8dbd24"
   },
   "rb-doctor-chairside.png": {
-    "application_commit": "e309b8effcc7268ce77fc2be82dbebd4a483ffca",
-    "source_filename": "医师椅旁沟通_1440.png",
-    "source_sha256": "f1a14e0c155c9d8a812c9eebc7b0718df82435b531837021d0d5410285797aaf",
+    "application_commit": "832cabfaf48c6a808cc2b50663eceb30bfc7e2a4",
+    "source_filename": "医师椅旁沟通视图_v1.2.0_2880.png",
+    "source_sha256": "a43273f6c0641965ba75e8b13f3f0139b1046c5e43c90e5040c14392bdab7d16",
     "source_pixels": [
-      1440,
-      1000
+      2880,
+      2000
     ],
     "crop_box": [
       0,
       0,
-      1440,
-      925
+      2880,
+      1890
     ],
     "opaque_masks": [],
     "pixels": [
-      1440,
-      925
+      2880,
+      1890
     ],
-    "sha256": "3ff9800fa37814d2d9538b902453d1622423b3027c787dcc42021c21d44c4a4e",
-    "rgb_sha256": "2c01324c6ec7c419f33536bced4953b4012a782fef26d8fcc7173ff373eca754"
+    "sha256": "31ba64d129e9479775e9addb5acc5d51dd2d773c658842c3ef0bc59be41e9e44",
+    "rgb_sha256": "b07652e3dba7f15f6bde1989ff5336308a772a8fa3ba0a0ff52552a673eb3987"
   },
   "rb-pharmacy-print.png": {
-    "application_commit": "e309b8effcc7268ce77fc2be82dbebd4a483ffca",
-    "source_filename": "药师处方A4单据_1440.png",
-    "source_sha256": "8bfc7ed36911834a186affdfce4e2636bf36a163d6b48bfed2e77b4c058930e6",
+    "application_commit": "832cabfaf48c6a808cc2b50663eceb30bfc7e2a4",
+    "source_filename": "药师处方V2_A4核对单含过敏原警示_v1.2.0_2880.png",
+    "source_sha256": "731ea2d2fdafcc2b378d3776a25cdbdc7d8708d5613cf082c8b65ddecd05b2ba",
     "source_pixels": [
-      1440,
-      578
+      2880,
+      2000
     ],
     "crop_box": [
       0,
       0,
-      1440,
-      578
+      2880,
+      1464
     ],
     "opaque_masks": [
       [
-        72,
-        254,
-        156,
-        282
+        146,
+        792,
+        404,
+        838
       ]
     ],
     "pixels": [
-      1440,
-      578
+      2880,
+      1464
     ],
-    "sha256": "99871a0919b555e08c60e9732f563183497887ba622a9b2469c667dafb7b29ab",
-    "rgb_sha256": "7662cdf10998d9028b2c6a47b1c043877216f89f42036b1ce0994556299d57b9"
+    "sha256": "80f07a16bd147c3524e6e8aba6b8c8501d0455b5cfc34a381322942e9ae067e9",
+    "rgb_sha256": "34663263ef497c63f59522b6aae8c34ad015c8ea9fb508b97341b29045bd18d4"
   },
   "rb-nursing-search.png": {
-    "application_commit": "e309b8effcc7268ce77fc2be82dbebd4a483ffca",
-    "source_filename": "护理无菌包扫码定位_1440_已定位记录.png",
-    "source_sha256": "de0e51a5980dfe946a0fd5f3f600c0445ff09da2ffa3522a9759e6f2cb044b0b",
+    "application_commit": "832cabfaf48c6a808cc2b50663eceb30bfc7e2a4",
+    "source_filename": "护理无菌包扫码定位_COURSE-SP-001_v1.2.0_2880.png",
+    "source_sha256": "0addbd02cc01709bae31da55bf387e50fa9a271a47911310960a9de7cd3c6b61",
     "source_pixels": [
-      1440,
-      1000
+      2880,
+      3380
     ],
     "crop_box": [
-      260,
-      550,
-      1414,
-      990
+      514,
+      2410,
+      2830,
+      3162
     ],
     "opaque_masks": [],
     "pixels": [
-      1154,
-      440
+      2316,
+      752
     ],
-    "sha256": "de8f0fd528157050136ccd975e1044b7647fa07075a65f75246457cec0fca0cc",
-    "rgb_sha256": "783bb8eb7b2fa19b8f95f4b75d0e8e5da4a3084ff613dc03a45f6c04cda3ec2e"
+    "sha256": "976b9f241673ae44f4c0c1fe52a5dfdebab7f7ddc9da8c7da302157c0078c67d",
+    "rgb_sha256": "69caee890b3f45eaa6430b8136322b16a00df8e104e686285a378150faa11c0c"
   },
   "rb-manager-request.png": {
-    "application_commit": "e309b8effcc7268ce77fc2be82dbebd4a483ffca",
-    "source_filename": "店长能力启停_1440.png",
-    "source_sha256": "b4906e11421d1353d425dd11079b9e3900c65cabff997c4c7cdc3b90ea7353ba",
+    "application_commit": "832cabfaf48c6a808cc2b50663eceb30bfc7e2a4",
+    "source_filename": "店长能力启停不可自审_v1.2.0_2880.png",
+    "source_sha256": "45c32c8cf75ef80d8aeac8b56fa40b87e9ea4d3c64c926e158c14d219dab2cc5",
     "source_pixels": [
-      1440,
-      1000
+      2880,
+      2128
     ],
     "crop_box": [
-      265,
-      720,
-      1410,
-      947
+      514,
+      1436,
+      2830,
+      1952
     ],
     "opaque_masks": [],
     "pixels": [
-      1145,
-      227
+      2316,
+      516
     ],
-    "sha256": "360a9da55efe00a1820d2d70efc63569367b32527bda92daed7bd34d643cc61a",
-    "rgb_sha256": "05aaa305890f04e1964542b53e5ab4153d02d6c7d6e764e5e43fca542aa264ef"
+    "sha256": "5b78de898a881a9e7fe84ca4e66239aa1a3bdf854e0ed83969cf1b1e34f26593",
+    "rgb_sha256": "c6e878e5947dbaff7af1bc39ac6a84d00438495f88a879c4fa67b1adba210843"
   },
   "rb-manager-review.png": {
-    "application_commit": "e309b8effcc7268ce77fc2be82dbebd4a483ffca",
-    "source_filename": "复核店长能力启停_1440.png",
-    "source_sha256": "0287227b64f896948e6fdcdf913a586ea7d0e35239d42cb6a3d3ca06c202f121",
+    "application_commit": "832cabfaf48c6a808cc2b50663eceb30bfc7e2a4",
+    "source_filename": "复核店长能力启停独立复核入口_v1.2.0_2880.png",
+    "source_sha256": "9517d855e60d42f79f0de113a8dc2810ebbf8e027cbc293a20678891a4281f8d",
     "source_pixels": [
-      1440,
-      1000
+      2880,
+      2168
     ],
     "crop_box": [
-      265,
-      720,
-      1410,
-      947
+      514,
+      1436,
+      2830,
+      1952
     ],
     "opaque_masks": [],
     "pixels": [
-      1145,
-      227
+      2316,
+      516
     ],
-    "sha256": "215d3b04c4129f438db2712426cf9dd96b72e68ed8b6fe2f356060d13c8d476a",
-    "rgb_sha256": "52960d9bacb335ac8205b47f18a07f70ee6185c76bae2600bffee2c5a938cc28"
+    "sha256": "99bbb4a10f1729b192fd252564f06ae41dae61db89c6e26ef0fb67f1a8c13926",
+    "rgb_sha256": "53c585f48a5effb14a9d9edf4c9ff1979466b930f417c918c48c892ba0114322"
   },
   "rb-patient-plan.png": {
-    "application_commit": "e309b8effcc7268ce77fc2be82dbebd4a483ffca",
-    "source_filename": "患者治疗计划进度卡_1440.png",
-    "source_sha256": "6497a3aafd1d9646ed139133db6e0efeba43a322f65dbb27e860e0ec9295eed6",
+    "application_commit": "832cabfaf48c6a808cc2b50663eceb30bfc7e2a4",
+    "source_filename": "患者治疗方案V1进度与知情告知_v1.2.0_2880.png",
+    "source_sha256": "fd4ff64d5d1bf69c7b650e4c56275ad543596d7277bd601e384f09d845747329",
     "source_pixels": [
-      1248,
-      402
+      2880,
+      5678
     ],
     "crop_box": [
-      0,
-      0,
-      1248,
-      402
+      172,
+      774,
+      2708,
+      1618
     ],
     "opaque_masks": [],
     "pixels": [
-      1248,
-      402
+      2536,
+      844
     ],
-    "sha256": "4736ee849c92c62b641b353be34924236c5235af1034eed2760cae9bf8d9fa34",
-    "rgb_sha256": "7a3d88c6da63171ccde6f0744f01cd1d646c5142944c18ee7b92c441fc5c35cf"
+    "sha256": "39218cb9c629830aebe8dd389017e7983eb8cc6f589ee33301ac86d6b58fb6e7",
+    "rgb_sha256": "965754b4fe34a44a314461a1cf0b7d25f62a386e0dbaa201ab27f707943cc4f6"
   },
   "rb-patient-fee.png": {
-    "application_commit": "e309b8effcc7268ce77fc2be82dbebd4a483ffca",
-    "source_filename": "患者就诊费用卡_1440.png",
-    "source_sha256": "28f4c69e4a6bf97e9b40b0dddbe38a5099fb969401e721069b21e32f8be12785",
+    "application_commit": "832cabfaf48c6a808cc2b50663eceb30bfc7e2a4",
+    "source_filename": "患者就诊费用卡400元结算与实收_v1.2.0_2880.png",
+    "source_sha256": "8d77d1c9d2023ff49d11a331b1bebb7e4a605fe63e259dcc7fd13bf3560f7c3f",
     "source_pixels": [
-      1440,
-      1000
+      2880,
+      4116
     ],
     "crop_box": [
-      331,
-      315,
-      1119,
-      754
+      650,
+      1932,
+      2230,
+      2826
     ],
     "opaque_masks": [],
     "pixels": [
-      788,
-      439
+      1580,
+      894
     ],
-    "sha256": "0b10b4a8d4eb5731173a2d63706e69352ed4fb0566552fadf1634cc6dc69f04b",
-    "rgb_sha256": "95c90a960ca7b719035e5fb496cc2c135ccad60fe4001e95dbed112d8e35e163"
+    "sha256": "e5fcbbda7456282c0863217d4d4599ab1ea6c9713337cd7312fd3ee48e9a2a6d",
+    "rgb_sha256": "bbd4f540fe62e0098aca4a675f9c826450c5d4f206bbd5f819bec612f4ecbc8d"
   },
   "rb-patient-print.png": {
-    "application_commit": "e309b8effcc7268ce77fc2be82dbebd4a483ffca",
-    "source_filename": "患者结算单A4打印_1440.png",
-    "source_sha256": "49a5bacdc2cd90d43b3fac817fa6fa8a46cb409d7bdfd4ec45e3479528364d51",
+    "application_commit": "832cabfaf48c6a808cc2b50663eceb30bfc7e2a4",
+    "source_filename": "患者结算单400元A4打印_v1.2.0_2880.png",
+    "source_sha256": "38790e67748479cf143fc78610f6249873006293992fb474d56b994d78208b99",
     "source_pixels": [
-      1440,
-      639
+      2880,
+      2000
     ],
     "crop_box": [
       0,
       0,
-      1440,
-      639
+      2880,
+      1304
     ],
     "opaque_masks": [],
     "pixels": [
-      1440,
-      639
+      2880,
+      1304
     ],
-    "sha256": "bdb020d681c420d1b0bf3526764b9fb745b75cbbe27a27816437cfbc51e3820b",
-    "rgb_sha256": "f56e32e6254e0f824ff509e9dbf2381aefe7ba00bb31cacb4c228d3e446d71bc"
+    "sha256": "9382250a92535cad1c1b6f5e87467af2e3891c3181350cdd046431716ba2c487",
+    "rgb_sha256": "8ff4e29927c10ae6b166973d08961e797003bba53369e1506744775e428ae802"
   },
   "rb-delegate-banner.png": {
-    "application_commit": "e309b8effcc7268ce77fc2be82dbebd4a483ffca",
-    "source_filename": "预约代办警示_1440.png",
-    "source_sha256": "aa2c58efa49afa6d43ce9ddc7fdda64269cbfc98b80e1d7a6a0be0d19dafc350",
+    "application_commit": "832cabfaf48c6a808cc2b50663eceb30bfc7e2a4",
+    "source_filename": "预约代办受托横幅与星沙门店预约卡_v1.2.0_2880.png",
+    "source_sha256": "8cf5c9b79de40566fb6754abe77590e7bb6691ce6f959ed419034007cf008e15",
     "source_pixels": [
-      1440,
-      1000
+      2880,
+      2000
     ],
     "crop_box": [
-      92,
-      155,
-      1355,
-      334
+      168,
+      312,
+      2712,
+      1152
     ],
     "opaque_masks": [],
     "pixels": [
-      1263,
-      179
+      2544,
+      840
     ],
-    "sha256": "ba73ea488d7905932e01c2e38f8b9b6d6dc89e25f8def7ff5c938f29a66e0713",
-    "rgb_sha256": "298033764cf3e0fed6df0159450584f729d5e1073e85271b5c22afc2cbd5f6bb"
+    "sha256": "37055cf7111cfe86446225a883a556b3cf6a2a4a5b96afa5cdd7984902b883a8",
+    "rgb_sha256": "fbd1a64d5fb2c3ca94ca2b1b709165382090bbc10fa301cf94a84f549b67cef7"
   },
   "rb-medical-banner.png": {
-    "application_commit": "e309b8effcc7268ce77fc2be82dbebd4a483ffca",
-    "source_filename": "医疗代理警示_1440.png",
-    "source_sha256": "ff8025da0f7b7eabaa2416124ca96233d90c7c4970726301ecf4bb61820c0b10",
+    "application_commit": "832cabfaf48c6a808cc2b50663eceb30bfc7e2a4",
+    "source_filename": "医疗代理受托横幅与五一广场方案告知_v1.2.0_2880.png",
+    "source_sha256": "3bd2fe820b0902b66e91b0b6a84e0e90094216e85c8d44baef9368fbcde610fb",
     "source_pixels": [
-      1440,
-      1000
+      2880,
+      5410
     ],
     "crop_box": [
-      92,
-      155,
-      1355,
-      490
+      168,
+      312,
+      2712,
+      1894
     ],
     "opaque_masks": [],
     "pixels": [
-      1263,
-      335
+      2544,
+      1582
     ],
-    "sha256": "b51f8a4eeb876457be7016b986210bd1a0313e1ef57dad846da8f212cbcc01a7",
-    "rgb_sha256": "5857316ad219c058897f38c335d38c85e30f9b96f10cb981db7506e9c884d105"
+    "sha256": "30635a42a2e7772d918789e4dadcb4b6d73c9c6df36694b417470458498d1eb6",
+    "rgb_sha256": "c2723796c301dd991e6b5c69617305c11b94b170474d70ff95197c891722b662"
+  },
+  "rb-wechat-discovery.png": {
+    "application_commit": "832cabfaf48c6a808cc2b50663eceb30bfc7e2a4",
+    "source_filename": "01-discovery-directory.png",
+    "source_sha256": "38d5f3a7e6bae126591a0ea7122a026ca7df97079f8966c04e0e6e61193dec74",
+    "source_pixels": [
+      594,
+      1284
+    ],
+    "crop_box": [
+      0,
+      0,
+      594,
+      1284
+    ],
+    "opaque_masks": [],
+    "pixels": [
+      594,
+      1284
+    ],
+    "sha256": "38d5f3a7e6bae126591a0ea7122a026ca7df97079f8966c04e0e6e61193dec74",
+    "rgb_sha256": "285f5d05ab411e5695a04f9546ba77a4ca3df116fe9262d14de480a23bc21ae9"
+  },
+  "rb-wechat-visits.png": {
+    "application_commit": "832cabfaf48c6a808cc2b50663eceb30bfc7e2a4",
+    "source_filename": "04-visits-home.png",
+    "source_sha256": "d51b8c5e4ce8851dc84fbe2abdd25686b1c2cdc33b55a9465e18c6485d290a68",
+    "source_pixels": [
+      594,
+      1284
+    ],
+    "crop_box": [
+      0,
+      0,
+      594,
+      1284
+    ],
+    "opaque_masks": [],
+    "pixels": [
+      594,
+      1284
+    ],
+    "sha256": "d51b8c5e4ce8851dc84fbe2abdd25686b1c2cdc33b55a9465e18c6485d290a68",
+    "rgb_sha256": "3520b36bd9ba46d46a58325cc198c0c157c6e27d52806bc8cfb01852158c7c01"
+  },
+  "rb-wechat-report.png": {
+    "application_commit": "832cabfaf48c6a808cc2b50663eceb30bfc7e2a4",
+    "source_filename": "07-examination-report.png",
+    "source_sha256": "7de78a03aed0cd46860cdaebfc728d9b64cf01e8b41d362b38c87aa7b4954bb5",
+    "source_pixels": [
+      594,
+      1284
+    ],
+    "crop_box": [
+      0,
+      0,
+      594,
+      1284
+    ],
+    "opaque_masks": [],
+    "pixels": [
+      594,
+      1284
+    ],
+    "sha256": "7de78a03aed0cd46860cdaebfc728d9b64cf01e8b41d362b38c87aa7b4954bb5",
+    "rgb_sha256": "7a5641c68008c04debb40ec90e99deba2a0de7a8da2b3ceb91b2ce8c67a2af57"
+  },
+  "rb-wechat-delegate.png": {
+    "application_commit": "832cabfaf48c6a808cc2b50663eceb30bfc7e2a4",
+    "source_filename": "08-proxy-delegate-isolation.png",
+    "source_sha256": "bbc0f2eedff114b3845b69ae95f6209913f66ae7f6d31a600fafad49c9967b1e",
+    "source_pixels": [
+      594,
+      1284
+    ],
+    "crop_box": [
+      0,
+      0,
+      594,
+      1284
+    ],
+    "opaque_masks": [],
+    "pixels": [
+      594,
+      1284
+    ],
+    "sha256": "bbc0f2eedff114b3845b69ae95f6209913f66ae7f6d31a600fafad49c9967b1e",
+    "rgb_sha256": "2bc70f86485273a28cce3bd7c49e9f499560783854de0ec4cae26800aedfa382"
   }
 }

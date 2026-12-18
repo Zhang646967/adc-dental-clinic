@@ -122,6 +122,10 @@ def read_cases(source, index):
             "id": identifier, "group": group, "number": number, "title": title,
             "rows": _case_rows(case, identifier),
         })
+    for group, _ in GROUPS:
+        numbers = [int(item["number"]) for item in specifications if item["group"] == group]
+        if numbers != list(range(1, len(numbers) + 1)):
+            raise ValueError(f"Appendix {group} table numbers must be consecutive 1..{len(numbers)}, got {numbers}")
     return specifications
 
 
@@ -130,19 +134,23 @@ def formatted_rows(entries):
 
 
 def specification_tables(specification, make_table, width, available_height):
-    from reportlab.platypus import Table
+    from reportlab.lib import colors
+    from reportlab.platypus import Table, TableStyle
 
     table = make_table(formatted_rows(specification["rows"]), width, 1)
     if not isinstance(table, Table):
         raise TypeError("Expected a structured case table")
     fragments = []
+    closing_rule = TableStyle([("LINEBELOW", (0, -1), (-1, -1), 1, colors.HexColor("#171717"))])
     while True:
         _, height = table.wrap(width, available_height)
         if height <= available_height:
+            table.setStyle(closing_rule)
             fragments.append(table)
             return fragments
         pieces = table.split(width, available_height)
         if len(pieces) != 2:
             raise ValueError(f"Cannot split {specification['id']} at row boundary")
+        pieces[0].setStyle(closing_rule)
         fragments.append(pieces[0])
         table = pieces[1]

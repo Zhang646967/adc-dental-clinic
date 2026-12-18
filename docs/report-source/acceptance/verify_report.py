@@ -41,8 +41,23 @@ CHAPTERS = (
     "第六章　系统实现与全岗位交付验证",
 )
 FORMAL_ROLES = {"技术管理员", "独立复核店长", "独立复核财务", "独立审核医师"}
-APPLICATION = "e309b8effcc7268ce77fc2be82dbebd4a483ffca"
+APPLICATION = "832cabfaf48c6a808cc2b50663eceb30bfc7e2a4"
+LEGACY_APPLICATION = "e309b8effcc7268ce77fc2be82dbebd4a483ffca"
 DOCUMENT_BASE = "fd60494dbd44502e13d58f428b597e739af49db2"
+ALLOWED_CASE_ACRONYMS = {
+    "SU", "SF", "PDF", "FDI", "A4", "TOTP", "MFA", "SHA", "CA", "QR", "SMS",
+    "ID", "IP", "ADC", "CSV", "UTF", "MiB", "WCAG",
+}
+ALLOWED_CH1_TO_4_ASCII = ALLOWED_CASE_ACRONYMS | {
+    "GRASP", "UML", "Problem", "Statement", "Craig", "Larman",
+}
+CASE_IMPL_LEAK_RE = re.compile(
+    r"同事务|同一事务|统一事务|历史游标|审计游标|行锁|部分唯一约束|工人|"
+    r"(?<![A-Za-z])(?:SQL|ORM|Django|PostgreSQL|HTTP|JSON|URL)(?![A-Za-z])",
+    re.I,
+)
+ASCII_TOKEN_RE = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
+HEX_COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
 
 
 def insist(condition, message):
@@ -183,6 +198,10 @@ def verify_models(reader, pages, start, sections, inventory):
     views = read_json("astah/er-views.json")
     insist(set(views) == {key for key, meta in inventory.items() if meta["kind"] == "physical-er"},
            "Physical figure set differs from the database relationship views")
+    for key, view in views.items():
+        insist(view["number"] == inventory[key]["planned_figure"]
+               and view["title"] == f'图 {inventory[key]["planned_figure"]}　{inventory[key]["title"]}',
+               f"{key}: er-views.json figure number/title drifted from models.json")
     count = legal_fk_edges(views, schema)
     insist(count == 90, "The PostgreSQL 17.8 figure scope must retain all 90 foreign keys")
     return count
@@ -191,16 +210,16 @@ def verify_models(reader, pages, start, sections, inventory):
 def verify_screens(reader, pages, start, sections):
     expected = read_json("screens/rb-public-evidence.json")
     refs = [item for item in figures(sections, include_screens=True) if item[0].startswith("rb-")]
-    insist({name + ".png" for name, _, _ in refs} == expected.keys() and len(refs) == 14,
-           "Expected the 14 indexed public acceptance views")
+    insist({name + ".png" for name, _, _ in refs} == expected.keys() and len(refs) == len(expected) and len(refs) >= 14,
+           f"Expected all {len(expected)} indexed public acceptance views, got {len(refs)}")
     matched = []
     for name, caption, page in refs:
         filename = name + ".png"
         record = expected[filename]
         asset = HERE / "screens" / filename
-        insist(record["application_commit"] == APPLICATION and
+        insist(record.get("application_commit") == APPLICATION and
                hashlib.sha256(asset.read_bytes()).hexdigest() == record["sha256"],
-               f"{filename}: acceptance version or PNG hash mismatch")
+               f"{filename}: acceptance commit or PNG hash mismatch")
         with Image.open(asset) as source:
             pixels = source.convert("RGB")
         checksum = hashlib.sha256(pixels.tobytes()).hexdigest()
@@ -220,25 +239,78 @@ def verify_screens(reader, pages, start, sections):
     return matched
 
 
-def verify_references(sections, inventory):
-    body = "\n".join("\n".join(page) for page in sections)
-    captions = {}
+def verify_no_implementation_leaks(sections):
+    """Enforce zero code/DB/enum/worker leaks across Chapters 1-4 and all 177 specifications."""
+    ch1_to_4_lines = []
     chapter = 0
     for page in sections:
         for kind, value in runs(page):
             if kind == "h1":
+                if value.startswith("第"):
+                    chapter += 1
+                else:
+                    chapter = 99
+            if 1 <= chapter <= 4:
+                if kind in {"p", "h2", "h3", "caption"}:
+                    ch1_to_4_lines.append(value)
+                elif kind == "table":
+                    for row in value:
+                        ch1_to_4_lines.extend(row)
+    ch1_to_4_text = "\n".join(ch1_to_4_lines)
+    insist(not re.search(r"\b(?:SQL|HTTP|Django|PostgreSQL|ORM|JSON|URL)\b|\badc_\w+", ch1_to_4_text, re.I),
+           "Implementation vocabulary entered Chapters 1-4")
+    bad_ch_tokens = sorted({
+        tok for tok in ASCII_TOKEN_RE.findall(ch1_to_4_text)
+        if len(tok) >= 2 and tok not in ALLOWED_CH1_TO_4_ASCII
+    })
+    insist(not bad_ch_tokens, f"Unexpected code/ASCII identifier leaked into Chapters 1-4: {bad_ch_tokens[:10]}")
+
+    specs = read_cases(HERE.parent / "REPORT.md", HERE / "用例目录.json")
+    for case in specs:
+        for field_name, content in case["rows"]:
+            bad_ascii = [
+                tok for tok in ASCII_TOKEN_RE.findall(content)
+                if len(tok) >= 2 and tok not in ALLOWED_CASE_ACRONYMS
+            ]
+            insist(not bad_ascii, f"{case['id']} ({field_name}): code/enum/DB identifier leaked: {bad_ascii}")
+            bad_impl = CASE_IMPL_LEAK_RE.findall(content)
+            insist(not bad_impl, f"{case['id']} ({field_name}): implementation/worker term leaked: {bad_impl}")
+    for field_name in ("涉众及其利益", "前置条件", "成功保证", "最小保证"):
+        seen = {}
+        for case in specs[:-1]:
+            val = dict(case["rows"])[field_name]
+            insist(val not in seen,
+                   f"Template copy-paste duplicate in {field_name}: {seen.get(val)} == {case['id']}")
+            seen[val] = case["id"]
+
+
+def verify_references(sections, inventory):
+    body = "\n".join("\n".join(page) for page in sections)
+    captions = {}
+    chapter = 0
+    seen_bibliography = False
+    for page in sections:
+        for kind, value in runs(page):
+            if kind == "h1":
+                if value == "参考文献":
+                    insist(chapter == len(CHAPTERS), "Bibliography must appear immediately after chapter 6")
+                    seen_bibliography = True
+                    continue
                 chapter += 1
                 insist(value == CHAPTERS[chapter - 1], f"Wrong chapter {chapter}: {value}")
-            if kind not in {"model", "screen", "caption"}:
+            if kind not in {"model", "screen", "screen_pair", "caption"}:
                 continue
-            label = value if kind == "caption" else value[1]
-            match = CAPTION_NUMBER.match(label)
-            insist(match and int(match[2]) == chapter, f"Invalid caption in chapter {chapter}: {label}")
-            key = match[1], int(match[2]), int(match[3])
-            insist(key not in captions, f"Duplicate caption number: {label}")
-            captions[key] = label
+            items = [value] if kind == "caption" else ([value[1]] if kind in {"model", "screen"} else [v[1] for v in value])
+            for label in items:
+                match = CAPTION_NUMBER.match(label)
+                insist(match and int(match[2]) == chapter, f"Invalid caption in chapter {chapter}: {label}")
+                key = match[1], int(match[2]), int(match[3])
+                insist(key not in captions, f"Duplicate caption number: {label}")
+                captions[key] = label
+    insist(seen_bibliography, "Top-level # 参考文献 heading is missing")
+    expected_screens = len(read_json("screens/rb-public-evidence.json"))
     figure_counts = Counter(ch for kind, ch, _ in captions if kind == "图")
-    insist(figure_counts == {2: 11, 3: 8, 4: 32, 5: 18, 6: 14},
+    insist(figure_counts == {2: 11, 3: 8, 4: 31, 5: 19, 6: expected_screens},
            f"Wrong figure count by chapter: {figure_counts}")
     for kind, ch in {(kind, ch) for kind, ch, _ in captions}:
         actual = [n for k, c, n in captions if k == kind and c == ch]
@@ -248,12 +320,14 @@ def verify_references(sections, inventory):
         insist((kind, int(ch), int(n)) in captions, f"Unresolved body reference: {kind} {ch}-{n}")
     case_ids = {case["id"] for case in read_json("用例目录.json")}
     ids = set(re.findall(r"\b(?:SU-\d{2,3}|SF-01)\b", body))
-    insist(ids <= case_ids, f"Unresolved system case references: {ids - case_ids}")
-    domain = (HERE / "rb_domain.md").read_text()
-    insist(not re.search(r"\b(?:SQL|HTTP|Django|PostgreSQL|ORM)\b|\badc_\w+", domain, re.I),
-           "Implementation vocabulary entered domain analysis")
+    retired_ok = "SU-20" in ids and "原 SU-20 为历史退役空号" in body
+    unresolved = ids - case_ids - ({"SU-20"} if retired_ok else set())
+    insist(not unresolved, f"Unresolved system case references: {unresolved}")
+    verify_no_implementation_leaks(sections)
     insist("图 2-11" in body and inventory["8"]["planned_figure"] == "2-11",
            "The examination report business sequence must remain in chapter 2")
+    insist("图 5-19" in body and inventory["a-qr-state"]["planned_figure"] == "5-19",
+           "The QR login state machine must reside in chapter 5 (图 5-19)")
     return len([1 for kind, _, _ in captions if kind == "表"])
 
 
@@ -288,6 +362,7 @@ def verify_navigation(reader, pages, outline, sections, case_destinations, engin
     by_title = {d.title: reader.get_destination_page_number(d) for d in outline}
     start = by_title[CHAPTERS[0]]
     toc, figure_toc, table_toc = [by_title[title] for title in ("目录", "图目录", "表目录")]
+    insist(figure_toc - toc == 1, f"Main TOC must fit on a single page without orphan continuation, got {figure_toc - toc} pages")
     marks = [item for item in bookmarks(reader.outline)
              if item.title in {title for page in sections for kind, title in runs(page)
                               if section_level(kind, title) is not None}]
@@ -320,6 +395,8 @@ def verify_navigation(reader, pages, outline, sections, case_destinations, engin
             insist(label in contents and label in compact_label(pages[page]),
                    f"{name}: reference missing from its directory or target: {caption}")
     insist(all("·" in page for page in pages[toc:start]), "An index page is missing its dotted leaders")
+    insist(all(sum("·" in line for line in page.splitlines()) >= 5 for page in pages[toc:start]),
+           "An index continuation page has fewer than 5 entries (orphan directory page)")
     return len(chapter_links), len(figure_links), len(table_links)
 
 
@@ -338,6 +415,8 @@ def verify_appendix(reader, pages, appendix_start, engineering_start, outline):
     limits = starts[1:] + [engineering_start]
     insist(starts[0] == appendix_start and all(a < b for a, b in zip(starts, limits)),
            "Each appendix specification must start on a separate page")
+    insist("SU-20" in compact_label(pages[appendix_start]) and "退役空号" in compact_label(pages[appendix_start]),
+           "Appendix A first page must explicitly note retired empty slot SU-20")
     for i, (case, first, last) in enumerate(zip(specs, starts, limits)):
         case_text = compact_label("".join(pages[first:last]))
         required = [case["title"], *[name for name, _ in case["rows"]]]
@@ -358,9 +437,9 @@ def verify_appendix(reader, pages, appendix_start, engineering_start, outline):
 def verify_operational_evidence(pages, body_start, appendix_start, engineering_start):
     body = compact_label("".join(pages[body_start:appendix_start]))
     engineering = compact_label("".join(pages[engineering_start:]))
-    for fact in (APPLICATION, DOCUMENT_BASE, "46420108375", "46420108650", "提醒#"):
+    for fact in (APPLICATION, LEGACY_APPLICATION, DOCUMENT_BASE, "46420108375", "46420108650", "46920002511", "46920001964", "2027年1月31日", "提醒#"):
         insist(fact in engineering, f"Missing engineering evidence: {fact}")
-    for fact in ("1,239", "569", "42项", "12个", "31", "200%", "参考文献"):
+    for fact in ("832cabfa", "1,239", "1,242", "1,251", "2,636", "2,644", "569", "750", "638", "42项", "12个", "31", "200%", "2027年1月31日", "Ctrl+K", "参考文献"):
         insist(fact in body, f"Missing validation scope in body: {fact}")
     for width, row in groupby(
             sorted(read_json("验收记录.json")["appointment_readability"]["confirm_page_sizes"],
@@ -375,12 +454,32 @@ def verify_operational_evidence(pages, body_start, appendix_start, engineering_s
                f"Historical screen evidence changed: {name}")
 
 
-def verify_bibliography(reader, pages, outline, appendix_start):
-    mark = next(d for d in bookmarks(outline) if d.title == "参考文献")
+def verify_bibliography(reader, pages, outline, body_start, appendix_start):
+    top_items = [d for d in outline if not isinstance(d, list)]
+    mark = next((d for d in top_items if d.title == "参考文献"), None)
+    insist(mark is not None, "参考文献 must be a top-level chapter bookmark")
     first = reader.get_destination_page_number(mark)
+    for page_index in range(first, appendix_start):
+        top_line = pages[page_index].splitlines()[0] if pages[page_index].splitlines() else ""
+        insist("参考文献" in top_line and "第六章" not in top_line,
+               f"Bibliography page {page_index + 1} has wrong header: {top_line!r}")
     observed = "\n".join(pages[first:appendix_start])
     insist([int(i) for i in re.findall(r"(?m)^\[(\d+)\]", observed)] == list(range(1, 19)),
            "The 18 references must remain in order")
+    insist("LARMAN" in observed and "Applying UML and Patterns" in observed,
+           "Bibliography must include Craig Larman's Applying UML and Patterns for GRASP")
+    insist("随本报告交付" not in observed, "Self-citation must be removed from bibliography")
+    body_text = "\n".join(pages[body_start:first])
+    cited = set()
+    for group in re.findall(r"\[(\d+(?:\s*[,，\-–—]\s*\d+)*)\]", body_text):
+        for part in re.split(r"\s*[,，]\s*", group):
+            if re.search(r"[\-–—]", part):
+                a, b = re.split(r"\s*[\-–—]\s*", part)
+                cited.update(range(int(a), int(b) + 1))
+            else:
+                cited.add(int(part))
+    insist(cited == set(range(1, 19)),
+           f"Every reference [1]..[18] must be cited in chapters 1-6; missing={sorted(set(range(1, 19)) - cited)}, extra={sorted(cited - set(range(1, 19)))}")
     refs = (HERE / "verification_additions.md").read_text().split("## 参考文献", 1)[1]
     urls = re.findall(r"https://[^\s]+", refs)
     annotations = links(reader, first, appendix_start, kind="/A")
@@ -414,7 +513,7 @@ def verify(path):
         reader, pages, outline, sections, case_destinations, engineering_start,
     )
     verify_operational_evidence(pages, body_start, appendix_start, engineering_start)
-    verify_bibliography(reader, pages, reader.outline, appendix_start)
+    verify_bibliography(reader, pages, reader.outline, body_start, appendix_start)
     fonts = reader.pages[0]["/Resources"]["/Font"]
     embedded = [str(font.get_object().get("/BaseFont", "")) for font in fonts.values()
                 if "/FontFile2" in (font.get_object().get("/FontDescriptor") or {})]

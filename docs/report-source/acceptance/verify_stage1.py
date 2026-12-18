@@ -73,7 +73,7 @@ def verify_assets(inventory):
     assert Counter(entry['kind'] for entry in inventory.values()) == expected
     assert len(projects) == 7
     assert Counter(entry['planned_figure'].split('-')[0] for entry in inventory.values()) == {
-        '2': 11, '3': 8, '4': 32, '5': 18,
+        '2': 11, '3': 8, '4': 31, '5': 19,
     }
     return text
 
@@ -131,11 +131,16 @@ def main(baseline_pdf=None):
     verify_use_case_roles(inventory)
     assert inventory['8']['planned_figure'] == '2-11'
     assert inventory['a-core-domain']['planned_figure'] == '4-1'
+    assert inventory['a-qr-state']['planned_figure'] == '5-19'
     assert all(compact(term) in text['a-core-domain'] for term in (
         '患者', '门诊', '医师', '出诊时段', '就诊预约', '原约', '后继约', '资源占用', '接诊',
         '检查记录版本', '治疗方案', '处方', '结算单', '/待付余额', '资金凭据', '收款凭据', '退款凭据', '预收凭据',
     ))
-    foreign_keys = legal_fk_edges(load(ASTAH / 'er-views.json'), load(ASTAH / 'pg17.8-schema.json'))
+    er_views = load(ASTAH / 'er-views.json')
+    for key, view in er_views.items():
+        assert view['number'] == inventory[key]['planned_figure'], (key, view['number'])
+        assert view['title'] == f"图 {inventory[key]['planned_figure']}　{inventory[key]['title']}", (key, view['title'])
+    foreign_keys = legal_fk_edges(er_views, load(ASTAH / 'pg17.8-schema.json'))
     assert foreign_keys == 90
     result = {
         'standalone_vector_models': len(inventory),

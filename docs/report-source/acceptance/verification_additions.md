@@ -71,37 +71,37 @@
 
 [1] 潘加宇．软件方法：第3章 业务用例图[EB/OL]．UMLChina[2026-11-29]．https://umlchina.com/book/softmeth_03.htm
 
-[2] 潘加宇．软件方法：第5章 系统用例图[EB/OL]．UMLChina[2026-11-29]．https://umlchina.com/book/softmeth_05.htm
+[2] 潘加宇．软件方法：第4章 业务序列图[EB/OL]．UMLChina[2026-11-29]．https://umlchina.com/book/softmeth_04.htm
 
-[3] Object Management Group．Unified Modeling Language，Version 2.5.1[S/OL]．2017[2026-11-29]．https://www.omg.org/spec/UML/2.5.1/
+[3] 潘加宇．软件方法：第5章 系统用例图[EB/OL]．UMLChina[2026-11-29]．https://umlchina.com/book/softmeth_05.htm
 
-[4] ADC 口腔门诊系统．业务规约与系统用例目录[Z]．随本报告交付。
+[4] 潘加宇．软件方法：第6章 系统用例规约[EB/OL]．UMLChina[2026-11-29]．https://umlchina.com/book/softmeth_06.htm
 
-[5] 潘加宇．软件方法：第4章 业务序列图[EB/OL]．UMLChina[2026-11-29]．https://umlchina.com/book/softmeth_04.htm
+[5] 潘加宇．软件方法（下）：第8章 分析类图[EB/OL]．UMLChina[2026-11-29]．https://umlchina.com/book/softmeth_08.html
 
-[6] 潘加宇．软件方法：第6章 系统用例规约[EB/OL]．UMLChina[2026-11-29]．https://umlchina.com/book/softmeth_06.htm
+[6] LARMAN C．Applying UML and Patterns: An Introduction to Object-Oriented Analysis and Design and Iterative Development（3rd ed.）[M]．Prentice Hall，2004．https://www.craiglarman.com/wiki/index.php?title=Book_Applying_UML_and_Patterns
 
-[7] 潘加宇．软件方法（下）：第8章 分析类图[EB/OL]．UMLChina[2026-11-29]．https://umlchina.com/book/softmeth_08.html
+[7] Object Management Group．Unified Modeling Language，Version 2.5.1[S/OL]．2017[2026-11-29]．https://www.omg.org/spec/UML/2.5.1/
 
-[8] 国家卫生计生委办公厅，国家中医药管理局办公室．电子病历应用管理规范（试行）[Z/OL]．国卫办医发〔2017〕8号，2017[2026-11-29]．https://www.beijing.gov.cn/zhengce/zhengcefagui/201905/t20190522_59868.html
+[8] EVANS E．Domain-Driven Design: Tackling Complexity in the Heart of Software[M]．Addison-Wesley，2003．https://www.informit.com/store/domain-driven-design-tackling-complexity-in-the-heart-9780321125217
 
-[9] 中华人民共和国卫生部．处方管理办法[Z/OL]．卫生部令第53号，2007[2026-11-29]．https://www.beijing.gov.cn/zhengce/zhengcefagui/qtwj/200810/t20081021_776786.html
+[9] FOWLER M．Patterns of Enterprise Application Architecture[M]．Addison-Wesley，2002．https://martinfowler.com/books/eaa.html
 
 ---
 
 ### 参考文献（续）
 
-[10] 国家卫生计生委，国家中医药管理局．医疗机构病历管理规定（2013年版）[Z/OL]．国卫医发〔2013〕31号，2013[2026-11-29]．https://wsjkw.weihai.gov.cn/art/2013/12/27/art_29397_854765.html
+[10] 国家卫生计生委办公厅，国家中医药管理局办公室．电子病历应用管理规范（试行）[Z/OL]．国卫办医发〔2017〕8号，2017[2026-11-29]．https://www.beijing.gov.cn/zhengce/zhengcefagui/201905/t20190522_59868.html
 
-[11] 全国人民代表大会常务委员会．中华人民共和国个人信息保护法[Z/OL]．中华人民共和国主席令第九十一号，2021[2026-11-29]．https://wb.flk.npc.gov.cn/flfg/PDF/f67af9f12e1b4c83a998cf5a876ce0e4.pdf
+[11] 中华人民共和国卫生部．处方管理办法[Z/OL]．卫生部令第53号，2007[2026-11-29]．https://www.beijing.gov.cn/zhengce/zhengcefagui/qtwj/200810/t20081021_776786.html
 
-[12] PostgreSQL Global Development Group．PostgreSQL 17 Documentation[EB/OL]．[2026-11-29]．https://www.postgresql.org/docs/17/
+[12] 国家卫生计生委，国家中医药管理局．医疗机构病历管理规定（2013年版）[Z/OL]．国卫医发〔2013〕31号，2013[2026-11-29]．https://wsjkw.weihai.gov.cn/art/2013/12/27/art_29397_854765.html
 
-[13] Django Software Foundation．Django 5.2 Documentation[EB/OL]．[2026-11-29]．https://docs.djangoproject.com/en/5.2/
+[13] 全国人民代表大会常务委员会．中华人民共和国个人信息保护法[Z/OL]．中华人民共和国主席令第九十一号，2021[2026-11-29]．https://wb.flk.npc.gov.cn/flfg/PDF/f67af9f12e1b4c83a998cf5a876ce0e4.pdf
 
-[14] FOWLER M．Patterns of Enterprise Application Architecture[M]．Addison-Wesley，2002．https://martinfowler.com/books/eaa.html
+[14] PostgreSQL Global Development Group．PostgreSQL 17 Documentation[EB/OL]．[2026-11-29]．https://www.postgresql.org/docs/17/
 
-[15] EVANS E．Domain-Driven Design: Tackling Complexity in the Heart of Software[M]．Addison-Wesley，2003．https://www.informit.com/store/domain-driven-design-tackling-complexity-in-the-heart-9780321125217
+[15] Django Software Foundation．Django 5.2 Documentation[EB/OL]．[2026-11-29]．https://docs.djangoproject.com/en/5.2/
 
 [16] M'RAIHI D，MACHANI S，PEI M，et al．TOTP: Time-Based One-Time Password Algorithm[Z/OL]．RFC 6238，2011[2026-11-29]．https://www.rfc-editor.org/info/rfc6238
 

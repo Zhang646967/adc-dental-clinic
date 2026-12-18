@@ -1,6 +1,6 @@
 # 当前数据库外键关系
 
-567条实际SQL外键，其中566条对应ORM单列关系，1条为账单同次就诊复合外键。
+578条实际SQL外键，其中577条对应ORM单列关系，1条为账单同次就诊复合外键。
 
 | 子表 | 外键列 | 父表 | 被引用列 |
 |---|---|---|---|
@@ -75,6 +75,12 @@
 | adc_clinic_directory | clinic_id | adc_clinic | id |
 | adc_clinic_directory_revision | directory_id | adc_clinic_directory | id |
 | adc_clinic_directory_revision | actor_id | adc_user | id |
+| adc_clinic_module_activation | clinic_id | adc_clinic | id |
+| adc_clinic_module_activation | requested_by_id | adc_user | id |
+| adc_clinic_module_activation | reviewed_by_id | adc_user | id |
+| adc_clinic_module_activation_request | clinic_id | adc_clinic | id |
+| adc_clinic_module_activation_request | requested_by_id | adc_user | id |
+| adc_clinic_module_activation_request | reviewed_by_id | adc_user | id |
 | adc_clinic_profile_policy | clinic_id | adc_clinic | id |
 | adc_clinical_archive | encounter_id | adc_clinical_encounter | id |
 | adc_clinical_archive | responsible_id | adc_user | id |
@@ -315,6 +321,7 @@
 | adc_medication_charge | quote_line_id | adc_pharmacy_quote_line | id |
 | adc_medication_charge | record_version_id | adc_visit_record_version | id |
 | adc_medication_charge | through_movement_id | adc_dispense_movement | id |
+| adc_mfa_recovery_code | credential_id | adc_totp_credential | id |
 | adc_monthly_cost | dentist_id | adc_dentist | id |
 | adc_monthly_cost | equipment_event_id | adc_equipment_event | id |
 | adc_monthly_cost | period_id | adc_cost_month | id |
@@ -356,6 +363,8 @@
 | adc_patient_relationship_event | actor_id | adc_user | id |
 | adc_payment_account | clinic_id | adc_clinic | id |
 | adc_payment_account | created_by_id | adc_user | id |
+| adc_pdf_job_lease | archive_submission_id | adc_archive_submission | id |
+| adc_pdf_job_lease | record_copy_request_id | adc_record_copy_request | id |
 | adc_performed_procedure | charge_line_id | adc_treatment_record | id |
 | adc_performed_procedure | encounter_id | adc_clinical_encounter | id |
 | adc_performed_procedure | preflight_id | adc_treatment_preflight | id |
@@ -508,6 +517,7 @@
 | adc_sterile_pack | released_by_id | adc_user | id |
 | adc_stock_item | clinic_id | adc_clinic | id |
 | adc_stock_item | prescription_item_id | adc_prescription_catalogue_item | id |
+| adc_stock_item_availability | item_id | adc_stock_item | id |
 | adc_stock_lot | item_id | adc_stock_item | id |
 | adc_stock_movement | actor_id | adc_user | id |
 | adc_stock_movement | dispense_id | adc_dispense_movement | id |
@@ -517,6 +527,7 @@
 | adc_stock_recall | actor_id | adc_user | id |
 | adc_stock_recall | lot_id | adc_stock_lot | id |
 | adc_tooth_finding | record_id | adc_clinical_record_version | id |
+| adc_totp_credential | user_id | adc_user | id |
 | adc_treatment_control_policy | activated_by_id | adc_user | id |
 | adc_treatment_control_policy | clinic_id | adc_clinic | id |
 | adc_treatment_plan | opened_by_id | adc_user | id |
